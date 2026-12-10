@@ -34,16 +34,26 @@ end $$;
 reset role;
 
 do $$ declare
-  a_venir int; connues int; ecarts int;
+  a_venir int; connues int; ecarts int; vues int;
 begin
   select count(*) into a_venir from public.missions
     where coalesce(prestataire_id, '') <> '' and date >= to_char((now() at time zone 'Europe/Paris')::date, 'YYYY-MM-DD');
   select count(*) into connues from public.missions_connues;
-  -- missions à venir dont ce que sait le prestataire diffère de la mission (il devrait y en avoir 0)
-  select count(*) into ecarts from public.missions m join public.missions_connues c on c.id = m.id || '|' || m.prestataire_id
-    where c.infos->>'date' <> coalesce(m.date, '') or c.infos->>'heureMission' <> coalesce(m.heure_mission, '')
-       or c.infos->>'logementId' <> coalesce(m.logement_id, '') or c.infos->>'consignes' <> coalesce(m.consignes, '');
-  raise exception 'RÉSULTAT (rien n''a été modifié) → anonyme : liste %  |  autre compte : liste %, écriture %  |  gérant : %  |  missions à venir avec prestataire : %, déjà connues : %, écarts : %',
+  -- missions à venir dont ce que sait le prestataire diffère, en quoi que ce soit, de la mission (il devrait y en avoir 0)
+  select count(*) into ecarts from public.missions m
+    join public.missions_connues c on c.id = m.id || '|' || m.prestataire_id
+    left join public.logements l on l.id = m.logement_id
+    where c.infos is distinct from jsonb_build_object(
+      'prestataireId', m.prestataire_id, 'logementId', coalesce(m.logement_id, ''), 'logementNom', coalesce(l.nom, ''),
+      'date', coalesce(m.date, ''), 'heureMission', coalesce(m.heure_mission, ''), 'heureDepart', coalesce(m.heure_depart, ''),
+      'dateArrivee', coalesce(m.date_arrivee, ''), 'heureArrivee', coalesce(m.heure_arrivee, ''),
+      'cout', coalesce(m.cout, ''), 'consignes', coalesce(m.consignes, ''));
+  -- ce que le gérant, connecté, voit de la table : tout (sinon l'identifiant de la règle est faux)
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"UID_DU_GERANT","role":"authenticated"}', true);
+  select count(*) into vues from public.missions_connues;
+  reset role;
+  raise exception 'RÉSULTAT (rien n''a été modifié) → anonyme : liste %  |  autre compte : liste %, écriture %  |  gérant : %, voit % lignes sur %  |  missions à venir avec prestataire : %, déjà connues : %, écarts : %',
     current_setting('essai.anon'), current_setting('essai.autre_liste'), current_setting('essai.autre_ecriture'),
-    current_setting('essai.gerant'), a_venir, connues, ecarts;
+    current_setting('essai.gerant'), vues, connues, a_venir, connues, ecarts;
 end $$;

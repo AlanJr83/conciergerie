@@ -207,7 +207,8 @@ button:hover{opacity:.8;}
 // de la connexion (Supabase Auth) et des règles d'accès de la base, pas du secret de la page.
 const SB_URL="https://edwmvbgczwxsdjqoqxlp.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkd212Ymdjend4c2RqcW9xeGxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjA3NDAsImV4cCI6MjA4OTQ5Njc0MH0._-HNYBFqsnNlK_ghqPDLzvGmdrnPm50RTseZx3ygeuU";
-const EMAILJS_SERVICE="service_l8txlj7",EMAILJS_TEMPLATE="template_k8lprcs",EMAILJS_KEY="_tN4-qAXFb2FiEpvT";
+// Modèle EmailJS des récapitulatifs. Celui du lot 2 (template_k8lprcs, un e-mail par mission) reste intact.
+const EMAILJS_SERVICE="service_l8txlj7",EMAILJS_TEMPLATE_RECAP="template_k50njii",EMAILJS_KEY="_tN4-qAXFb2FiEpvT";
 const GCAL_CLIENT_ID="589607226482-3923o1fdtc61utrnre50ieovmuolq1oq.apps.googleusercontent.com";
 const GCAL_SCOPES="https://www.googleapis.com/auth/calendar.events";
 const COLS=["#4f8ef7","#2dd4a0","#f7a94f","#f75f9f","#a78bfa","#f75f5f"];
@@ -218,7 +219,7 @@ let S={prests:[],logs:[],missions:[],aSupprimer:[],connues:[]};
 let sb=null;
 let mType=null,eId=null,selCol="#4f8ef7";
 let tokenClient=null,gapiReady=false,gTok=null,gExp=0,gAttente=[],gMinuteur=null,majEnCours=false;
-let envoiEnCours=false,ecrituresEnCours=0,aEnvoyerSignale=false;
+let envoiEnCours=false,ecrituresEnCours=0,recapDispo=true;
 let selectedMonth=jourLocal().slice(0,7);
 
 // ─── PROTECTION DE L'AFFICHAGE ────────────────────────────────────
@@ -280,20 +281,29 @@ async function busyButton(btn,fn){
   try{await fn();}finally{if(btn&&btn.isConnected)btn.disabled=false;}
 }
 
+// Lit toute une table, par paquets : Supabase ne renvoie qu'un nombre limité de lignes à chaque fois.
+async function toutLire(table,tri){
+  const tout=[];
+  for(let de=0;;){
+    let q=sb.from(table).select("*");
+    if(tri)q=q.order(tri,{ascending:true});
+    const r=await q.order("id",{ascending:true}).range(de,de+999);
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.length)return tout;
+    tout.push(...r.data);de+=r.data.length;
+  }
+}
 async function loadFromSB(){
   const [p,l,m,a,c]=await Promise.all([
-    sb.from("prestataires").select("*"),
-    sb.from("logements").select("*"),
-    sb.from("missions").select("*").order("date",{ascending:true}),
-    sb.from("gcal_a_supprimer").select("*"),
-    sb.from("missions_connues").select("*")
+    toutLire("prestataires"),toutLire("logements"),toutLire("missions","date"),toutLire("gcal_a_supprimer"),
+    toutLire("missions_connues").catch(e=>{console.error("Récapitulatifs :",e);return null;})
   ]);
-  for(const r of [p,l,m,a,c])if(r.error)throw r.error;
-  S.connues=c.data.map(r=>({id:r.id,missionId:r.mission_id,prestataireId:r.prestataire_id,infos:r.infos&&typeof r.infos==="object"?r.infos:{},envoyeLe:r.envoye_le||""}));
-  S.aSupprimer=a.data.map(r=>({id:r.id,calendarId:r.calendar_id,eventId:r.event_id,libelle:r.libelle||"",cree:r.created_at||""}));
-  S.prests=p.data.map(r=>({id:r.id,nom:r.nom||"",email:r.email||"",couleur:safeColor(r.couleur),calendarId:r.calendar_id||""}));
-  S.logs=l.data.map(r=>({id:r.id,nom:r.nom||"",adresse:r.adresse||"",codeAcces:r.code_acces||"",notes:r.notes||""}));
-  S.missions=m.data.map(r=>({id:r.id,prestataireId:r.prestataire_id,logementId:r.logement_id,date:r.date,heureMission:r.heure_mission||"",heureDepart:r.heure_depart||"",dateArrivee:r.date_arrivee||"",heureArrivee:r.heure_arrivee||"",cout:r.cout||"",consignes:r.consignes||"",statut:r.statut||"a_venir",gcalEventId:r.gcal_event_id||null,gcalCalendarId:r.gcal_calendar_id||null,gcalEtat:r.gcal_etat||null}));
+  recapDispo=!!c;
+  S.connues=(c||[]).map(r=>({id:r.id,missionId:r.mission_id,prestataireId:r.prestataire_id,infos:r.infos&&typeof r.infos==="object"?r.infos:{},envoyeLe:r.envoye_le||""}));
+  S.aSupprimer=a.map(r=>({id:r.id,calendarId:r.calendar_id,eventId:r.event_id,libelle:r.libelle||"",cree:r.created_at||""}));
+  S.prests=p.map(r=>({id:r.id,nom:r.nom||"",email:r.email||"",couleur:safeColor(r.couleur),calendarId:r.calendar_id||""}));
+  S.logs=l.map(r=>({id:r.id,nom:r.nom||"",adresse:r.adresse||"",codeAcces:r.code_acces||"",notes:r.notes||""}));
+  S.missions=m.map(r=>({id:r.id,prestataireId:r.prestataire_id,logementId:r.logement_id,date:r.date,heureMission:r.heure_mission||"",heureDepart:r.heure_depart||"",dateArrivee:r.date_arrivee||"",heureArrivee:r.heure_arrivee||"",cout:r.cout||"",consignes:r.consignes||"",statut:r.statut||"a_venir",gcalEventId:r.gcal_event_id||null,gcalCalendarId:r.gcal_calendar_id||null,gcalEtat:r.gcal_etat||null}));
 }
 
 // ─── CONNEXION ────────────────────────────────────────────────────
@@ -360,6 +370,8 @@ async function startApp(){
   document.getElementById("app").style.display="block";
   appStarted=true;
   render();
+  if(await rejouerANoter())render();
+  else showToast("⚠ Des récapitulatifs déjà envoyés ne sont pas encore notés dans la base : ce sera réessayé au prochain envoi.","#f7a94f",12000);
 }
 
 async function doLogout(){
@@ -664,7 +676,7 @@ async function supprimerMission(id){
     if(!prevenir){
       if(!await oublierMission(id))resEmail={alerte:true,texte:"⚠ l'annulation pourrait quand même partir dans le prochain récapitulatif : choisissez « Ne pas envoyer » avant d'envoyer"};
     }else if(aPrevenir().some(g=>g.items.some(i=>i.missionId===id))){
-      aEnvoyerSignale=true;resEmail={alerte:false,texte:"📨 annulation à envoyer dans le prochain récapitulatif"};
+      resEmail={alerte:false,texte:"📨 annulation à envoyer dans le prochain récapitulatif"};
     }
   }finally{fin();}
   closeModalIf(form);render();
@@ -687,11 +699,18 @@ async function supprimerMission(id){
 }
 async function delPrest(id){
   const p=S.prests.find(x=>x.id===id);if(!p)return;
+  if(envoiOccupe())return;
+  const enAttente=aPrevenir().find(g=>g.pr.id===id)?.items.length||0;
+  if(enAttente){showToast(`⚠ ${p.nom} a encore ${pluriel(enAttente,"changement","changements")} à recevoir : envoyez d'abord son récapitulatif (ou « Ne pas envoyer »), puis supprimez la fiche.`,"#f7a94f",12000);return;}
   const n=S.missions.filter(m=>m.prestataireId===id).length;
   if(!confirm(`Supprimer le prestataire « ${p.nom} » ?`+(n?`\n\nAttention : ${n} mission${n>1?"s sont":" est"} encore attribuée${n>1?"s":""} à cette personne. Elle${n>1?"s resteront":" restera"} sans prestataire.`:"")+"\n\nCette suppression est définitive."))return;
   if(!await figerAgendas(id,p.calendarId))return;
   if(!await dbWrite(sb.from("prestataires").delete().eq("id",id).select("id"),"Suppression du prestataire",true))return;
-  S.prests=S.prests.filter(x=>x.id!==id);render();showToast("Prestataire supprimé","#f75f5f");
+  S.prests=S.prests.filter(x=>x.id!==id);
+  // Ce qu'il savait de ses missions ne sert plus.
+  const oublis=S.connues.filter(c=>c.prestataireId===id).map(c=>({type:"annulee",rowId:c.id}));
+  if(oublis.length&&recapDispo)await noterConnus(oublis);
+  render();showToast("Prestataire supprimé","#f75f5f");
 }
 async function delLog(id){
   const l=S.logs.find(x=>x.id===id);if(!l)return;
@@ -714,7 +733,7 @@ function openModal(type,id=null){
       <div class="field"><label>Logement</label><select id="f-log">${S.logs.map(l=>`<option value="${esc(l.id)}"${m?.logementId===l.id?" selected":""}>${esc(l.nom)}</option>`).join("")}</select></div>
       <div class="field"><label>Date de la mission</label><input type="date" id="f-date" value="${esc(m?.date||today)}"/></div>
       <div class="grid2">
-        <div class="field"><label>Heure début ménage</label><input type="time" id="f-heure" value="${esc(m?.heureMission||"09:00")}"/></div>
+        <div class="field"><label>Heure début ménage</label><input type="time" id="f-heure" value="${esc(m?m.heureMission:"09:00")}"/></div>
         <div class="field"><label>Départ locataires</label><input type="time" id="f-dep" value="${esc(m?.heureDepart)}"/></div>
       </div>
       <div class="grid2">
@@ -723,7 +742,7 @@ function openModal(type,id=null){
       </div>
       <div class="field"><label>Coût de la prestation</label><input type="text" id="f-cout" placeholder="ex : 75€ forfait / 3h × 20€" value="${esc(m?.cout)}"/></div>
       <div class="field"><label>Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea></div>
-      <label class="check"><input type="checkbox" id="f-prevenir"${!m||m.date>=today?" checked":""}/><span>Prévenir le prestataire dans le prochain récapitulatif d'e-mails${m?" (seulement si quelque chose change pour lui ; s'il change de prestataire, l'ancien est prévenu de l'annulation)":""}</span></label>
+      <label class="check"><input type="checkbox" id="f-prevenir" checked/><span>Prévenir le prestataire dans le prochain récapitulatif d'e-mails${m?" (seulement si quelque chose change pour lui ; s'il change de prestataire, l'ancien est prévenu de l'annulation)":""}. Décochée : ce changement ne sera jamais annoncé.</span></label>
       <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="busyButton(this,saveMission)">${m?"Mettre à jour":"Créer la mission"}</button></div>
     </div>`;
   }
@@ -759,7 +778,7 @@ function openModal(type,id=null){
     body.innerHTML=`<div class="modal-form">
       <p style="font-size:14px;line-height:1.6">Mission du <strong>${esc(frDate(m.date))}</strong> — ${esc(lo?.nom||"logement inconnu")}${pr?" ("+esc(pr.nom)+")":""}.<br/>Cette suppression est définitive.</p>
       ${m.gcalEventId?`<p style="font-size:13px;color:#8891b0">Le rendez-vous sera aussi retiré de l'agenda du prestataire.</p>`:""}
-      ${connus.length?`<label class="check"><input type="checkbox" id="f-prevenir"${m.date>=jourLocal()?" checked":""}/><span>Prévenir ${esc(connus.map(p=>p.nom).join(" et "))} de l'annulation, dans le prochain récapitulatif d'e-mails</span></label>`
+      ${connus.length?`<label class="check"><input type="checkbox" id="f-prevenir" checked/><span>Prévenir ${esc(connus.map(p=>p.nom).join(" et "))} de l'annulation, dans le prochain récapitulatif d'e-mails</span></label>`
         :pr?`<p style="font-size:13px;color:#8891b0">${pr.email?"Aucun e-mail n'avait encore annoncé cette mission à "+esc(pr.nom)+" : rien ne partira.":esc(pr.nom)+" n'a pas d'adresse e-mail : rien ne partira."}</p>`:""}
       <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-danger-plein" data-act="confirm-del-mission" data-id="${esc(m.id)}">Supprimer la mission</button></div>
     </div>`;
@@ -861,6 +880,10 @@ async function savePrest(){
   const p={id:editId||"p"+Date.now(),nom,email:(document.getElementById("f-email")?.value||"").trim(),calendarId:(document.getElementById("f-calid")?.value||"").trim(),couleur:selCol};
   const row={id:p.id,nom:p.nom,email:p.email,calendar_id:p.calendarId,couleur:p.couleur};
   const ancien=editId?S.prests.find(x=>x.id===editId):null;
+  if(ancien&&ancien.email&&!p.email){
+    const n=aPrevenir().find(g=>g.pr.id===ancien.id)?.items.length||0;
+    if(n&&!confirm(`${ancien.nom} a encore ${pluriel(n,"changement","changements")} à recevoir par e-mail.\n\nSans adresse, ${n>1?"ils ne partiront pas":"il ne partira pas"}. Continuer ?`))return;
+  }
   if(ancien&&ancien.calendarId!==p.calendarId&&!await figerAgendas(ancien.id,ancien.calendarId))return;
   const ok=editId?await dbWrite(sb.from("prestataires").update(row).eq("id",p.id).select("id"),"Enregistrement du prestataire",true)
               :await dbWrite(sb.from("prestataires").insert(row),"Enregistrement du prestataire");
@@ -916,7 +939,11 @@ function importData(input){
       if(!data.prests||!data.logs||!data.missions)throw new Error();
       if(!Array.isArray(data.prests)||!Array.isArray(data.logs)||!Array.isArray(data.missions))throw new Error();
       if(!confirm(`Importer cette sauvegarde ?\n${data.prests.length} prestataires, ${data.logs.length} logements, ${data.missions.length} missions.\n\nLes éléments du fichier seront ajoutés, ou remplaceront ceux qui ont le même identifiant. Rien d'autre ne sera effacé.`))return;
+      if(envoiOccupe())return;
       let ok=true,recharge=true,aVerifier=0;
+      // Pendant l'import, aucun récapitulatif ne peut partir.
+      const finImport=debutEcriture();
+      try{
       // L'import passe dans la file de l'agenda : aucune mise à jour d'agenda ne tourne pendant ce temps.
       await enFile(async()=>{
       if(data.prests.length)ok=await dbWrite(sb.from("prestataires").upsert(data.prests.map(p=>({id:p.id,nom:p.nom,email:p.email,calendar_id:p.calendarId,couleur:safeColor(p.couleur)}))),"Import des prestataires",false,"Rien n'a été importé.");
@@ -949,6 +976,7 @@ function importData(input){
         aVerifier=await marquerAFaire(S.missions.filter(m=>m.date>=jourLocal()&&m.gcalEventId&&m.gcalEtat!=="a_faire"&&(lo.has(m.logementId)||pr.has(m.prestataireId))));
       }
       });
+      }finally{finImport();}
       render();
       if(ok&&recharge){
         const n=aMettreAJour().length;
@@ -1284,6 +1312,7 @@ async function oublierRetrait(id){
 // Le code d'accès n'est jamais envoyé par e-mail : il figure dans le rendez-vous de l'agenda du prestataire.
 const CHAMPS_EMAIL=[["logementId","Logement"],["date","Date"],["heureMission","Heure de début"],["heureDepart","Départ des voyageurs"],["dateArrivee","Arrivée des prochains voyageurs"],["heureArrivee","Heure d'arrivée"],["cout","Coût"],["consignes","Consignes"]];
 const INTRO_EMAIL="Voici les changements de votre planning de ménages :";
+const CLE_A_NOTER="recap_a_noter";
 function cleConnue(missionId,prestataireId){return missionId+"|"+prestataireId;}
 // La mission telle qu'un e-mail l'annonce (mêmes champs, écrits de la même façon, que lot-2b-ajouts.sql).
 function instantane(m){
@@ -1291,18 +1320,26 @@ function instantane(m){
     date:m.date||"",heureMission:m.heureMission||"",heureDepart:m.heureDepart||"",dateArrivee:m.dateArrivee||"",
     heureArrivee:m.heureArrivee||"",cout:m.cout||"",consignes:m.consignes||""};
 }
+// Comparaison sans tenir compte des espaces en début et fin, ni de la façon d'écrire les retours à la ligne.
+function norme(v){return String(v??"").replace(/\r\n?/g,"\n").trim();}
 function valeurChamp(i,k){
-  if(k==="logementId")return i.logementNom||"";
+  if(k==="logementId")return String(i.logementNom||"");
   if(k==="date")return frDateLongue(i.date);
   if(k==="dateArrivee")return frDate(i.dateArrivee);
-  return i[k]||"";
+  return String(i[k]||"");
 }
 // Champs changés entre ce que sait le prestataire et la mission actuelle (renommer un logement ne compte pas).
-function champsChanges(avant,apres){return CHAMPS_EMAIL.filter(([k])=>(avant[k]||"")!==(apres[k]||""));}
+function champsChanges(avant,apres){return CHAMPS_EMAIL.filter(([k])=>norme(avant[k])!==norme(apres[k]));}
 
 // Tout ce qui reste à annoncer, regroupé par prestataire. Seuls comptent les prestataires qui ont une
 // adresse e-mail, et les missions d'aujourd'hui ou à venir.
+// Si la table n'a pas pu être lue, rien n'est proposé : sinon toutes les missions paraîtraient nouvelles.
 function aPrevenir(){
+  if(!recapDispo)return[];
+  try{return calculerAPrevenir();}
+  catch(e){console.error("Récapitulatifs :",e);return[];}
+}
+function calculerAPrevenir(){
   const auj=jourLocal(),groupes=new Map(),connue=new Map(S.connues.map(c=>[c.id,c]));
   const ajouter=(pId,item)=>{
     const pr=S.prests.find(p=>p.id===pId);if(!pr||!pr.email)return;
@@ -1312,7 +1349,7 @@ function aPrevenir(){
   for(const m of S.missions){
     if(!m.prestataireId)continue;
     const rowId=cleConnue(m.id,m.prestataireId),c=connue.get(rowId),actuel=instantane(m);
-    if(actuel.date<auj&&!(c&&(c.infos.date||"")>=auj))continue;
+    if(actuel.date<auj&&!(c&&String(c.infos.date||"")>=auj))continue;
     if(!c){ajouter(m.prestataireId,{cle:"n:"+rowId,type:"nouvelle",missionId:m.id,prestataireId:m.prestataireId,rowId,infos:actuel});continue;}
     const ch=champsChanges(c.infos,actuel);
     if(ch.length)ajouter(m.prestataireId,{cle:"m:"+rowId,type:"modifiee",missionId:m.id,prestataireId:m.prestataireId,rowId,infos:actuel,
@@ -1323,13 +1360,20 @@ function aPrevenir(){
   for(const c of S.connues){
     const m=missions.get(c.missionId);
     if(m&&m.prestataireId===c.prestataireId)continue;
-    if((c.infos.date||"")<auj)continue;
+    if(String(c.infos.date||"")<auj)continue;
     ajouter(c.prestataireId,{cle:"a:"+c.id,type:"annulee",missionId:c.missionId,prestataireId:c.prestataireId,rowId:c.id,infos:c.infos});
   }
-  const parDate=(a,b)=>(a.infos.date||"").localeCompare(b.infos.date||"")||(a.infos.heureMission||"").localeCompare(b.infos.heureMission||"");
+  const t=v=>String(v||"");
+  const parDate=(a,b)=>t(a.infos.date).localeCompare(t(b.infos.date))||t(a.infos.heureMission).localeCompare(t(b.infos.heureMission));
   return[...groupes.values()].map(g=>({...g,items:g.items.sort(parDate)})).sort((a,b)=>a.pr.nom.localeCompare(b.pr.nom,"fr"));
 }
 function aPrevenirCompte(){return aPrevenir().reduce((n,g)=>n+g.items.length,0);}
+// Empreinte de la liste : sert à voir si elle a changé entre ce que l'on a vu et ce qui partirait.
+// (La base range les champs dans son propre ordre : on les trie avant de comparer.)
+function empreinteListe(gs){
+  const trie=o=>Object.keys(o||{}).sort().map(k=>[k,String(o[k]??"")]);
+  return JSON.stringify(gs.map(g=>[g.pr.id,g.pr.email,g.items.map(i=>[i.cle,trie(i.infos)])]));
+}
 
 // ─── Texte de l'e-mail ───
 function pluriel(n,un,plusieurs){return n+" "+(n>1?plusieurs:un);}
@@ -1348,7 +1392,7 @@ function titreEmail(g){
   if(n("nouvelle"))p.push(pluriel(n("nouvelle"),"nouvelle mission","nouvelles missions"));
   if(n("modifiee"))p.push(pluriel(n("modifiee"),"mission modifiée","missions modifiées"));
   if(n("annulee"))p.push(pluriel(n("annulee"),"mission annulée","missions annulées"));
-  return"Votre planning : "+p.join(", ");
+  return"Votre planning : "+p.join(", ")+(g.partie?` (e-mail ${g.partie})`:"");
 }
 function contenuEmail(g){
   const par=t=>g.items.filter(i=>i.type===t),nv=par("nouvelle"),md=par("modifiee"),an=par("annulee"),b=[];
@@ -1361,6 +1405,19 @@ function contenuEmail(g){
   return b.join("\n\n");
 }
 function apercuEmail(g){return`Objet : 🧹 ${titreEmail(g)}\n\nBonjour ${g.pr.nom},\n\n${INTRO_EMAIL}\n\n${contenuEmail(g)}\n\nÀ bientôt !\nLa Conciergerie du Rivage`;}
+// EmailJS refuse un e-mail dont les variables dépassent 50 Ko : un très long récapitulatif part en plusieurs e-mails.
+function decouper(g){
+  const taille=x=>new TextEncoder().encode(contenuEmail(x)).length;
+  const parts=[];
+  const couper=items=>{
+    const x={pr:g.pr,items};
+    if(items.length<2||taille(x)<=40000){parts.push(x);return;}
+    const mi=Math.ceil(items.length/2);couper(items.slice(0,mi));couper(items.slice(mi));
+  };
+  couper(g.items);
+  if(parts.length>1)parts.forEach((x,k)=>x.partie=`${k+1}/${parts.length}`);
+  return parts;
+}
 
 // ─── Ce que savent les prestataires ───
 // Pendant un envoi, rien ne doit changer les missions : on attend la fin.
@@ -1373,12 +1430,14 @@ function debutEcriture(){ecrituresEnCours++;let fait=false;return()=>{if(!fait){
 // Note que les prestataires connaissent désormais ces changements : après un envoi, ou quand on choisit
 // de ne rien envoyer. Une annonce note la mission telle qu'annoncée ; une annulation efface ce qu'il en savait.
 async function noterConnus(items){
+  if(!recapDispo)return false;
   const aJour=items.filter(i=>i.type!=="annulee").map(i=>({id:i.rowId,mission_id:i.missionId,prestataire_id:i.prestataireId,infos:i.infos,envoye_le:new Date().toISOString()}));
   const oublis=items.filter(i=>i.type==="annulee").map(i=>i.rowId);
   let ok=true;
-  if(aJour.length){
-    const r=await dbTry(sb.from("missions_connues").upsert(aJour));
-    if(r.ok)for(const a of aJour){
+  for(let i=0;i<aJour.length;i+=200){
+    const lot=aJour.slice(i,i+200);
+    const r=await dbTry(sb.from("missions_connues").upsert(lot));
+    if(r.ok)for(const a of lot){
       const c={id:a.id,missionId:a.mission_id,prestataireId:a.prestataire_id,infos:a.infos,envoyeLe:a.envoye_le};
       const k=S.connues.findIndex(x=>x.id===a.id);if(k>=0)S.connues[k]=c;else S.connues.push(c);
     }else{console.error("Récapitulatif :",r.msg);ok=false;}
@@ -1390,94 +1449,166 @@ async function noterConnus(items){
   }
   return ok;
 }
-// Case « Prévenir » décochée : ce changement-là ne sera pas annoncé.
-// - Nouvelle mission, ou nouveau prestataire : il la connaît désormais telle quelle ; l'ancien n'est pas prévenu.
-// - Même prestataire : s'il connaissait déjà la mission, il la connaît désormais telle quelle ; s'il ne la
-//   connaissait pas encore, elle lui sera annoncée dans le prochain récapitulatif, dans sa version finale.
+// Case « Prévenir » décochée : CE changement-là ne sera pas annoncé ; ce qui attendait déjà reste à annoncer.
+// - Le prestataire connaissait la mission : seuls les champs changés par cet enregistrement sont réputés
+//   connus, et seulement s'il en connaissait l'ancienne valeur (sinon un changement attendait : il reste).
+// - Nouvelle mission, ou nouveau prestataire qui ne la connaissait pas : il la connaît désormais telle quelle.
+// - Même prestataire qui ne la connaissait pas encore : elle lui sera annoncée, dans sa version finale.
+// - Changement de prestataire : l'ancien n'est pas prévenu de l'annulation. Les autres ne sont pas touchés.
 async function taireChangement(avant,apres){
-  const rowId=cleConnue(apres.id,apres.prestataireId),items=[];
-  if(!avant||avant.prestataireId!==apres.prestataireId||S.connues.some(c=>c.id===rowId))
-    items.push({type:"nouvelle",rowId,missionId:apres.id,prestataireId:apres.prestataireId,infos:instantane(apres)});
-  for(const c of S.connues)if(c.missionId===apres.id&&c.prestataireId!==apres.prestataireId)items.push({type:"annulee",rowId:c.id});
+  if(!recapDispo)return true;
+  const ia=avant?instantane(avant):null,ib=instantane(apres);
+  const rowId=cleConnue(apres.id,apres.prestataireId),c=S.connues.find(x=>x.id===rowId),items=[];
+  if(c&&ia){
+    const infos={...c.infos,prestataireId:ib.prestataireId};let change=false;
+    for(const [k] of CHAMPS_EMAIL){
+      if(norme(ia[k])===norme(ib[k])||norme(c.infos[k])!==norme(ia[k]))continue;
+      infos[k]=ib[k];if(k==="logementId")infos.logementNom=ib.logementNom;change=true;
+    }
+    if(change)items.push({type:"nouvelle",rowId,missionId:apres.id,prestataireId:apres.prestataireId,infos});
+  }else if(!c&&(!avant||avant.prestataireId!==apres.prestataireId))
+    items.push({type:"nouvelle",rowId,missionId:apres.id,prestataireId:apres.prestataireId,infos:ib});
+  if(avant&&avant.prestataireId!==apres.prestataireId){
+    const ancien=cleConnue(apres.id,avant.prestataireId);
+    if(S.connues.some(x=>x.id===ancien))items.push({type:"annulee",rowId:ancien});
+  }
   return items.length?noterConnus(items):true;
 }
 // Suppression sans prévenir : plus personne ne sera prévenu de cette mission.
 async function oublierMission(id){
+  if(!recapDispo)return true;
   const items=S.connues.filter(c=>c.missionId===id).map(c=>({type:"annulee",rowId:c.id}));
   return items.length?noterConnus(items):true;
 }
 // Message après l'enregistrement d'une mission.
 function bilanEmail(m,prevenir,modif){
-  if(aPrevenir().some(g=>g.items.some(i=>i.missionId===m.id))){aEnvoyerSignale=true;return{alerte:false,texte:"📨 à envoyer dans le prochain récapitulatif"};}
+  if(!recapDispo)return{alerte:true,texte:"⚠ récapitulatifs d'e-mails indisponibles : rechargez la page"};
+  if(aPrevenir().some(g=>g.items.some(i=>i.missionId===m.id)))return{alerte:false,texte:"📨 à envoyer dans le prochain récapitulatif"};
   if(!prevenir)return null;
   if((m.date||"")<jourLocal())return{alerte:false,texte:"mission passée : pas d'e-mail"};
   const pr=S.prests.find(p=>p.id===m.prestataireId);
   if(pr&&!pr.email)return{alerte:false,texte:`pas d'e-mail : ${pr.nom} n'a pas d'adresse`};
   return modif?{alerte:false,texte:"rien de changé pour le prestataire : pas d'e-mail"}:null;
 }
+// Relit la base (dans la file de l'agenda, pour ne pas croiser une mise à jour en cours).
+async function relireBase(){
+  try{await enFile(()=>loadFromSB());return true;}
+  catch(e){console.error("Relecture :",e);showToast("⚠ La base ne répond pas ("+frError(e)+") : réessayez dans un instant","#f75f5f",8000);return false;}
+}
+// E-mails envoyés que la base n'a pas pu noter : gardés sur cet appareil, notés dès que possible.
+function garderANoter(items){
+  try{const l=JSON.parse(localStorage.getItem(CLE_A_NOTER)||"[]");
+    localStorage.setItem(CLE_A_NOTER,JSON.stringify(l.concat(items.map(i=>({type:i.type,rowId:i.rowId,missionId:i.missionId,prestataireId:i.prestataireId,infos:i.infos})))));}
+  catch(e){console.error("Récapitulatif :",e);}
+}
+async function rejouerANoter(){
+  let l=[];try{l=JSON.parse(localStorage.getItem(CLE_A_NOTER)||"[]");}catch{}
+  if(!Array.isArray(l)||!l.length)return true;
+  if(!await noterConnus(l))return false;
+  localStorage.removeItem(CLE_A_NOTER);return true;
+}
 
 // ─── Envoi ───
 async function envoyerRecapitulatifs(){
   if(envoiEnCours)return;
   if(ecrituresEnCours>0){showToast("⏳ Un enregistrement est en cours : réessayez dans un instant","#f7a94f",5000);return;}
-  const groupes=aPrevenir();
-  if(!groupes.length){showToast("Rien à envoyer ✓");render();rafraichirModalRecap();return;}
+  if(!recapDispo){showToast("⚠ Récapitulatifs indisponibles : rechargez la page","#f75f5f",8000);return;}
   envoiEnCours=true;renderAlerteRecap();rafraichirModalRecap();
-  const faits=[],echecs=[],nonNotes=[];
+  let bilan;
   try{
-    emailjs.init(EMAILJS_KEY);
-    for(const g of groupes){
-      showToast(`📨 Envoi à ${g.pr.nom}… (${faits.length+echecs.length+1} sur ${groupes.length})`,"#4f8ef7",60000);
-      try{
-        await emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,{type:"recapitulatif",email_prestataire:g.pr.email,prestataire:g.pr.nom,
-          titre:titreEmail(g),intro:INTRO_EMAIL,contenu:contenuEmail(g)});
-      }catch(e){console.error("E-mail",e);echecs.push(`${g.pr.nom} (${e?.text||e?.message||"erreur"})`);continue;}
-      faits.push(g.pr.nom);
-      if(!await noterConnus(g.items))nonNotes.push(g.pr.nom);
-    }
-    // Ménage : ce que savaient les prestataires de missions passées ne sert plus.
-    const auj=jourLocal(),vieux=S.connues.filter(c=>(c.infos.date||"")<auj).map(c=>({type:"annulee",rowId:c.id}));
-    if(vieux.length)await noterConnus(vieux);
-  }finally{envoiEnCours=false;}
-  if(!aPrevenirCompte())aEnvoyerSignale=false;
+    // Les envois précédents pas encore notés d'abord : sinon ils repartiraient.
+    if(!await rejouerANoter())bilan={message:"⚠ Des récapitulatifs déjà envoyés ne sont pas encore notés dans la base : rien n'est parti. Réessayez dans un instant."};
+    else bilan=await envoyerTout(empreinteListe(aPrevenir()));
+  }
+  finally{envoiEnCours=false;}
   render();rafraichirModalRecap();
-  const b=[];
+  if(bilan.change&&!aPrevenirCompte()){showToast("Plus rien à envoyer : c'est déjà fait (depuis un autre appareil ?) ✓","#2dd4a0",8000);return;}
+  if(bilan.change){openModal("recap");showToast("La liste a changé depuis votre dernier coup d'œil (autre appareil ?) : vérifiez-la, puis cliquez à nouveau sur « Envoyer »","#f7a94f",12000);return;}
+  if(bilan.message){showToast(bilan.message,"#f7a94f",12000);return;}
+  const {faits,echecs,nonNotes}=bilan,b=[];
   if(faits.length)b.push(`📧 ${pluriel(faits.length,"récapitulatif envoyé","récapitulatifs envoyés")} ✓ (${faits.join(", ")})`);
   if(echecs.length)b.push(`⚠ pas envoyé à ${echecs.join(", ")} : réessayez plus tard`);
-  if(nonNotes.length)b.push(`⚠ envoyé à ${nonNotes.join(", ")}, mais la base ne l'a pas noté : ces changements restent dans le bandeau bleu ; choisissez « Ne pas envoyer » pour ne pas les renvoyer`);
+  if(nonNotes.length)b.push(`⚠ envoyé à ${nonNotes.join(", ")}, mais la base ne l'a pas encore noté : ce sera fait au prochain envoi, ou au prochain chargement de cette page. D'ici là, n'envoyez pas depuis un autre appareil`);
+  if(!b.length)b.push("Rien à envoyer ✓");
   const pb=echecs.length||nonNotes.length;
-  showToast(b.join(" · "),pb?"#f7a94f":"#2dd4a0",pb?14000:5000);
+  showToast(b.join(" · "),pb?"#f7a94f":"#2dd4a0",pb?15000:5000);
+}
+async function envoyerTout(vu){
+  const faits=[],echecs=[],nonNotes=[];
+  // La base à jour (un autre appareil a pu envoyer ou changer des missions) : on n'envoie que ce que l'on a vu.
+  if(!await relireBase())return{message:"⚠ Rien n'est parti."};
+  const groupes=aPrevenir();
+  if(empreinteListe(groupes)!==vu)return{change:true};
+  emailjs.init(EMAILJS_KEY);
+  let premier=true;
+  envoi:for(const g of groupes){
+    for(const part of decouper(g)){
+      if(!premier)await new Promise(r=>setTimeout(r,1100)); // EmailJS : un envoi par seconde au plus
+      premier=false;
+      showToast(`📨 Envoi à ${g.pr.nom}… (${faits.length+echecs.length+1} sur ${groupes.length})`,"#4f8ef7",60000);
+      try{
+        await emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE_RECAP,{type:"recapitulatif",email_prestataire:g.pr.email,prestataire:g.pr.nom,
+          titre:titreEmail(part),intro:INTRO_EMAIL,contenu:contenuEmail(part)});
+      }catch(e){console.error("E-mail",e);echecs.push(`${g.pr.nom} (${e?.text||e?.message||"erreur"})`);continue envoi;}
+      if(!await noterConnus(part.items)){
+        // La base ne répond plus : on garde la trace de cet envoi et on s'arrête là.
+        garderANoter(part.items);nonNotes.push(g.pr.nom);break envoi;
+      }
+    }
+    faits.push(g.pr.nom);
+  }
+  // Ménage : ce que savaient les prestataires de missions passées, qui ne sont plus à venir pour personne.
+  const auj=jourLocal(),missions=new Map(S.missions.map(m=>[m.id,m]));
+  const vieux=S.connues.filter(c=>{
+    if(String(c.infos.date||"")>=auj)return false;
+    const m=missions.get(c.missionId);
+    return !m||m.prestataireId!==c.prestataireId||(m.date||"")<auj;
+  }).map(c=>({type:"annulee",rowId:c.id}));
+  if(vieux.length&&!nonNotes.length)await noterConnus(vieux);
+  return{faits,echecs,nonNotes};
 }
 async function retirerDuRecap(cle){
   if(envoiOccupe())return;
-  const item=aPrevenir().flatMap(g=>g.items).find(i=>i.cle===cle);
-  if(item&&!await noterConnus([item]))showToast("⚠ La base n'a pas pu le noter : réessayez","#f75f5f",6000);
-  if(!aPrevenirCompte())aEnvoyerSignale=false;
+  const fin=debutEcriture();
+  try{
+    const item=aPrevenir().flatMap(g=>g.items).find(i=>i.cle===cle);
+    if(item&&!await noterConnus([item]))showToast("⚠ La base n'a pas pu le noter : réessayez","#f75f5f",6000);
+  }finally{fin();}
   render();rafraichirModalRecap();
 }
 async function toutTaire(){
   if(envoiOccupe())return;
-  const items=aPrevenir().flatMap(g=>g.items);if(!items.length)return;
-  if(!confirm(`Ne rien envoyer ?\n\nLes prestataires ne seront pas prévenus de ces ${pluriel(items.length,"changement","changements")}. Les missions, elles, restent telles quelles dans l'application.`))return;
-  const ok=await noterConnus(items);
-  if(!aPrevenirCompte())aEnvoyerSignale=false;
-  render();rafraichirModalRecap();
-  showToast(ok?"Rien ne sera envoyé ✓":"⚠ La base n'a pas tout noté : rechargez la page et recommencez",ok?"#2dd4a0":"#f75f5f",ok?3500:8000);
+  const fin=debutEcriture();
+  let ok=null;
+  try{
+    if(!await relireBase())return;
+    const items=aPrevenir().flatMap(g=>g.items);if(!items.length)return;
+    if(!confirm(`Ne rien envoyer ?\n\nLes prestataires ne seront pas prévenus de ces ${pluriel(items.length,"changement","changements")}. Les missions, elles, restent telles quelles dans l'application.`))return;
+    ok=await noterConnus(items);
+  }finally{fin();render();rafraichirModalRecap();}
+  if(ok!==null)showToast(ok?"Rien ne sera envoyé ✓":"⚠ La base n'a pas tout noté : rechargez la page et recommencez",ok?"#2dd4a0":"#f75f5f",ok?3500:8000);
 }
 
 // ─── Bandeau bleu ───
 function renderAlerteRecap(){
   const el=document.getElementById("recap-alerte");if(!el)return;
+  if(!recapDispo){
+    el.innerHTML=`<span>⚠ Récapitulatifs d'e-mails indisponibles : la base n'a pas pu les lire. Aucun e-mail ne partira : rechargez la page.</span>`;
+    el.style.display="flex";return;
+  }
   const gs=aPrevenir(),n=gs.reduce((a,g)=>a+g.items.length,0);
   if(!n){el.style.display="none";el.innerHTML="";return;}
-  el.innerHTML=`<span>📨 Récapitulatifs à envoyer : ${pluriel(n,"changement","changements")} pour ${pluriel(gs.length,"prestataire","prestataires")}.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-secondary btn-sm" data-act="voir-recap">Voir le détail</button><button class="btn-primary btn-sm" data-act="envoyer-recap"${envoiEnCours?" disabled":""}>${envoiEnCours?"Envoi en cours…":"Envoyer les récapitulatifs"}</button></span>`;
+  // Ce qui concerne aujourd'hui, demain ou après-demain est signalé : à envoyer sans attendre.
+  const d=new Date();d.setDate(d.getDate()+2);const limite=jourLocal(d);
+  const urgents=gs.reduce((a,g)=>a+g.items.filter(i=>String(i.infos.date||"")<=limite).length,0);
+  el.innerHTML=`<span>📨 Récapitulatifs à envoyer : ${pluriel(n,"changement","changements")} pour ${pluriel(gs.length,"prestataire","prestataires")}.${urgents?` <strong style="color:#f7a94f">Dont ${urgents} pour les 2 prochains jours.</strong>`:""}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-secondary btn-sm" data-act="voir-recap">Voir le détail</button><button class="btn-primary btn-sm" data-act="envoyer-recap"${envoiEnCours?" disabled":""}>${envoiEnCours?"Envoi en cours…":"Envoyer les récapitulatifs"}</button></span>`;
   el.style.display="flex";
 }
 function rafraichirModalRecap(){if(mType==="recap"&&document.getElementById("modal-overlay").classList.contains("open"))openModal("recap");}
 // Fermer la page avec des changements pas encore envoyés : le navigateur demande confirmation.
 window.addEventListener("beforeunload",e=>{
   if(!appStarted)return;
-  if(envoiEnCours||(aEnvoyerSignale&&aPrevenirCompte()>0)){e.preventDefault();e.returnValue="";}
+  if(envoiEnCours||aPrevenirCompte()>0){e.preventDefault();e.returnValue="";}
 });
 
 // ─── CHARGEMENT DE GOOGLE ─────────────────────────────────────────
