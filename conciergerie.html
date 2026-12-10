@@ -200,7 +200,7 @@ button:hover{opacity:.8;}
 // de la connexion (Supabase Auth) et des règles d'accès de la base, pas du secret de la page.
 const SB_URL="https://edwmvbgczwxsdjqoqxlp.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkd212Ymdjend4c2RqcW9xeGxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjA3NDAsImV4cCI6MjA4OTQ5Njc0MH0._-HNYBFqsnNlK_ghqPDLzvGmdrnPm50RTseZx3ygeuU";
-const EMAILJS_SERVICE="service_l8txlj7",EMAILJS_TEMPLATE="template_k8lprcs",EMAILJS_KEY="_tN4-qAXFb2FiEpvT";
+const EMAILJS_SERVICE="service_l8txlj7",EMAILJS_TEMPLATE="template_k8lprcs",EMAILJS_TEMPLATE_ANNULATION="template_k50njii",EMAILJS_KEY="_tN4-qAXFb2FiEpvT";
 const GCAL_CLIENT_ID="589607226482-3923o1fdtc61utrnre50ieovmuolq1oq.apps.googleusercontent.com";
 const GCAL_SCOPES="https://www.googleapis.com/auth/calendar.events";
 const COLS=["#4f8ef7","#2dd4a0","#f7a94f","#f75f9f","#a78bfa","#f75f5f"];
@@ -644,7 +644,9 @@ async function supprimerMission(id){
   S.missions=S.missions.filter(x=>x.id!==id);
   closeModalIf(form);render();
   const bilan=["Mission supprimée"];let alerte=false;
-  // 3) L'agenda.
+  // 3) L'e-mail part tout de suite, sans attendre l'agenda.
+  const tacheEmail=prevenir?envoyerEmail("annulation",m):null;
+  // 4) L'agenda.
   if(cal){
     showToast("Mission supprimée · retrait de l'agenda…","#4f8ef7",60000);
     let err=null;
@@ -656,8 +658,7 @@ async function supprimerMission(id){
       bilan.push("retirée de l'agenda ✓");
     }else{alerte=true;bilan.push("⚠ rendez-vous pas encore retiré de l'agenda ("+texteG(err)+")");}
   }
-  // 4) L'e-mail.
-  if(prevenir){const r=await envoyerEmail("annulation",m);if(r){bilan.push(r.texte);alerte=alerte||r.alerte;}}
+  const r=await tacheEmail;if(r){bilan.push(r.texte);alerte=alerte||r.alerte;}
   render();
   showToast(bilan.join(" · "),alerte?"#f7a94f":"#f75f5f",alerte?10000:4500);
 }
@@ -785,26 +786,23 @@ async function saveMission(){
   else S.missions=S.missions.map(x=>x.id!==m.id?x:{...x,...m,gcalEtat:"a_faire",...(row.gcal_calendar_id?{gcalCalendarId:row.gcal_calendar_id}:{})});
   closeModalIf(form);render();
   const bilan=[isNew?"Mission créée ✓":"Mission mise à jour ✓"];let alerte=false;
-  if(google){
-    showToast(bilan[0]+" · mise à jour de l'agenda…","#4f8ef7",60000);
-    if(await google){
-      try{
-        const r=await enFile(()=>synchroniser(m.id));
-        if(r==="attente"){alerte=true;bilan.push("⚠ agenda à jour, mais l'ancien rendez-vous n'a pas pu être retiré (voir le bandeau orange)");}
-        else if(r==="absente"){alerte=true;bilan.push("⚠ la mission a été supprimée entre-temps");}
-        else if(r==="suivie")bilan.push("agenda : la modification suivante est en cours d'envoi");
-        else bilan.push("agenda à jour ✓");
-      }
-      catch(e){console.error("Agenda",e);alerte=true;bilan.push("⚠ agenda pas à jour ("+texteG(e)+")");}
-    }else{alerte=true;bilan.push("⚠ agenda pas à jour (connexion Google refusée ou impossible)");}
-    render();
-  }
-  if(prevenir){
-    showToast(bilan.join(" · ")+" · envoi de l'e-mail…",alerte?"#f7a94f":"#4f8ef7",60000);
-    const r=await prevenirPrestataires(oldMission,m);
-    if(r.texte)bilan.push(r.texte);
-    alerte=alerte||r.alerte;
-  }
+  // L'agenda et l'e-mail partent en même temps : l'e-mail n'attend pas une mise à jour des agendas en cours.
+  const tacheAgenda=google?(async()=>{
+    if(!await google)return{alerte:true,texte:"⚠ agenda pas à jour (connexion Google refusée ou impossible)"};
+    syncEnAttente.add(m.id);
+    try{
+      const r=await enFile(()=>synchroniser(m.id));
+      if(r==="attente")return{alerte:true,texte:"⚠ agenda à jour, mais l'ancien rendez-vous n'a pas pu être retiré (voir le bandeau orange)"};
+      if(r==="absente")return{alerte:true,texte:"⚠ la mission a été supprimée entre-temps"};
+      if(r==="suivie")return{alerte:false,texte:"agenda : la modification suivante est en cours d'envoi"};
+      return{alerte:false,texte:"agenda à jour ✓"};
+    }catch(e){console.error("Agenda",e);return{alerte:true,texte:"⚠ agenda pas à jour ("+texteG(e)+")"};}
+    finally{syncEnAttente.delete(m.id);}
+  })():null;
+  const tacheEmail=prevenir?prevenirPrestataires(oldMission,m):null;
+  if(google||prevenir)showToast(bilan[0]+(google?" · mise à jour de l'agenda…":"")+(prevenir?" · envoi de l'e-mail…":""),"#4f8ef7",60000);
+  for(const r of [await tacheAgenda,await tacheEmail]){if(r?.texte){bilan.push(r.texte);alerte=alerte||r.alerte;}}
+  render();
   showToast(bilan.join(" · "),alerte?"#f7a94f":"#2dd4a0",alerte?10000:4500);
 }
 
@@ -867,7 +865,9 @@ function importData(input){
       if(!data.prests||!data.logs||!data.missions)throw new Error();
       if(!Array.isArray(data.prests)||!Array.isArray(data.logs)||!Array.isArray(data.missions))throw new Error();
       if(!confirm(`Importer cette sauvegarde ?\n${data.prests.length} prestataires, ${data.logs.length} logements, ${data.missions.length} missions.\n\nLes éléments du fichier seront ajoutés, ou remplaceront ceux qui ont le même identifiant. Rien d'autre ne sera effacé.`))return;
-      let ok=true;
+      let ok=true,recharge=true,aVerifier=0;
+      // L'import passe dans la file de l'agenda : aucune mise à jour d'agenda ne tourne pendant ce temps.
+      await enFile(async()=>{
       if(data.prests.length)ok=await dbWrite(sb.from("prestataires").upsert(data.prests.map(p=>({id:p.id,nom:p.nom,email:p.email,calendar_id:p.calendarId,couleur:safeColor(p.couleur)}))),"Import des prestataires",false,"Rien n'a été importé.");
       if(ok&&data.logs.length)ok=await dbWrite(sb.from("logements").upsert(data.logs.map(l=>({id:l.id,nom:l.nom,adresse:l.adresse,code_acces:l.codeAcces,notes:l.notes}))),"Import des logements",false,"Les prestataires ont été importés, les logements et les missions non.");
       if(ok&&data.missions.length){
@@ -887,13 +887,24 @@ function importData(input){
           notes.push({id:nouvelId("s")+notes.length,calendar_id:curCal,event_id:cur.gcalEventId,libelle:"Ancien rendez-vous : "+libelleMission(cur)});
         }
         if(notes.length)ok=await dbWrite(sb.from("gcal_a_supprimer").insert(notes),"Import des missions",false,"Les prestataires et les logements ont été importés, les missions non.");
+        lignes.forEach(l=>toucher(l.id));
         if(ok)ok=await dbWrite(sb.from("missions").upsert(lignes),"Import des missions",false,"Les prestataires et les logements ont été importés, les missions non.");
       }
       // On réaffiche ce que contient vraiment la base, pas le fichier.
-      let recharge=true;
       try{await loadFromSB();}catch(e){recharge=false;if(ok)showToast("⚠ Import fait, mais l'affichage n'a pas pu être rafraîchi ("+frError(e)+"). Rechargez la page.","#f75f5f",8000);}
+      // Logements et prestataires importés : les rendez-vous à venir de leurs missions sont à vérifier.
+      if(ok&&recharge){
+        const lo=new Set(data.logs.map(l=>l.id)),pr=new Set(data.prests.map(p=>p.id));
+        aVerifier=await marquerAFaire(S.missions.filter(m=>m.date>=jourLocal()&&m.gcalEventId&&m.gcalEtat!=="a_faire"&&(lo.has(m.logementId)||pr.has(m.prestataireId))));
+      }
+      });
       render();
-      if(ok&&recharge)showToast("📂 Données restaurées ✓");
+      if(ok&&recharge){
+        const n=aMettreAJour().length;
+        if(aVerifier<0)showToast("📂 Données restaurées ✓ · ⚠ les rendez-vous n'ont pas pu être marqués « à mettre à jour » : lancez « Tout mettre à jour » quand même","#f7a94f",12000);
+        else if(n)showToast(`📂 Données restaurées ✓ · ${n} rendez-vous à mettre à jour : bouton « Tout mettre à jour »`,"#f7a94f",9000);
+        else showToast("📂 Données restaurées ✓");
+      }
     }catch{showToast("Fichier invalide","#f75f5f");}
   };
   reader.readAsText(file);input.value="";
@@ -1005,6 +1016,8 @@ function enFile(fn){const p=fileAgenda.then(()=>fn());fileAgenda=p.catch(()=>{})
 // avant une modification de la mission ne la marque pas « à jour ».
 const revisions=new Map();
 function toucher(id){revisions.set(id,(revisions.get(id)||0)+1);}
+// Missions dont la mise à jour d'agenda, demandée par un enregistrement, attend son tour dans la file.
+const syncEnAttente=new Set();
 function majLocale(id,c){
   S.missions=S.missions.map(x=>x.id!==id?x:{...x,
     ...("gcal_event_id" in c?{gcalEventId:c.gcal_event_id}:{}),
@@ -1024,9 +1037,10 @@ async function ecrireAgenda(id,c){
 async function marquerAFaire(ms){
   if(!ms.length)return 0;
   const ids=ms.map(m=>m.id);
+  ids.forEach(toucher); // avant l'écriture : une mise à jour en cours ne pourra plus marquer ces missions « à jour »
   const r=await dbTry(sb.from("missions").update({gcal_etat:"a_faire"}).in("id",ids));
   if(!r.ok){console.error("Agenda",r.err||r.msg);return -1;}
-  ids.forEach(id=>{toucher(id);majLocale(id,{gcal_etat:"a_faire"});});
+  ids.forEach(id=>majLocale(id,{gcal_etat:"a_faire"}));
   return ids.length;
 }
 
@@ -1063,6 +1077,14 @@ async function effacerNotes(cal,eventId){
   }
   return ok;
 }
+// Retire un rendez-vous en trop ; si Google refuse, il est noté « à retirer ». Si même la note échoue,
+// l'erreur est affichée : le rendez-vous est à supprimer à la main.
+async function retirerOuNoter(cal,eventId,libelle){
+  try{await retirerDeGoogle(cal,eventId);return;}catch(e){console.warn("Agenda : rendez-vous en trop non retiré",e);}
+  try{await noterARetirer(cal,eventId,libelle);}
+  catch(e){console.error("Agenda : rendez-vous ni retiré ni noté",cal,eventId,e);
+    throw new Error("un rendez-vous en trop n'a pu être ni retiré ni noté (« "+libelle+" ») : supprimez-le à la main dans l'agenda du prestataire");}
+}
 // Ce rendez-vous est-il celui d'une mission ? Il ne doit alors jamais être retiré.
 function rendezVousUtilise(cal,eventId){return S.missions.some(m=>m.gcalEventId===eventId&&(m.gcalCalendarId||calDe(m))===cal);}
 
@@ -1085,10 +1107,11 @@ async function synchroniser(id){
   const deplace=!!(ancienId&&ancienCal&&!(ancienCal===cible&&ancienId===nouvId));
   // 1) La base d'abord.
   if(deplace)await noterARetirer(ancienCal,ancienId,"Ancien rendez-vous : "+frDate(m.date)+" – "+(S.logs.find(l=>l.id===m.logementId)?.nom||"logement inconnu"));
-  if(nouvId&&!await effacerNotes(cible,nouvId))throw new Error("impossible de mettre à jour la liste des rendez-vous à retirer");
   if(m.gcalEventId!==nouvId||m.gcalCalendarId!==cible){
     if(!await ecrireAgenda(id,{gcal_event_id:nouvId,gcal_calendar_id:cible,gcal_etat:"a_faire"}))return"absente";
   }
+  // Le rendez-vous prévu redevient celui de la mission : il n'est plus « à retirer ».
+  if(nouvId&&!await effacerNotes(cible,nouvId))throw new Error("impossible de mettre à jour la liste des rendez-vous à retirer");
   // 2) Le rendez-vous, dans l'agenda du prestataire.
   let finalId=nouvId;
   if(nouvId){
@@ -1102,15 +1125,27 @@ async function synchroniser(id){
       catch(e){if(codeG(e)===409)return false;throw e;}};
     const fait=surPlace?(await maj()||await cree()):(await cree()||await maj());
     if(!fait){
-      // Identifiant refusé par Google : rendez-vous créé avec l'identifiant donné par Google, noté aussitôt.
-      finalId=(await gcal("insert",{calendarId:cible,resource:ev})).result.id;
-      let absente=false,erreurBase=null;
-      try{absente=!await ecrireAgenda(id,{gcal_event_id:finalId});}catch(e){erreurBase=e;}
-      if(absente||erreurBase){
-        try{await retirerDeGoogle(cible,finalId);}
-        catch(e){await noterARetirer(cible,finalId,"Rendez-vous en trop : "+libelleMission(m)).catch(()=>{});}
-        if(absente)return"absente";
-        throw erreurBase;
+      // Identifiant refusé par Google. On cherche d'abord un rendez-vous déjà créé pour cette mission
+      // (réponse perdue lors d'un essai précédent) ; sinon il est créé avec l'identifiant donné par Google.
+      // Dans les deux cas, il est noté aussitôt dans la base.
+      const liste=await gcal("list",{calendarId:cible,privateExtendedProperty:"conciergerie_mission="+m.id,maxResults:5});
+      const trouve=(liste?.result?.items||[]).find(e=>e.status!=="cancelled");
+      if(trouve){
+        // Noté d'abord : même si la mise à jour échoue ensuite, la mission garde la trace de ce rendez-vous.
+        finalId=trouve.id;
+        if(!await ecrireAgenda(id,{gcal_event_id:finalId})){await retirerOuNoter(cible,finalId,"Rendez-vous en trop : "+libelleMission(m));return"absente";}
+        await effacerNotes(cible,finalId);
+        await gcal("update",{calendarId:cible,eventId:finalId,resource:{...ev,status:"confirmed"}});
+      }else{
+        finalId=(await gcal("insert",{calendarId:cible,resource:ev})).result.id;
+        let absente=false,erreurBase=null;
+        try{absente=!await ecrireAgenda(id,{gcal_event_id:finalId});}catch(e){erreurBase=e;}
+        if(absente||erreurBase){
+          await retirerOuNoter(cible,finalId,"Rendez-vous en trop : "+libelleMission(m));
+          if(absente)return"absente";
+          throw erreurBase;
+        }
+        await effacerNotes(cible,finalId);
       }
     }
   }
@@ -1124,10 +1159,7 @@ async function synchroniser(id){
   const etat=(revisions.get(id)||0)===rev?"ok":"a_faire";
   if(!await ecrireAgenda(id,{gcal_etat:etat})){
     // Mission supprimée pendant la mise à jour : son rendez-vous ne doit pas rester.
-    if(finalId){
-      try{await retirerDeGoogle(cible,finalId);}
-      catch(e){await noterARetirer(cible,finalId,"Rendez-vous d'une mission supprimée : "+libelleMission(m)).catch(()=>{});}
-    }
+    if(finalId)await retirerOuNoter(cible,finalId,"Rendez-vous d'une mission supprimée : "+libelleMission(m));
     return"absente";
   }
   return attente?"attente":etat==="a_faire"?"suivie":"ok";
@@ -1147,7 +1179,7 @@ async function toutMettreAJour(){
   if(!aMettreAJour().length&&!S.aSupprimer.length){showToast("Les agendas sont déjà à jour ✓");return;}
   const google=demanderGoogle(); // pendant le clic
   majEnCours=true;renderAlerteAgenda();
-  let faits=0,erreur="";const suivies=new Set();
+  let faits=0,erreur="";
   try{
     if(!await google){showToast("Connexion à Google Agenda annulée ou impossible : rien n'a été mis à jour","#f7a94f",8000);return;}
     showToast("Mise à jour des agendas…","#4f8ef7",120000);
@@ -1169,7 +1201,6 @@ async function toutMettreAJour(){
         try{
           const r=await synchroniser(id);
           if(r!=="absente")faits++;
-          if(r==="suivie")suivies.add(id); // modifiée pendant ce temps : sa propre mise à jour suit
           if(r==="attente")erreur=erreur||"un ancien rendez-vous n'a pas pu être retiré";
         }
         catch(e){console.error("Agenda",e);erreur=texteG(e);if(codeG(e)===401)return;}
@@ -1179,7 +1210,8 @@ async function toutMettreAJour(){
     majEnCours=false;render();
     if(document.getElementById("modal-overlay").classList.contains("open")&&mType==="agenda")openModal("agenda");
   }
-  const reste=aMettreAJour().filter(m=>!suivies.has(m.id)).length+S.aSupprimer.length;
+  // Une mission modifiée pendant ce temps, dont la mise à jour attend dans la file, n'est pas comptée.
+  const reste=aMettreAJour().filter(m=>!syncEnAttente.has(m.id)).length+S.aSupprimer.length;
   if(reste)showToast(`⚠ ${faits} mise${faits>1?"s":""} à jour faite${faits>1?"s":""}, ${reste} reste${reste>1?"nt":""} à faire (${erreur||"voir le bandeau orange"})`,"#f7a94f",12000);
   else showToast(`✅ Agendas à jour (${faits} rendez-vous)`);
 }
@@ -1198,11 +1230,11 @@ const TEXTES_EMAIL={
   annulation:{titre:"Mission annulée",intro:"Cette mission de ménage est annulée : vous n'avez pas à vous déplacer."}
 };
 // Ce qui compte pour le prestataire : un changement ailleurs (statut…) n'envoie rien.
-const CHAMPS_EMAIL=[["logement","Logement"],["date","Date"],["heureMission","Heure de début"],["heureDepart","Départ des voyageurs"],["dateArrivee","Arrivée des prochains voyageurs"],["heureArrivee","Heure d'arrivée"],["cout","Coût"],["consignes","Consignes"],["code","Code d'accès"]];
+// Le code d'accès n'est jamais envoyé par e-mail : il figure dans le rendez-vous de l'agenda du prestataire.
+const CHAMPS_EMAIL=[["logement","Logement"],["date","Date"],["heureMission","Heure de début"],["heureDepart","Départ des voyageurs"],["dateArrivee","Arrivée des prochains voyageurs"],["heureArrivee","Heure d'arrivée"],["cout","Coût"],["consignes","Consignes"]];
 function valeurEmail(m,k){
   const lo=S.logs.find(l=>l.id===m.logementId);
   if(k==="logement")return lo?.nom||"";
-  if(k==="code")return lo?.codeAcces||"";
   if(k==="date")return frDateLongue(m.date);
   if(k==="dateArrivee")return frDate(m.dateArrivee);
   return m[k]||"";
@@ -1230,13 +1262,15 @@ async function envoyerEmail(type,m,changements=""){
   if(!pr)return null;
   if(!pr.email)return{texte:`pas d'e-mail : ${pr.nom} n'a pas d'adresse`,alerte:false};
   const T=TEXTES_EMAIL[type],annul=type==="annulation";
-  const params={type,titre:T.titre,intro:T.intro,changements:changements||"—",
-    email_prestataire:pr.email,prestataire:pr.nom,logement:lo?.nom||"",date:frDateLongue(m.date),heure_debut:m.heureMission||"—",
-    heure_depart:annul?"—":m.heureDepart||"—",date_arrivee:annul||!m.dateArrivee?"—":frDate(m.dateArrivee),heure_arrivee:annul?"—":m.heureArrivee||"—",
-    cout:annul?"—":m.cout||"—",code_acces:annul?"—":lo?.codeAcces||"—",consignes:annul?"—":m.consignes||"—"};
+  const commun={type,email_prestataire:pr.email,prestataire:pr.nom,logement:lo?.nom||"",date:frDateLongue(m.date),heure_debut:m.heureMission||"—"};
+  // Annulation : modèle à part, avec le seul nécessaire. Sinon : tout ce qui sert à la mission, sauf le code d'accès.
+  const params=annul?commun:{...commun,titre:T.titre,intro:T.intro,changements:changements?"Ce qui change :\n"+changements:"",
+    heure_depart:m.heureDepart||"—",cout:m.cout||"—",consignes:m.consignes||"—",
+    arrivee:m.dateArrivee?frDate(m.dateArrivee)+(m.heureArrivee?" à "+m.heureArrivee:""):(m.heureArrivee||"—"),
+    date_arrivee:m.dateArrivee?frDate(m.dateArrivee):"—",heure_arrivee:m.heureArrivee||"—"};
   try{
     emailjs.init(EMAILJS_KEY);
-    await emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,params);
+    await emailjs.send(EMAILJS_SERVICE,annul?EMAILJS_TEMPLATE_ANNULATION:EMAILJS_TEMPLATE,params);
     return{texte:`📧 « ${T.titre} » envoyé à ${pr.nom} ✓`,alerte:false};
   }catch(e){console.error("E-mail",e);return{texte:`⚠ e-mail à ${pr.nom} non envoyé (${e?.text||e?.message||"erreur"})`,alerte:true};}
 }
