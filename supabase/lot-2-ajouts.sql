@@ -1,7 +1,8 @@
 -- LOT 2 : ajouts pour l'agenda Google et pour le réveil de la base.
 -- Uniquement des AJOUTS : aucune donnée existante n'est effacée. Seule la nouvelle colonne
 -- gcal_calendar_id est remplie, pour noter dans quel agenda se trouve chaque rendez-vous existant.
--- L'ancienne page fonctionne aussi avec ces ajouts : on peut donc les faire avant de publier la nouvelle.
+-- L'ancienne page fonctionne avec ces ajouts, mais publier la nouvelle page JUSTE APRÈS, sans modifier
+-- de mission entre les deux : l'ancienne page ne note pas dans quel agenda elle crée un rendez-vous.
 -- Remplacer UID_DU_GERANT par l'identifiant du compte du gérant (le même que dans fermer-la-base.sql).
 -- Exécuter le texte ENTIER d'un seul coup : l'éditeur l'envoie en une seule requête,
 -- que Postgres traite en une seule transaction (tout ou rien).
