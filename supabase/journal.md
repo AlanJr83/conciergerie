@@ -34,4 +34,42 @@ Chaque écriture sur la vraie base ou sur la page en ligne est faite avec l'acco
 **Reste à faire :**
 - limiter EmailJS au domaine de l'application ;
 - changer les codes des boîtes à clés, lisibles tant que la base était ouverte (décision du propriétaire) ;
-- ajouter la tâche de réveil Supabase, absente du dépôt (lot 2).
+- ajouter la tâche de réveil Supabase, absente du dépôt : faite au lot 2.
+
+## 10 décembre 2026 : lot 2 (agenda Google fiable, trois e-mails, réveil de la base)
+
+**Export préalable** du propriétaire : 6 prestataires, 34 logements, 45 missions, dont 44 avec un rendez-vous dans un agenda.
+
+**État de la base relevé juste avant :** trois règles « gerant seulement », un seul compte, aucune fonction. Droits : authenticated limité à SELECT, INSERT, UPDATE et DELETE ; anon n'a aucun droit.
+
+**Ajouts** (`lot-2-ajouts.sql`, avec l'identifiant du compte du gérant) : succès. Le texte entier passe en une transaction, garde-fou de fermeture compris.
+
+**Vérification** (`lot-2-verifier.sql`, qui s'annule d'elle-même) :
+- visiteur anonyme : liste à retirer refusée, table de réveil refusée, réveil accepté ;
+- autre compte : 0 ligne vue, écriture refusée ;
+- gérant : liste et nouvelles colonnes acceptées ;
+- 44 missions avec rendez-vous, dont 44 avec leur agenda noté ;
+- 0 mission à venir sans rendez-vous ; les 26 missions à venir sont à jour.
+
+**Essai de l'extérieur**, avec la seule clé publique :
+- `rpc/reveil` répond HTTP 200 ;
+- la liste à retirer et la table de réveil répondent HTTP 401 ;
+- lecture, ajout et suppression répondent HTTP 401 sur les trois tables.
+
+**Mise en ligne :** demande de fusion n° 2, en fusion ordinaire (734238c), juste après les ajouts et sans modification de mission entre les deux. La page servie est identique, octet pour octet, à la version essayée. Rechargée avec la session du gérant, elle affiche les 45 missions, sans erreur ni bandeau.
+
+**EmailJS :**
+- Une copie des anciens réglages a été gardée.
+- Nouveau modèle « Mission annulée ».
+- Réponses des prestataires dirigées vers l'adresse contact de la conciergerie, sur les deux modèles.
+- Nouveau texte du modèle principal : création et modification, avec « Ce qui change ».
+- Le code d'accès n'est plus jamais envoyé par e-mail.
+
+**Essai guidé en ligne**, avec un prestataire « Essai » dont l'agenda est celui du gérant :
+- création : rendez-vous créé et e-mail envoyé ;
+- modification : même rendez-vous déplacé, sans doublon, et e-mail « Mission modifiée » envoyé ;
+- suppression : rendez-vous retiré, aucune note « à retirer » restante, et e-mail « Mission annulée » envoyé.
+
+**Tâche de réveil** (`.github/workflows/reveil-supabase.yml`) : ajoutée par une demande de fusion à part, parce que l'envoi demandait un droit GitHub de plus (« workflow »).
+
+**Retour en arrière :** `lot-2-annuler.sql`. Désactiver d'abord la tâche de réveil dans GitHub.
