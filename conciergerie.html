@@ -27,8 +27,11 @@ button:hover{opacity:.8;}
 #login-box{background:#1a1d27;border:1px solid #2a2f45;border-radius:20px;padding:40px;width:100%;max-width:380px;text-align:center;}
 #login-box h1{font-family:'Fraunces',serif;font-size:24px;margin-bottom:6px;}
 #login-box p{color:#8891b0;font-size:14px;margin-bottom:28px;}
-#login-pwd{text-align:center;font-size:16px;letter-spacing:.2em;margin-bottom:12px;}
-#login-err{color:#f75f5f;font-size:13px;margin-bottom:8px;display:none;}
+#login-box form{display:flex;flex-direction:column;gap:10px;}
+#login-box input{font-size:16px;}
+#login-err{color:#f75f5f;font-size:13px;display:none;line-height:1.5;}
+#login-info{color:#2dd4a0;font-size:13px;display:none;line-height:1.5;margin-top:12px;}
+.link-btn{background:none;border:none !important;color:#8891b0;font-size:13px;font-weight:500;text-decoration:underline;margin-top:14px;padding:0;}
 .spinner-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px;}
 .spinner{width:28px;height:28px;border:3px solid #2a2f45;border-top-color:#4f8ef7;border-radius:50%;animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
@@ -95,11 +98,22 @@ button:hover{opacity:.8;}
   <div id="login-box">
     <div style="font-size:48px;margin-bottom:16px">🏡</div>
     <h1>Conciergerie</h1>
-    <p>Accès privé — Entrez votre mot de passe</p>
-    <input type="password" id="login-pwd" placeholder="Mot de passe"/>
-    <div id="login-err">Mot de passe incorrect</div>
-    <button class="btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="doLogin()">Accéder →</button>
-    <div id="login-loading" class="spinner-wrap" style="display:none">
+    <p id="login-intro">Accès privé — connectez-vous</p>
+    <form id="login-form" style="display:none">
+      <input type="email" id="login-email" placeholder="Adresse e-mail" autocomplete="username" required/>
+      <input type="password" id="login-pwd" placeholder="Mot de passe" autocomplete="current-password" required/>
+      <button type="submit" class="btn-primary" id="login-btn" style="width:100%;justify-content:center;margin-top:4px">Se connecter →</button>
+    </form>
+    <form id="newpwd-form" style="display:none">
+      <input type="password" id="newpwd-1" placeholder="Nouveau mot de passe (10 caractères min.)" autocomplete="new-password" required/>
+      <input type="password" id="newpwd-2" placeholder="Retapez le nouveau mot de passe" autocomplete="new-password" required/>
+      <button type="submit" class="btn-primary" style="width:100%;justify-content:center;margin-top:4px">Enregistrer le mot de passe</button>
+      <button type="button" class="link-btn" id="back-btn">Retour à la connexion</button>
+    </form>
+    <div id="login-err" role="alert" style="margin-top:12px"></div>
+    <div id="login-info" role="status"></div>
+    <button type="button" class="link-btn" id="forgot-btn" style="display:none">Mot de passe oublié ?</button>
+    <div id="login-loading" class="spinner-wrap">
       <div class="spinner"></div>
       <p style="font-size:13px;color:#8891b0">Chargement des données...</p>
     </div>
@@ -120,6 +134,7 @@ button:hover{opacity:.8;}
         <button id="btn-gcal" onclick="connectGoogle()" style="background:#1a73e822;color:#4f9ef8;border:1px solid #1a73e844 !important;padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px">🔗 Google Cal</button>
         <button class="btn-secondary btn-sm" onclick="exportData()">💾 Exporter</button>
         <label class="btn-secondary btn-sm" style="cursor:pointer;padding:6px 12px;font-size:12px;border:1px solid #2a2f45;border-radius:8px;color:#8891b0;font-weight:600">📂 Importer<input type="file" accept=".json" style="display:none" onchange="importData(this)"/></label>
+        <button class="btn-secondary btn-sm" onclick="doLogout()" title="Se déconnecter de cet appareil">🚪 Déconnexion</button>
       </div>
     </div>
     <div id="tabs">
@@ -164,13 +179,16 @@ button:hover{opacity:.8;}
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<!-- Versions figées : une mise à jour chez ces bibliothèques ne peut plus casser la page sans prévenir -->
+<!-- Empreintes (integrity) : le navigateur refuse le fichier s'il a été modifié chez le fournisseur -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://apis.google.com/js/api.js"></script>
 
 <script>
 // ─── CONFIG ───────────────────────────────────────────────────────
-const MDP="conciergerie2024";
+// La clé ci-dessous est publique par nature : la protection des données vient
+// de la connexion (Supabase Auth) et des règles d'accès de la base, pas du secret de la page.
 const SB_URL="https://edwmvbgczwxsdjqoqxlp.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkd212Ymdjend4c2RqcW9xeGxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjA3NDAsImV4cCI6MjA4OTQ5Njc0MH0._-HNYBFqsnNlK_ghqPDLzvGmdrnPm50RTseZx3ygeuU";
 const EMAILJS_SERVICE="service_l8txlj7",EMAILJS_TEMPLATE="template_k8lprcs",EMAILJS_KEY="_tN4-qAXFb2FiEpvT";
@@ -186,9 +204,56 @@ let mType=null,eId=null,selCol="#4f8ef7";
 let tokenClient=null,accessToken=null,pendingAction=null,gapiReady=false;
 let selectedMonth=new Date().toISOString().slice(0,7);
 
+// ─── PROTECTION DE L'AFFICHAGE ────────────────────────────────────
+// Tout texte venant de la base passe par esc() avant d'être affiché :
+// un nom ou une note ne peut plus contenir de code exécuté par la page.
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function safeColor(c){return /^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#4f8ef7";}
+
 // ─── SUPABASE ─────────────────────────────────────────────────────
+// Mode « nouveau mot de passe » : arrivée par le lien de l'e-mail, ou rechargement de la page
+// avant d'avoir enregistré le nouveau mot de passe (mémorisé pour l'onglet en cours).
+let recoveryMode=/type=recovery/.test(location.hash)||sessionStorage.getItem("recup_mdp")==="1";
+let appStarted=false;
+
 function initSB(){
-  sb=supabase.createClient(SB_URL,SB_KEY);
+  sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((event)=>{
+    // Ne pas appeler Supabase directement ici (recommandation de la bibliothèque) : on diffère.
+    if(event==="PASSWORD_RECOVERY"&&!appStarted){recoveryMode=true;sessionStorage.setItem("recup_mdp","1");setTimeout(showNewPasswordForm,0);}
+    else if(event==="SIGNED_OUT"&&appStarted){setTimeout(()=>location.reload(),0);}
+  });
+}
+
+// Traduit une erreur de la base en phrase compréhensible.
+function frError(err){
+  const msg=String(err?.message||err||"");
+  const code=String(err?.code||"");
+  if(code==="42501"||/row-level security|permission denied/i.test(msg))return"accès refusé, reconnectez-vous";
+  if(code==="PGRST301"||/jwt/i.test(msg))return"session expirée, reconnectez-vous";
+  if(code==="same_password")return"c'est le même mot de passe qu'avant, choisissez-en un autre";
+  if(code==="weak_password")return"mot de passe trop faible, allongez-le ou mélangez lettres et chiffres";
+  if(code==="session_not_found"||/session missing/i.test(msg))return"le lien n'est plus valable";
+  if(/failed to fetch|network|load failed/i.test(msg))return"pas de connexion Internet ou base injoignable";
+  return msg||"erreur inconnue";
+}
+
+// Exécute une écriture et vérifie qu'elle a vraiment eu lieu.
+// expectRows : pour une modification ou une suppression, la base doit renvoyer la ligne touchée.
+// suite : phrase ajoutée au message d'échec (par défaut, rien n'a été enregistré).
+async function dbWrite(query,what,expectRows=false,suite="Rien n'a été enregistré."){
+  let res;
+  try{res=await query;}catch(e){res={error:e};}
+  if(res.error){console.error(what,res.error);showToast("⚠ "+what+" : échec ("+frError(res.error)+"). "+suite,"#f75f5f",8000);return false;}
+  if(expectRows&&(!res.data||!res.data.length)){showToast("⚠ "+what+" : la base n'a rien modifié (accès refusé ou élément introuvable). Rechargez la page.","#f75f5f",8000);return false;}
+  return true;
+}
+
+// Empêche le double clic : le bouton reste grisé pendant l'enregistrement.
+async function busyButton(btn,fn){
+  if(btn?.disabled)return;
+  if(btn)btn.disabled=true;
+  try{await fn();}finally{if(btn&&btn.isConnected)btn.disabled=false;}
 }
 
 async function loadFromSB(){
@@ -197,34 +262,151 @@ async function loadFromSB(){
     sb.from("logements").select("*"),
     sb.from("missions").select("*").order("date",{ascending:true})
   ]);
-  if(p.data)S.prests=p.data.map(r=>({id:r.id,nom:r.nom,email:r.email||"",couleur:r.couleur||"#4f8ef7",calendarId:r.calendar_id||""}));
-  if(l.data)S.logs=l.data.map(r=>({id:r.id,nom:r.nom,adresse:r.adresse||"",codeAcces:r.code_acces||"",notes:r.notes||""}));
-  if(m.data)S.missions=m.data.map(r=>({id:r.id,prestataireId:r.prestataire_id,logementId:r.logement_id,date:r.date,heureMission:r.heure_mission||"",heureDepart:r.heure_depart||"",dateArrivee:r.date_arrivee||"",heureArrivee:r.heure_arrivee||"",cout:r.cout||"",consignes:r.consignes||"",statut:r.statut||"a_venir",gcalEventId:r.gcal_event_id||null}));
+  for(const r of [p,l,m])if(r.error)throw r.error;
+  S.prests=p.data.map(r=>({id:r.id,nom:r.nom||"",email:r.email||"",couleur:safeColor(r.couleur),calendarId:r.calendar_id||""}));
+  S.logs=l.data.map(r=>({id:r.id,nom:r.nom||"",adresse:r.adresse||"",codeAcces:r.code_acces||"",notes:r.notes||""}));
+  S.missions=m.data.map(r=>({id:r.id,prestataireId:r.prestataire_id,logementId:r.logement_id,date:r.date,heureMission:r.heure_mission||"",heureDepart:r.heure_depart||"",dateArrivee:r.date_arrivee||"",heureArrivee:r.heure_arrivee||"",cout:r.cout||"",consignes:r.consignes||"",statut:r.statut||"a_venir",gcalEventId:r.gcal_event_id||null}));
 }
 
-// ─── AUTH ─────────────────────────────────────────────────────────
-async function doLogin(){
-  if(document.getElementById("login-pwd").value!==MDP){
-    const e=document.getElementById("login-err");e.style.display="block";
-    setTimeout(()=>e.style.display="none",2000);
-    document.getElementById("login-pwd").value="";return;
+// ─── CONNEXION ────────────────────────────────────────────────────
+function loginMsg(id,text){const e=document.getElementById(id);e.textContent=text||"";e.style.display=text?"block":"none";}
+function setLoginBusy(busy){
+  document.getElementById("login-loading").style.display=busy?"flex":"none";
+  document.getElementById("login-btn").disabled=busy;
+}
+function showLogin(errText){
+  document.getElementById("app").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+  document.getElementById("login-form").style.display="flex";
+  document.getElementById("newpwd-form").style.display="none";
+  document.getElementById("forgot-btn").style.display="inline";
+  document.getElementById("login-intro").textContent="Accès privé — connectez-vous";
+  setLoginBusy(false);loginMsg("login-err",errText);
+}
+function showNewPasswordForm(){
+  setLoginBusy(false);
+  document.getElementById("app").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+  document.getElementById("login-form").style.display="none";
+  document.getElementById("forgot-btn").style.display="none";
+  document.getElementById("newpwd-form").style.display="flex";
+  document.getElementById("login-intro").textContent="Choisissez votre nouveau mot de passe";
+  loginMsg("login-err","");loginMsg("login-info","");
+}
+// Abandon du changement de mot de passe : on referme la session ouverte par le lien.
+async function cancelRecovery(){
+  sessionStorage.removeItem("recup_mdp");recoveryMode=false;
+  try{await sb.auth.signOut({scope:"local"});}catch(e){console.error(e);}
+  history.replaceState(null,"",location.pathname);
+  showLogin();
+}
+
+async function doLogin(ev){
+  ev.preventDefault();
+  loginMsg("login-err","");loginMsg("login-info","");
+  const email=document.getElementById("login-email").value.trim();
+  const password=document.getElementById("login-pwd").value;
+  if(!email||!password){loginMsg("login-err","Tapez votre adresse e-mail et votre mot de passe.");return;}
+  setLoginBusy(true);
+  let error;
+  try{({error}=await sb.auth.signInWithPassword({email,password}));}catch(e){error=e;}
+  if(error){
+    setLoginBusy(false);
+    const code=String(error.code||""),status=error.status;
+    if(code==="invalid_credentials"||/invalid login/i.test(error.message||""))loginMsg("login-err","E-mail ou mot de passe incorrect.");
+    else if(code==="email_not_confirmed")loginMsg("login-err","Cette adresse e-mail n'est pas encore confirmée.");
+    else if(status===429||/rate limit/i.test(error.message||""))loginMsg("login-err","Trop d'essais. Patientez quelques minutes puis réessayez.");
+    else loginMsg("login-err","Connexion impossible : "+frError(error)+".");
+    return;
   }
-  document.getElementById("login-loading").style.display="flex";
-  document.querySelector("#login-box button").style.display="none";
-  try{await loadFromSB();}catch(e){console.error("Supabase error:",e);}
-  localStorage.setItem("conc_auth","1");
+  document.getElementById("login-pwd").value="";
+  await startApp();
+}
+
+async function startApp(){
+  setLoginBusy(true);
+  try{await loadFromSB();}
+  catch(e){console.error("Chargement :",e);showLogin("Impossible de charger les données ("+frError(e)+"). Réessayez dans un instant.");return;}
+  setLoginBusy(false);
   document.getElementById("login-screen").style.display="none";
   document.getElementById("app").style.display="block";
+  appStarted=true;
   render();
 }
-document.getElementById("login-pwd").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+
+async function doLogout(){
+  if(!confirm("Se déconnecter de cet appareil ?"))return;
+  appStarted=false;
+  // « local » : retire la session de CET appareil tout de suite, même sans réseau,
+  // sans déconnecter les autres appareils.
+  let error;
+  try{({error}=await sb.auth.signOut({scope:"local"}));}catch(e){error=e;}
+  if(error)console.error("Déconnexion :",error);
+  location.reload();
+}
+
+async function forgotPassword(){
+  loginMsg("login-err","");loginMsg("login-info","");
+  const email=document.getElementById("login-email").value.trim();
+  if(!email){loginMsg("login-err","Tapez d'abord votre adresse e-mail ci-dessus, puis recliquez sur « Mot de passe oublié ? ».");return;}
+  let error;
+  await busyButton(document.getElementById("forgot-btn"),async()=>{
+    try{({error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));}catch(e){error=e;}
+  });
+  if(error&&(error.status===429||/rate limit/i.test(error.message||""))){loginMsg("login-err","Trop de demandes. Patientez une heure puis réessayez.");return;}
+  // Supabase répond « OK » même pour une adresse inconnue : afficher une vraie erreur ne révèle rien.
+  if(error){loginMsg("login-err","L'e-mail n'a pas pu partir : "+frError(error)+".");return;}
+  loginMsg("login-info","Si cette adresse a un compte, un e-mail vient de partir. Ouvrez le lien qu'il contient, sur cet appareil.");
+}
+
+async function saveNewPassword(ev){
+  ev.preventDefault();
+  loginMsg("login-err","");
+  const p1=document.getElementById("newpwd-1").value,p2=document.getElementById("newpwd-2").value;
+  if(p1.length<10){loginMsg("login-err","Le mot de passe doit faire au moins 10 caractères.");return;}
+  if(p1!==p2){loginMsg("login-err","Les deux saisies ne sont pas identiques.");return;}
+  let error;
+  await busyButton(document.querySelector("#newpwd-form button[type=submit]"),async()=>{
+    try{({error}=await sb.auth.updateUser({password:p1}));}catch(e){error=e;}
+  });
+  if(error){
+    const code=String(error.code||"");
+    if(code==="same_password"||code==="weak_password")loginMsg("login-err","Refusé : "+frError(error)+".");
+    else loginMsg("login-err","Échec : "+frError(error)+". Cliquez sur « Retour à la connexion » et redemandez un lien.");
+    return;
+  }
+  document.getElementById("newpwd-1").value="";document.getElementById("newpwd-2").value="";
+  recoveryMode=false;sessionStorage.removeItem("recup_mdp");
+  history.replaceState(null,"",location.pathname);
+  await startApp();
+  showToast("Nouveau mot de passe enregistré ✓");
+}
+
+document.getElementById("login-form").addEventListener("submit",doLogin);
+document.getElementById("newpwd-form").addEventListener("submit",saveNewPassword);
+document.getElementById("forgot-btn").addEventListener("click",forgotPassword);
+document.getElementById("back-btn").addEventListener("click",cancelRecovery);
 
 // ─── TOAST ────────────────────────────────────────────────────────
-function showToast(msg,color="#2dd4a0"){
+let toastTimer=null;
+function showToast(msg,color="#2dd4a0",ms=3500){
   const t=document.getElementById("toast");
-  t.textContent=msg;t.style.background=color+"22";t.style.border="1px solid "+color+"55";t.style.color=color;t.style.display="block";
-  setTimeout(()=>t.style.display="none",3500);
+  t.textContent=msg;t.style.background="#1a1d27";t.style.border="1px solid "+color+"88";t.style.color=color;t.style.display="block";t.style.maxWidth="420px";
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",ms);
 }
+
+// ─── BOUTONS DES LISTES ───────────────────────────────────────────
+// Les identifiants passent par des attributs data-, jamais dans du code : plus d'injection possible.
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  const id=b.dataset.id;
+  ({"edit-mission":()=>openModal("mission",id),"del-mission":()=>delMission(id),
+    "edit-prest":()=>openModal("prest",id),"del-prest":()=>delPrest(id),
+    "edit-log":()=>openModal("log",id),"del-log":()=>delLog(id)}[b.dataset.act]||(()=>{}))();
+});
+document.addEventListener("change",e=>{
+  const s=e.target.closest("select[data-act='statut']");if(s)changeStatut(s.dataset.id,s.value);
+});
 
 // ─── TABS ─────────────────────────────────────────────────────────
 function showTab(tab,btn){
@@ -240,8 +422,8 @@ function render(){
   document.getElementById("b-missions").textContent=S.missions.length+" missions";
   document.getElementById("b-prests").textContent=S.prests.length+" prestataires";
   const fs=document.getElementById("filter-sel"),fv=fs.value;
-  fs.innerHTML='<option value="all">Tous les prestataires</option>'+S.prests.map(p=>`<option value="${p.id}">${p.nom}</option>`).join("");
-  fs.value=fv;
+  fs.innerHTML='<option value="all">Tous les prestataires</option>'+S.prests.map(p=>`<option value="${esc(p.id)}">${esc(p.nom)}</option>`).join("");
+  fs.value=S.prests.some(p=>p.id===fv)?fv:"all";
   renderMissions();renderPrests();renderLogs();
 }
 
@@ -261,29 +443,30 @@ function renderMissions(){
     const d=new Date(m.date+"T12:00:00");
     const dm=d.toLocaleDateString("fr-FR",{month:"short"}).toUpperCase();
     const dn=d.getDate(),dw=d.toLocaleDateString("fr-FR",{weekday:"short"});
-    const badge=pr?`<span class="badge" style="background:${pr.couleur}22;color:${pr.couleur};border:1px solid ${pr.couleur}44">${pr.nom}</span>`:"";
+    const pc=pr?safeColor(pr.couleur):"";
+    const badge=pr?`<span class="badge" style="background:${pc}22;color:${pc};border:1px solid ${pc}44">${esc(pr.nom)}</span>`:"";
     const arrDate=m.dateArrivee?new Date(m.dateArrivee+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
     const calBadge=m.gcalEventId?`<span style="font-size:10px;color:#2dd4a0;font-family:'DM Mono',monospace">✓ Cal</span>`:`<span style="font-size:10px;color:#5a6280;font-family:'DM Mono',monospace">- Cal</span>`;
     return`<div class="card mission-card">
       <div class="mission-date"><div class="dm">${dm}</div><div class="dn">${dn}</div><div class="dw">${dw}</div></div>
       <div class="mission-info">
-        <div style="font-weight:600;font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${lo?.nom||"?"} ${badge} ${calBadge} ${statutBadge(m)}</div>
-        <div style="font-size:13px;color:#8891b0">${lo?.adresse||""}</div>
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(lo?.nom||"?")} ${badge} ${calBadge} ${statutBadge(m)}</div>
+        <div style="font-size:13px;color:#8891b0">${esc(lo?.adresse)}</div>
         <div class="mission-meta">
-          ${m.heureMission?`<span>🧹 Début ${m.heureMission}</span>`:""}
-          ${m.heureDepart?`<span>🛫 Départ ${m.heureDepart}</span>`:""}
-          ${m.dateArrivee?`<span>🛬 Arrivée le ${arrDate}${m.heureArrivee?" à "+m.heureArrivee:""}</span>`:""}
-          ${m.cout?`<span class="cost">💶 ${m.cout}</span>`:""}
+          ${m.heureMission?`<span>🧹 Début ${esc(m.heureMission)}</span>`:""}
+          ${m.heureDepart?`<span>🛫 Départ ${esc(m.heureDepart)}</span>`:""}
+          ${m.dateArrivee?`<span>🛬 Arrivée le ${esc(arrDate)}${m.heureArrivee?" à "+esc(m.heureArrivee):""}</span>`:""}
+          ${m.cout?`<span class="cost">💶 ${esc(m.cout)}</span>`:""}
         </div>
-        ${m.consignes?`<div style="font-size:12px;color:#5a6280;margin-top:4px;font-style:italic">📝 ${m.consignes.substring(0,80)}${m.consignes.length>80?"…":""}</div>`:""}
+        ${m.consignes?`<div style="font-size:12px;color:#5a6280;margin-top:4px;font-style:italic">📝 ${esc(m.consignes.substring(0,80))}${m.consignes.length>80?"…":""}</div>`:""}
       </div>
       <div class="mission-actions">
-        <select onchange="changeStatut('${m.id}',this.value)" style="width:auto;padding:5px 8px;font-size:12px;border-radius:6px">
+        <select data-act="statut" data-id="${esc(m.id)}" style="width:auto;padding:5px 8px;font-size:12px;border-radius:6px">
           ${STATUTS.map(s=>`<option value="${s.key}"${(m.statut||"a_venir")===s.key?" selected":""}>${s.label}</option>`).join("")}
         </select>
         <div style="display:flex;gap:6px">
-          <button class="btn-secondary btn-sm" onclick="openModal('mission','${m.id}')">✏️</button>
-          <button class="btn-danger" onclick="delMission('${m.id}')">✕</button>
+          <button class="btn-secondary btn-sm" data-act="edit-mission" data-id="${esc(m.id)}" title="Modifier">✏️</button>
+          <button class="btn-danger" data-act="del-mission" data-id="${esc(m.id)}" title="Supprimer">✕</button>
         </div>
       </div>
     </div>`;
@@ -296,17 +479,18 @@ function renderPrests(){
   el.innerHTML=S.prests.map(p=>{
     const c=S.missions.filter(m=>m.prestataireId===p.id).length;
     const calOk=p.calendarId?`<span style="font-size:11px;color:#2dd4a0">✓ Calendrier configuré</span>`:`<span style="font-size:11px;color:#f7a94f">⚠ Pas de calendrier</span>`;
+    const pc=safeColor(p.couleur);
     return`<div class="card prest-card">
-      <div class="prest-avatar" style="background:${p.couleur}33;border:2px solid ${p.couleur};color:${p.couleur}">${p.nom.charAt(0).toUpperCase()}</div>
+      <div class="prest-avatar" style="background:${pc}33;border:2px solid ${pc};color:${pc}">${esc((p.nom||"?").charAt(0).toUpperCase())}</div>
       <div style="flex:1;min-width:120px">
-        <div style="font-weight:600;font-size:15px">${p.nom}</div>
-        <div style="font-size:13px;color:#8891b0">${p.email}</div>
+        <div style="font-weight:600;font-size:15px">${esc(p.nom)}</div>
+        <div style="font-size:13px;color:#8891b0">${esc(p.email)}</div>
         ${calOk}
       </div>
       <span class="badge" style="background:#4f8ef722;color:#4f8ef7;border:1px solid #4f8ef744">${c} mission${c!==1?"s":""}</span>
       <div style="display:flex;gap:6px">
-        <button class="btn-secondary btn-sm" onclick="openModal('prest','${p.id}')">✏️</button>
-        <button class="btn-danger" onclick="delPrest('${p.id}')">✕</button>
+        <button class="btn-secondary btn-sm" data-act="edit-prest" data-id="${esc(p.id)}" title="Modifier">✏️</button>
+        <button class="btn-danger" data-act="del-prest" data-id="${esc(p.id)}" title="Supprimer">✕</button>
       </div>
     </div>`;
   }).join("");
@@ -319,13 +503,13 @@ function renderLogs(){
     const c=S.missions.filter(m=>m.logementId===l.id).length;
     return`<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span style="font-size:28px">🏡</span><span class="badge" style="background:#f7a94f22;color:#f7a94f;border:1px solid #f7a94f44">${c} mission${c!==1?"s":""}</span></div>
-      <div style="font-weight:700;font-size:16px;margin-bottom:4px">${l.nom}</div>
-      <div style="font-size:13px;color:#8891b0;margin-bottom:8px">📍 ${l.adresse}</div>
-      ${l.codeAcces?`<div class="log-code">🔑 ${l.codeAcces}</div>`:""}
-      ${l.notes?`<div style="font-size:12px;color:#5a6280;font-style:italic;margin-bottom:8px">${l.notes}</div>`:""}
+      <div style="font-weight:700;font-size:16px;margin-bottom:4px">${esc(l.nom)}</div>
+      <div style="font-size:13px;color:#8891b0;margin-bottom:8px">📍 ${esc(l.adresse)}</div>
+      ${l.codeAcces?`<div class="log-code">🔑 ${esc(l.codeAcces)}</div>`:""}
+      ${l.notes?`<div style="font-size:12px;color:#5a6280;font-style:italic;margin-bottom:8px">${esc(l.notes)}</div>`:""}
       <div style="display:flex;gap:6px;margin-top:8px">
-        <button class="btn-secondary btn-sm" onclick="openModal('log','${l.id}')">✏️ Modifier</button>
-        <button class="btn-danger" onclick="delLog('${l.id}')">✕</button>
+        <button class="btn-secondary btn-sm" data-act="edit-log" data-id="${esc(l.id)}">✏️ Modifier</button>
+        <button class="btn-danger" data-act="del-log" data-id="${esc(l.id)}" title="Supprimer">✕</button>
       </div>
     </div>`;
   }).join("");
@@ -379,17 +563,17 @@ function renderRecapContent(){
         const pr=S.prests.find(p=>p.id===pId);if(!pr)return"";
         return`<div class="recap-card">
           <h4 style="font-family:'Fraunces',serif;display:flex;align-items:center;gap:8px;margin-bottom:12px">
-            <span style="width:10px;height:10px;border-radius:50%;background:${pr.couleur};display:inline-block;flex-shrink:0"></span>${pr.nom}
+            <span style="width:10px;height:10px;border-radius:50%;background:${safeColor(pr.couleur)};display:inline-block;flex-shrink:0"></span>${esc(pr.nom)}
           </h4>
           ${data.missions.map(m=>{
             const lo=S.logs.find(l=>l.id===m.logementId);
             const d=new Date(m.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
             const s=STATUTS.find(x=>x.key===(m.statut||"a_venir"))||STATUTS[0];
             return`<div class="recap-line">
-              <span style="flex:1">${d} — ${lo?.nom||"?"}</span>
+              <span style="flex:1">${esc(d)} — ${esc(lo?.nom||"?")}</span>
               <span style="display:flex;gap:6px;align-items:center;flex-shrink:0">
                 <span class="statut-badge ${s.cls}" style="font-size:10px">${s.label}</span>
-                <span class="recap-total">${m.cout||"—"}</span>
+                <span class="recap-total">${esc(m.cout||"—")}</span>
               </span>
             </div>`;
           }).join("")}
@@ -403,27 +587,37 @@ function renderRecapContent(){
 
 // ─── STATUT ───────────────────────────────────────────────────────
 async function changeStatut(id,statut){
-  S.missions=S.missions.map(m=>m.id===id?{...m,statut}:m);
-  if(sb)await sb.from("missions").update({statut}).eq("id",id);
+  const s=STATUTS.find(x=>x.key===statut);if(!s)return;
+  const ok=await dbWrite(sb.from("missions").update({statut}).eq("id",id).select("id"),"Changement de statut",true);
+  if(ok)S.missions=S.missions.map(m=>m.id===id?{...m,statut}:m);
   renderMissions();
-  const s=STATUTS.find(x=>x.key===statut);showToast("Statut : "+s.label+" ✓");
+  if(ok)showToast("Statut : "+s.label+" ✓");
 }
 
 // ─── DELETE ───────────────────────────────────────────────────────
+function frDate(d){return d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):"";}
 async function delMission(id){
-  const m=S.missions.find(x=>x.id===id);
-  if(m?.gcalEventId&&accessToken&&gapiReady)deleteGcalEventById(m,m.gcalEventId);
-  if(sb)await sb.from("missions").delete().eq("id",id);
+  const m=S.missions.find(x=>x.id===id);if(!m)return;
+  const lo=S.logs.find(l=>l.id===m.logementId),pr=S.prests.find(p=>p.id===m.prestataireId);
+  if(!confirm(`Supprimer la mission du ${frDate(m.date)} — ${lo?.nom||"logement inconnu"}${pr?" ("+pr.nom+")":""} ?\n\nCette suppression est définitive.`))return;
+  if(!await dbWrite(sb.from("missions").delete().eq("id",id).select("id"),"Suppression de la mission",true))return;
+  if(m.gcalEventId&&accessToken&&gapiReady)deleteGcalEventById(m,m.gcalEventId);
   S.missions=S.missions.filter(x=>x.id!==id);
   render();showToast("Mission supprimée","#f75f5f");
 }
 async function delPrest(id){
-  if(sb)await sb.from("prestataires").delete().eq("id",id);
-  S.prests=S.prests.filter(p=>p.id!==id);render();
+  const p=S.prests.find(x=>x.id===id);if(!p)return;
+  const n=S.missions.filter(m=>m.prestataireId===id).length;
+  if(!confirm(`Supprimer le prestataire « ${p.nom} » ?`+(n?`\n\nAttention : ${n} mission${n>1?"s sont":" est"} encore attribuée${n>1?"s":""} à cette personne. Elle${n>1?"s resteront":" restera"} sans prestataire.`:"")+"\n\nCette suppression est définitive."))return;
+  if(!await dbWrite(sb.from("prestataires").delete().eq("id",id).select("id"),"Suppression du prestataire",true))return;
+  S.prests=S.prests.filter(x=>x.id!==id);render();showToast("Prestataire supprimé","#f75f5f");
 }
 async function delLog(id){
-  if(sb)await sb.from("logements").delete().eq("id",id);
-  S.logs=S.logs.filter(l=>l.id!==id);render();
+  const l=S.logs.find(x=>x.id===id);if(!l)return;
+  const n=S.missions.filter(m=>m.logementId===id).length;
+  if(!confirm(`Supprimer le logement « ${l.nom} » ?`+(n?`\n\nAttention : ${n} mission${n>1?"s concernent":" concerne"} encore ce logement. Elle${n>1?"s resteront":" restera"} sans logement.`:"")+"\n\nCette suppression est définitive."))return;
+  if(!await dbWrite(sb.from("logements").delete().eq("id",id).select("id"),"Suppression du logement",true))return;
+  S.logs=S.logs.filter(x=>x.id!==id);render();showToast("Logement supprimé","#f75f5f");
 }
 
 // ─── MODAL ────────────────────────────────────────────────────────
@@ -435,20 +629,20 @@ function openModal(type,id=null){
     title.textContent=m?"Modifier la mission":"Nouvelle mission";
     const today=new Date().toISOString().split("T")[0];
     body.innerHTML=`<div class="modal-form">
-      <div class="field"><label>Prestataire</label><select id="f-prest">${S.prests.map(p=>`<option value="${p.id}"${m?.prestataireId===p.id?" selected":""}>${p.nom}</option>`).join("")}</select></div>
-      <div class="field"><label>Logement</label><select id="f-log">${S.logs.map(l=>`<option value="${l.id}"${m?.logementId===l.id?" selected":""}>${l.nom}</option>`).join("")}</select></div>
-      <div class="field"><label>Date de la mission</label><input type="date" id="f-date" value="${m?.date||today}"/></div>
+      <div class="field"><label>Prestataire</label><select id="f-prest">${S.prests.map(p=>`<option value="${esc(p.id)}"${m?.prestataireId===p.id?" selected":""}>${esc(p.nom)}</option>`).join("")}</select></div>
+      <div class="field"><label>Logement</label><select id="f-log">${S.logs.map(l=>`<option value="${esc(l.id)}"${m?.logementId===l.id?" selected":""}>${esc(l.nom)}</option>`).join("")}</select></div>
+      <div class="field"><label>Date de la mission</label><input type="date" id="f-date" value="${esc(m?.date||today)}"/></div>
       <div class="grid2">
-        <div class="field"><label>Heure début ménage</label><input type="time" id="f-heure" value="${m?.heureMission||"09:00"}"/></div>
-        <div class="field"><label>Départ locataires</label><input type="time" id="f-dep" value="${m?.heureDepart||""}"/></div>
+        <div class="field"><label>Heure début ménage</label><input type="time" id="f-heure" value="${esc(m?.heureMission||"09:00")}"/></div>
+        <div class="field"><label>Départ locataires</label><input type="time" id="f-dep" value="${esc(m?.heureDepart)}"/></div>
       </div>
       <div class="grid2">
-        <div class="field"><label>Date arrivée prochains locataires</label><input type="date" id="f-datearr" value="${m?.dateArrivee||""}"/></div>
-        <div class="field"><label>Heure d'arrivée</label><input type="time" id="f-hearr" value="${m?.heureArrivee||""}"/></div>
+        <div class="field"><label>Date arrivée prochains locataires</label><input type="date" id="f-datearr" value="${esc(m?.dateArrivee)}"/></div>
+        <div class="field"><label>Heure d'arrivée</label><input type="time" id="f-hearr" value="${esc(m?.heureArrivee)}"/></div>
       </div>
-      <div class="field"><label>Coût de la prestation</label><input type="text" id="f-cout" placeholder="ex : 75€ forfait / 3h × 20€" value="${m?.cout||""}"/></div>
-      <div class="field"><label>Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${m?.consignes||""}</textarea></div>
-      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="saveMission()">${m?"Mettre à jour":"Créer la mission"}</button></div>
+      <div class="field"><label>Coût de la prestation</label><input type="text" id="f-cout" placeholder="ex : 75€ forfait / 3h × 20€" value="${esc(m?.cout)}"/></div>
+      <div class="field"><label>Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="busyButton(this,saveMission)">${m?"Mettre à jour":"Créer la mission"}</button></div>
     </div>`;
   }
   if(type==="prest"){
@@ -456,26 +650,27 @@ function openModal(type,id=null){
     selCol=p?.couleur||"#4f8ef7";
     title.textContent=p?"Modifier le prestataire":"Nouveau prestataire";
     body.innerHTML=`<div class="modal-form">
-      <div class="field"><label>Nom complet</label><input type="text" id="f-nom" placeholder="Marie Dupont" value="${p?.nom||""}"/></div>
-      <div class="field"><label>Email</label><input type="email" id="f-email" placeholder="marie@example.com" value="${p?.email||""}"/></div>
-      <div class="field"><label>ID Calendrier Google</label><input type="text" id="f-calid" placeholder="xxxxxx@group.calendar.google.com" value="${p?.calendarId||""}"/><span style="font-size:11px;color:#5a6280;margin-top:4px">Paramètres Google Calendar → Intégrer l'agenda → ID de l'agenda</span></div>
+      <div class="field"><label>Nom complet</label><input type="text" id="f-nom" placeholder="Marie Dupont" value="${esc(p?.nom)}"/></div>
+      <div class="field"><label>Email</label><input type="email" id="f-email" placeholder="marie@example.com" value="${esc(p?.email)}"/></div>
+      <div class="field"><label>ID Calendrier Google</label><input type="text" id="f-calid" placeholder="xxxxxx@group.calendar.google.com" value="${esc(p?.calendarId)}"/><span style="font-size:11px;color:#5a6280;margin-top:4px">Paramètres Google Calendar → Intégrer l'agenda → ID de l'agenda</span></div>
       <div class="field"><label>Couleur</label><div class="color-picker">${COLS.map(c=>`<div class="color-dot${c===selCol?" sel":""}" style="background:${c}" onclick="pickCol('${c}',this)"></div>`).join("")}</div></div>
-      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="savePrest()">${p?"Mettre à jour":"Ajouter"}</button></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="busyButton(this,savePrest)">${p?"Mettre à jour":"Ajouter"}</button></div>
     </div>`;
   }
   if(type==="log"){
     const l=id?S.logs.find(x=>x.id===id):null;
     title.textContent=l?"Modifier le logement":"Nouveau logement";
     body.innerHTML=`<div class="modal-form">
-      <div class="field"><label>Nom du logement</label><input type="text" id="f-nom" placeholder="Villa Les Pins" value="${l?.nom||""}"/></div>
-      <div class="field"><label>Adresse complète</label><input type="text" id="f-adr" placeholder="12 Rue des Mimosas, 06600 Antibes" value="${l?.adresse||""}"/></div>
-      <div class="field"><label>Code d'accès / clés</label><input type="text" id="f-code" placeholder="A1234# — boîte à clés sous le porche" value="${l?.codeAcces||""}"/></div>
-      <div class="field"><label>Notes permanentes</label><textarea id="f-notes" placeholder="Consignes générales valables à chaque passage...">${l?.notes||""}</textarea></div>
-      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="saveLog()">${l?"Mettre à jour":"Ajouter"}</button></div>
+      <div class="field"><label>Nom du logement</label><input type="text" id="f-nom" placeholder="Villa Les Pins" value="${esc(l?.nom)}"/></div>
+      <div class="field"><label>Adresse complète</label><input type="text" id="f-adr" placeholder="12 Rue des Mimosas, 06600 Antibes" value="${esc(l?.adresse)}"/></div>
+      <div class="field"><label>Code d'accès / clés</label><input type="text" id="f-code" placeholder="A1234# — boîte à clés sous le porche" value="${esc(l?.codeAcces)}"/></div>
+      <div class="field"><label>Notes permanentes</label><textarea id="f-notes" placeholder="Consignes générales valables à chaque passage...">${esc(l?.notes)}</textarea></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="busyButton(this,saveLog)">${l?"Mettre à jour":"Ajouter"}</button></div>
     </div>`;
   }
   document.getElementById("modal-overlay").classList.add("open");
 }
+function closeModalIf(form){if(document.getElementById("modal-body").firstElementChild===form)closeModal();}
 function closeModal(){document.getElementById("modal-overlay").classList.remove("open");}
 function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(d=>d.classList.remove("sel"));el.classList.add("sel");}
 
@@ -483,13 +678,16 @@ function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(
 async function saveMission(){
   const pId=document.getElementById("f-prest")?.value,lId=document.getElementById("f-log")?.value,date=document.getElementById("f-date")?.value;
   if(!pId||!lId||!date)return;
-  const isNew=!eId;
-  const oldMission=eId?S.missions.find(x=>x.id===eId):null;
-  const m={id:eId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:oldMission?.statut||"a_venir",gcalEventId:oldMission?.gcalEventId||null};
+  const form=document.getElementById("modal-body").firstElementChild;
+  const editId=eId,isNew=!editId;
+  const oldMission=editId?S.missions.find(x=>x.id===editId):null;
+  const m={id:editId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:oldMission?.statut||"a_venir",gcalEventId:oldMission?.gcalEventId||null};
   const row={id:m.id,prestataire_id:m.prestataireId,logement_id:m.logementId,date:m.date,heure_mission:m.heureMission,heure_depart:m.heureDepart,date_arrivee:m.dateArrivee,heure_arrivee:m.heureArrivee,cout:m.cout,consignes:m.consignes,statut:m.statut,gcal_event_id:m.gcalEventId};
-  if(sb){if(isNew)await sb.from("missions").insert(row);else await sb.from("missions").update(row).eq("id",m.id);}
+  const ok=isNew?await dbWrite(sb.from("missions").insert(row),"Création de la mission")
+                :await dbWrite(sb.from("missions").update(row).eq("id",m.id).select("id"),"Modification de la mission",true);
+  if(!ok)return; // la fenêtre reste ouverte : rien n'est perdu de la saisie
   if(isNew)S.missions.push(m);else S.missions=S.missions.map(x=>x.id===m.id?m:x);
-  closeModal();render();
+  closeModalIf(form);render();
   showToast(isNew?"Mission créée ✓":"Mission mise à jour ✓");
   if(isNew){pendingAction={type:"create",mission:m};triggerGcal();}
   else{pendingAction={type:"update",mission:m,oldEventId:oldMission?.gcalEventId};triggerGcal();}
@@ -498,20 +696,28 @@ async function saveMission(){
 
 async function savePrest(){
   const nom=document.getElementById("f-nom")?.value;if(!nom)return;
-  const p={id:eId||"p"+Date.now(),nom,email:document.getElementById("f-email")?.value||"",calendarId:document.getElementById("f-calid")?.value||"",couleur:selCol};
+  const form=document.getElementById("modal-body").firstElementChild;
+  const editId=eId;
+  const p={id:editId||"p"+Date.now(),nom,email:document.getElementById("f-email")?.value||"",calendarId:document.getElementById("f-calid")?.value||"",couleur:selCol};
   const row={id:p.id,nom:p.nom,email:p.email,calendar_id:p.calendarId,couleur:p.couleur};
-  if(sb){if(eId)await sb.from("prestataires").update(row).eq("id",p.id);else await sb.from("prestataires").insert(row);}
-  if(eId)S.prests=S.prests.map(x=>x.id===p.id?p:x);else S.prests.push(p);
-  closeModal();render();showToast("Prestataire enregistré ✓");
+  const ok=editId?await dbWrite(sb.from("prestataires").update(row).eq("id",p.id).select("id"),"Enregistrement du prestataire",true)
+              :await dbWrite(sb.from("prestataires").insert(row),"Enregistrement du prestataire");
+  if(!ok)return;
+  if(editId)S.prests=S.prests.map(x=>x.id===p.id?p:x);else S.prests.push(p);
+  closeModalIf(form);render();showToast("Prestataire enregistré ✓");
 }
 
 async function saveLog(){
   const nom=document.getElementById("f-nom")?.value;if(!nom)return;
-  const l={id:eId||"l"+Date.now(),nom,adresse:document.getElementById("f-adr")?.value||"",codeAcces:document.getElementById("f-code")?.value||"",notes:document.getElementById("f-notes")?.value||""};
+  const form=document.getElementById("modal-body").firstElementChild;
+  const editId=eId;
+  const l={id:editId||"l"+Date.now(),nom,adresse:document.getElementById("f-adr")?.value||"",codeAcces:document.getElementById("f-code")?.value||"",notes:document.getElementById("f-notes")?.value||""};
   const row={id:l.id,nom:l.nom,adresse:l.adresse,code_acces:l.codeAcces,notes:l.notes};
-  if(sb){if(eId)await sb.from("logements").update(row).eq("id",l.id);else await sb.from("logements").insert(row);}
-  if(eId)S.logs=S.logs.map(x=>x.id===l.id?l:x);else S.logs.push(l);
-  closeModal();render();showToast("Logement enregistré ✓");
+  const ok=editId?await dbWrite(sb.from("logements").update(row).eq("id",l.id).select("id"),"Enregistrement du logement",true)
+              :await dbWrite(sb.from("logements").insert(row),"Enregistrement du logement");
+  if(!ok)return;
+  if(editId)S.logs=S.logs.map(x=>x.id===l.id?l:x);else S.logs.push(l);
+  closeModalIf(form);render();showToast("Logement enregistré ✓");
 }
 
 // ─── EXPORT / IMPORT ──────────────────────────────────────────────
@@ -529,14 +735,17 @@ function importData(input){
     try{
       const data=JSON.parse(e.target.result);
       if(!data.prests||!data.logs||!data.missions)throw new Error();
-      if(!confirm(`Importer cette sauvegarde ?\n${data.prests.length} prestataires, ${data.logs.length} logements, ${data.missions.length} missions.\nATTENTION : données actuelles remplacées.`))return;
-      if(sb){
-        if(data.prests.length)await sb.from("prestataires").upsert(data.prests.map(p=>({id:p.id,nom:p.nom,email:p.email,calendar_id:p.calendarId,couleur:p.couleur})));
-        if(data.logs.length)await sb.from("logements").upsert(data.logs.map(l=>({id:l.id,nom:l.nom,adresse:l.adresse,code_acces:l.codeAcces,notes:l.notes})));
-        if(data.missions.length)await sb.from("missions").upsert(data.missions.map(m=>({id:m.id,prestataire_id:m.prestataireId,logement_id:m.logementId,date:m.date,heure_mission:m.heureMission,heure_depart:m.heureDepart,date_arrivee:m.dateArrivee,heure_arrivee:m.heureArrivee,cout:m.cout,consignes:m.consignes,statut:m.statut||"a_venir",gcal_event_id:m.gcalEventId})));
-      }
-      S.prests=data.prests;S.logs=data.logs;S.missions=data.missions;
-      render();showToast("📂 Données restaurées ✓");
+      if(!Array.isArray(data.prests)||!Array.isArray(data.logs)||!Array.isArray(data.missions))throw new Error();
+      if(!confirm(`Importer cette sauvegarde ?\n${data.prests.length} prestataires, ${data.logs.length} logements, ${data.missions.length} missions.\n\nLes éléments du fichier seront ajoutés, ou remplaceront ceux qui ont le même identifiant. Rien d'autre ne sera effacé.`))return;
+      let ok=true;
+      if(data.prests.length)ok=await dbWrite(sb.from("prestataires").upsert(data.prests.map(p=>({id:p.id,nom:p.nom,email:p.email,calendar_id:p.calendarId,couleur:safeColor(p.couleur)}))),"Import des prestataires",false,"Rien n'a été importé.");
+      if(ok&&data.logs.length)ok=await dbWrite(sb.from("logements").upsert(data.logs.map(l=>({id:l.id,nom:l.nom,adresse:l.adresse,code_acces:l.codeAcces,notes:l.notes}))),"Import des logements",false,"Les prestataires ont été importés, les logements et les missions non.");
+      if(ok&&data.missions.length)ok=await dbWrite(sb.from("missions").upsert(data.missions.map(m=>({id:m.id,prestataire_id:m.prestataireId,logement_id:m.logementId,date:m.date,heure_mission:m.heureMission,heure_depart:m.heureDepart,date_arrivee:m.dateArrivee,heure_arrivee:m.heureArrivee,cout:m.cout,consignes:m.consignes,statut:m.statut||"a_venir",gcal_event_id:m.gcalEventId}))),"Import des missions",false,"Les prestataires et les logements ont été importés, les missions non.");
+      // On réaffiche ce que contient vraiment la base, pas le fichier.
+      let recharge=true;
+      try{await loadFromSB();}catch(e){recharge=false;if(ok)showToast("⚠ Import fait, mais l'affichage n'a pas pu être rafraîchi ("+frError(e)+"). Rechargez la page.","#f75f5f",8000);}
+      render();
+      if(ok&&recharge)showToast("📂 Données restaurées ✓");
     }catch{showToast("Fichier invalide","#f75f5f");}
   };
   reader.readAsText(file);input.value="";
@@ -579,19 +788,15 @@ async function executePendingAction(){
     if(type==="create"){
       const id=await createGcalEvent(mission);
       if(id){
-        mission.gcalEventId=id;
-        S.missions=S.missions.map(m=>m.id===mission.id?mission:m);
-        if(sb)await sb.from("missions").update({gcal_event_id:id}).eq("id",mission.id);
-        render();showToast("✅ Ajouté dans le calendrier");
+        const lie=await dbWrite(sb.from("missions").update({gcal_event_id:id}).eq("id",mission.id).select("id"),"Lien avec l'agenda",true,"Le rendez-vous existe dans l'agenda mais l'appli ne le connaît pas : supprimez-le à la main dans l'agenda si vous modifiez cette mission.");
+        if(lie){mission.gcalEventId=id;S.missions=S.missions.map(m=>m.id===mission.id?mission:m);render();showToast("✅ Ajouté dans le calendrier");}
       }
     }else if(type==="update"){
       if(oldEventId)await deleteGcalEventById(mission,oldEventId);
       const id=await createGcalEvent(mission);
       if(id){
-        mission.gcalEventId=id;
-        S.missions=S.missions.map(m=>m.id===mission.id?mission:m);
-        if(sb)await sb.from("missions").update({gcal_event_id:id}).eq("id",mission.id);
-        render();showToast("✅ Calendrier mis à jour");
+        const lie=await dbWrite(sb.from("missions").update({gcal_event_id:id}).eq("id",mission.id).select("id"),"Lien avec l'agenda",true,"Le rendez-vous existe dans l'agenda mais l'appli ne le connaît pas : supprimez-le à la main dans l'agenda si vous modifiez cette mission.");
+        if(lie){mission.gcalEventId=id;S.missions=S.missions.map(m=>m.id===mission.id?mission:m);render();showToast("✅ Calendrier mis à jour");}
       }
     }
   }catch(e){
@@ -640,7 +845,24 @@ function gisLoaded(){
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────
-initSB();
+localStorage.removeItem("conc_auth"); // ancien témoin de l'ancien mot de passe, inutile
+(async()=>{
+  if(typeof supabase==="undefined"){showLogin("La page n'a pas pu se charger complètement (connexion Internet ?). Rechargez-la.");return;}
+  initSB();
+  const hash=location.hash;
+  // getSession attend que la bibliothèque ait lu le lien de l'e-mail (s'il y en a un).
+  let session=null;
+  try{({data:{session}}=await sb.auth.getSession());}catch(e){console.error(e);}
+  // L'adresse est toujours nettoyée : un rechargement ne rejoue jamais un vieux lien.
+  if(hash)history.replaceState(null,"",location.pathname+location.search);
+  if(/error_code=|error=access_denied/.test(hash)||(recoveryMode&&!session)){
+    sessionStorage.removeItem("recup_mdp");recoveryMode=false;
+    showLogin("Ce lien a expiré ou a déjà servi. Redemandez-en un avec « Mot de passe oublié ? ».");return;
+  }
+  if(recoveryMode){sessionStorage.setItem("recup_mdp","1");showNewPasswordForm();return;}
+  if(session){await startApp();return;}
+  showLogin();
+})();
 // Charge GIS après un court délai
 setTimeout(()=>{
   const s=document.createElement("script");
