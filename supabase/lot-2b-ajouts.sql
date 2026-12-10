@@ -51,7 +51,8 @@ on conflict (id) do nothing;
 -- Garde-fou : refuse de valider si la base n'est pas restée fermée, ou si la nouvelle règle
 -- ne désigne pas exactement le même compte que les règles déjà en place (identifiant mal recopié).
 do $$ begin
-  if exists (select 1 from information_schema.role_table_grants where table_schema = 'public' and grantee = 'anon') then
+  if exists (select 1 from information_schema.role_table_grants where table_schema = 'public' and grantee = 'anon')
+     or has_table_privilege('anon', 'public.missions_connues', 'SELECT, INSERT, UPDATE, DELETE') then
     raise exception 'Le rôle anonyme a un droit sur une table : rien n''a été appliqué.';
   end if;
   if exists (select 1 from pg_policies where schemaname = 'public' and policyname <> 'gerant seulement') then
