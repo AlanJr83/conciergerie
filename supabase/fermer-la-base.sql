@@ -1,7 +1,8 @@
 -- FERMETURE DE LA BASE (lot 1)
 -- Remplacer UID_DU_GERANT par l'identifiant du compte du gérant (Authentication > Users).
 -- Après ce script : seule une personne connectée avec CE compte peut lire ou écrire.
-begin;
+-- Exécuter le texte ENTIER d'un seul coup : l'éditeur l'envoie en une seule requête,
+-- que Postgres traite en une seule transaction (tout ou rien). En cas d'erreur, rien n'est appliqué.
 
 drop policy if exists "acces libre" on public.prestataires;
 drop policy if exists "acces libre" on public.logements;
@@ -22,4 +23,14 @@ create policy "gerant seulement" on public.missions for all to authenticated
 revoke all on public.prestataires, public.logements, public.missions from anon;
 revoke truncate, references, trigger on public.prestataires, public.logements, public.missions from authenticated;
 
-commit;
+-- Garde-fou : refuse de valider s'il reste une autre règle que « gerant seulement »
+-- (les règles s'additionnent : une ancienne règle ouverte laisserait la base ouverte).
+do $$ begin
+  if exists (select 1 from pg_policies where schemaname='public' and tablename in ('prestataires','logements','missions') and policyname<>'gerant seulement') then
+    raise exception 'Une autre règle d''accès existe encore : rien n''a été appliqué.';
+  end if;
+  if (select count(*) from pg_policies where schemaname='public' and tablename in ('prestataires','logements','missions') and policyname='gerant seulement')<>3 then
+    raise exception 'Les trois règles « gerant seulement » ne sont pas en place : rien n''a été appliqué.';
+  end if;
+end $$;
+

@@ -670,6 +670,7 @@ function openModal(type,id=null){
   }
   document.getElementById("modal-overlay").classList.add("open");
 }
+function closeModalIf(form){if(document.getElementById("modal-body").firstElementChild===form)closeModal();}
 function closeModal(){document.getElementById("modal-overlay").classList.remove("open");}
 function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(d=>d.classList.remove("sel"));el.classList.add("sel");}
 
@@ -677,6 +678,7 @@ function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(
 async function saveMission(){
   const pId=document.getElementById("f-prest")?.value,lId=document.getElementById("f-log")?.value,date=document.getElementById("f-date")?.value;
   if(!pId||!lId||!date)return;
+  const form=document.getElementById("modal-body").firstElementChild;
   const editId=eId,isNew=!editId;
   const oldMission=editId?S.missions.find(x=>x.id===editId):null;
   const m={id:editId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:oldMission?.statut||"a_venir",gcalEventId:oldMission?.gcalEventId||null};
@@ -685,7 +687,7 @@ async function saveMission(){
                 :await dbWrite(sb.from("missions").update(row).eq("id",m.id).select("id"),"Modification de la mission",true);
   if(!ok)return; // la fenêtre reste ouverte : rien n'est perdu de la saisie
   if(isNew)S.missions.push(m);else S.missions=S.missions.map(x=>x.id===m.id?m:x);
-  closeModal();render();
+  closeModalIf(form);render();
   showToast(isNew?"Mission créée ✓":"Mission mise à jour ✓");
   if(isNew){pendingAction={type:"create",mission:m};triggerGcal();}
   else{pendingAction={type:"update",mission:m,oldEventId:oldMission?.gcalEventId};triggerGcal();}
@@ -694,6 +696,7 @@ async function saveMission(){
 
 async function savePrest(){
   const nom=document.getElementById("f-nom")?.value;if(!nom)return;
+  const form=document.getElementById("modal-body").firstElementChild;
   const editId=eId;
   const p={id:editId||"p"+Date.now(),nom,email:document.getElementById("f-email")?.value||"",calendarId:document.getElementById("f-calid")?.value||"",couleur:selCol};
   const row={id:p.id,nom:p.nom,email:p.email,calendar_id:p.calendarId,couleur:p.couleur};
@@ -701,11 +704,12 @@ async function savePrest(){
               :await dbWrite(sb.from("prestataires").insert(row),"Enregistrement du prestataire");
   if(!ok)return;
   if(editId)S.prests=S.prests.map(x=>x.id===p.id?p:x);else S.prests.push(p);
-  closeModal();render();showToast("Prestataire enregistré ✓");
+  closeModalIf(form);render();showToast("Prestataire enregistré ✓");
 }
 
 async function saveLog(){
   const nom=document.getElementById("f-nom")?.value;if(!nom)return;
+  const form=document.getElementById("modal-body").firstElementChild;
   const editId=eId;
   const l={id:editId||"l"+Date.now(),nom,adresse:document.getElementById("f-adr")?.value||"",codeAcces:document.getElementById("f-code")?.value||"",notes:document.getElementById("f-notes")?.value||""};
   const row={id:l.id,nom:l.nom,adresse:l.adresse,code_acces:l.codeAcces,notes:l.notes};
@@ -713,7 +717,7 @@ async function saveLog(){
               :await dbWrite(sb.from("logements").insert(row),"Enregistrement du logement");
   if(!ok)return;
   if(editId)S.logs=S.logs.map(x=>x.id===l.id?l:x);else S.logs.push(l);
-  closeModal();render();showToast("Logement enregistré ✓");
+  closeModalIf(form);render();showToast("Logement enregistré ✓");
 }
 
 // ─── EXPORT / IMPORT ──────────────────────────────────────────────
@@ -738,9 +742,10 @@ function importData(input){
       if(ok&&data.logs.length)ok=await dbWrite(sb.from("logements").upsert(data.logs.map(l=>({id:l.id,nom:l.nom,adresse:l.adresse,code_acces:l.codeAcces,notes:l.notes}))),"Import des logements",false,"Les prestataires ont été importés, les logements et les missions non.");
       if(ok&&data.missions.length)ok=await dbWrite(sb.from("missions").upsert(data.missions.map(m=>({id:m.id,prestataire_id:m.prestataireId,logement_id:m.logementId,date:m.date,heure_mission:m.heureMission,heure_depart:m.heureDepart,date_arrivee:m.dateArrivee,heure_arrivee:m.heureArrivee,cout:m.cout,consignes:m.consignes,statut:m.statut||"a_venir",gcal_event_id:m.gcalEventId}))),"Import des missions",false,"Les prestataires et les logements ont été importés, les missions non.");
       // On réaffiche ce que contient vraiment la base, pas le fichier.
-      try{await loadFromSB();}catch(e){showToast("⚠ Rechargement impossible ("+frError(e)+"). Rechargez la page.","#f75f5f",8000);}
+      let recharge=true;
+      try{await loadFromSB();}catch(e){recharge=false;if(ok)showToast("⚠ Import fait, mais l'affichage n'a pas pu être rafraîchi ("+frError(e)+"). Rechargez la page.","#f75f5f",8000);}
       render();
-      if(ok)showToast("📂 Données restaurées ✓");
+      if(ok&&recharge)showToast("📂 Données restaurées ✓");
     }catch{showToast("Fichier invalide","#f75f5f");}
   };
   reader.readAsText(file);input.value="";
