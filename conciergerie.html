@@ -339,6 +339,21 @@ button:disabled{opacity:.55;cursor:default;}
 .champ-prix input{padding-right:40px;}
 .champ-prix span{position:absolute;right:14px;font-weight:600;color:var(--ardoise);pointer-events:none;}
 .champ-prix input[aria-invalid="true"]{border:2px solid var(--tomette);}
+/* Ajouts rapides : champs repris du dernier ménage du logement, ou gardés de la mission précédente */
+.etiquette-fiche{display:inline-flex;align-items:center;height:20px;margin-left:2px;padding:0 8px;border-radius:10px;font-size:12px;font-weight:600;vertical-align:1px;background:var(--tomette-clair);color:var(--tomette);}
+.etiquette-fiche.garde{background:var(--calcaire);color:var(--ardoise);border:1px solid var(--filet-fort);}
+.field.repris input,.field.repris select,.field.repris textarea{background:#FBF6EC;border-color:var(--tomette);}
+.info-reprise{display:flex;gap:10px;align-items:flex-start;background:var(--calcaire);border:1px solid var(--filet);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:var(--encre);}
+.info-reprise>svg{flex-shrink:0;margin-top:1px;color:var(--ardoise);}
+.info-reprise p+p{margin-top:8px;}
+.info-reprise .btn-sm{margin-top:8px;}
+.btn-reprendre{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;margin-top:8px;padding:10px 14px;background:transparent;border:1px dashed var(--filet-fort);border-radius:12px;color:var(--encre);font-size:14px;text-align:left;}
+.btn-reprendre:hover{background:var(--blanc);}
+.btn-reprendre .extrait{font-weight:400;color:var(--ardoise);overflow-wrap:anywhere;}
+.fiche-cree{display:flex;gap:8px;align-items:flex-start;background:#E5EFE9;color:var(--vert);border:1px solid rgba(47,107,79,.35);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.4;}
+.fiche-cree svg{flex-shrink:0;margin-top:3px;}
+.fiche-cree.alerte{background:var(--tomette-clair);color:#5E2F1D;border-color:rgba(148,79,50,.45);}
+.modal-form.occupee .bloc{pointer-events:none;}
 .aide-champ{font-size:14px;line-height:1.4;color:var(--ardoise);margin-top:6px;}
 .aide-champ.erreur{color:var(--tomette);font-weight:600;}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;}.spinner{animation-duration:2.4s;}}
@@ -692,6 +707,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;
   const id=b.dataset.id;
   ({"edit-mission":()=>openModal("mission",id),"del-mission":()=>openModal("del-mission",id),
+    "mettre-prest":()=>mettrePrestataire(id),"reprendre-consignes":()=>reprendreConsignes(id),
     "confirm-del-mission":()=>busyButton(b,()=>supprimerMission(id)),
     "edit-prest":()=>openModal("prest",id),"del-prest":()=>delPrest(id),
     "edit-log":()=>openModal("log",id),"del-log":()=>delLog(id),
@@ -1193,6 +1209,7 @@ async function delLog(id){
 
 // ─── MODAL ────────────────────────────────────────────────────────
 function openModal(type,id=null){
+  const suite=type==="mission"&&!id?suiteFiche:null;suiteFiche=null;
   mType=type;eId=id;
   const title=document.getElementById("modal-title"),body=document.getElementById("modal-body");
   if(type==="mission"){
@@ -1201,41 +1218,47 @@ function openModal(type,id=null){
     const today=jourLocal();
     const lo=m?S.logs.find(l=>l.id===m.logementId):null;
     const ea=m?etatAgenda(m):"";
+    const prestChoisi=m?m.prestataireId:(suite?.garder.prestataireId||""),tag=m?"":` <span class="etiquette-fiche" hidden></span>`;
     const etatAg=!m?"":ea==="ok"?`${ICONE_OK}Agenda du prestataire : à jour`:ea==="sans"?"Pas d'agenda Google pour ce prestataire"
       :m.date>=today?"Agenda du prestataire : à mettre à jour":"Mission passée : son agenda n'est plus mis à jour";
     body.innerHTML=`<div class="modal-form">
+      ${suite?`<p class="fiche-cree" role="status" data-mission="${esc(suite.missionId)}" data-base="${esc(suite.cree)}">${ICONE_OK}<span></span></p>`:""}
       ${m?`<p class="modal-sous">${esc(majuscule(frDate(m.date)))} · ${esc(lo?.nom||"logement inconnu")}</p>`:""}
-      <section class="bloc"><h4>Qui et où</h4>
-        <div class="field"><label for="f-prest">Prestataire</label><select id="f-prest">${m&&!S.prests.some(p=>p.id===m.prestataireId)?`<option value="" selected>— À choisir —</option>`:""}${S.prests.map(p=>`<option value="${esc(p.id)}"${m?.prestataireId===p.id?" selected":""}>${esc(p.nom)}</option>`).join("")}</select></div>
+      ${suite?`<p class="modal-sous" id="f-serie"></p>`:""}
+      <section class="bloc"><h4>Logement et prestataire</h4>
         <div class="field"><label for="f-log">Logement</label>
           <input type="search" id="f-log-cherche" placeholder="Chercher un logement…" aria-label="Rechercher un logement" autocomplete="off" oninput="filtrerLogementsForm(this.value)" style="margin-bottom:8px"/>
-          <select id="f-log" onchange="this.dataset.choix=this.value;filtrerLogementsForm(document.getElementById('f-log-cherche').value)">${optionsLogements(m?(m.logementId||""):null,"")}</select>
+          <select id="f-log" onchange="this.dataset.choix=this.value;filtrerLogementsForm(document.getElementById('f-log-cherche').value)">${optionsLogements(m?(m.logementId||""):"","")}</select>
           <div class="aide" id="f-log-aide" aria-live="polite" style="margin-top:6px"></div>
         </div>
+        ${m?"":`<div class="info-reprise" id="f-reprise" hidden></div>`}
+        <div class="field"><label for="f-prest">Prestataire${tag}</label><select id="f-prest">${!S.prests.some(p=>p.id===prestChoisi)?`<option value="" selected>— À choisir —</option>`:""}${S.prests.map(p=>`<option value="${esc(p.id)}"${prestChoisi===p.id?" selected":""}>${esc(p.nom)}</option>`).join("")}</select></div>
       </section>
       <section class="bloc"><h4>Quand</h4>
-        <div class="field"><label for="f-date">Date du ménage</label><input type="date" id="f-date" value="${esc(m?.date||today)}"/></div>
+        <div class="field"><label for="f-date">Date du ménage${tag}</label><input type="date" id="f-date" value="${esc(m?.date||suite?.garder.date||today)}"/></div>
         <div class="grid2">
-          <div class="field"><label for="f-heure">Début du ménage</label><input type="time" id="f-heure" value="${esc(m?m.heureMission:"09:00")}"/></div>
-          <div class="field"><label for="f-dep">Départ des locataires</label><input type="time" id="f-dep" value="${esc(m?.heureDepart)}"/></div>
+          <div class="field"><label for="f-heure">Début du ménage${tag}</label><input type="time" id="f-heure" value="${esc(m?m.heureMission:"09:00")}"/></div>
+          <div class="field"><label for="f-dep">Départ des locataires${tag}</label><input type="time" id="f-dep" value="${esc(m?.heureDepart)}"/></div>
         </div>
         <fieldset><legend>Arrivée des prochains locataires</legend>
           <div class="grid2"><input type="date" id="f-datearr" aria-label="Date d'arrivée des prochains locataires" value="${esc(m?.dateArrivee)}"/><input type="time" id="f-hearr" aria-label="Heure d'arrivée des prochains locataires" value="${esc(m?.heureArrivee)}"/></div>
         </fieldset>
       </section>
       <section class="bloc"><h4>Prix et consignes</h4>
-        <div class="field"><label for="f-cout">Prix du ménage</label><div class="champ-prix"><input type="text" id="f-cout" inputmode="decimal" autocomplete="off" placeholder="ex : 75" value="${esc(m?.cout)}" aria-describedby="f-cout-aide"${prixValide(m?.cout)?"":' aria-invalid="true"'} oninput="verifierPrix(this)"/><span aria-hidden="true">€</span></div><div class="aide-champ${prixValide(m?.cout)?"":" erreur"}" id="f-cout-aide">${prixValide(m?.cout)?AIDE_PRIX:ERREUR_PRIX}</div></div>
-        <div class="field"><label for="f-consignes">Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea></div>
+        <div class="field"><label for="f-cout">Prix du ménage${tag}</label><div class="champ-prix"><input type="text" id="f-cout" inputmode="decimal" autocomplete="off" placeholder="ex : 75" value="${esc(m?.cout)}" aria-describedby="f-cout-aide"${prixValide(m?.cout)?"":' aria-invalid="true"'} oninput="verifierPrix(this)"/><span aria-hidden="true">€</span></div><div class="aide-champ${prixValide(m?.cout)?"":" erreur"}" id="f-cout-aide">${prixValide(m?.cout)?AIDE_PRIX:ERREUR_PRIX}</div></div>
+        <div class="field"><label for="f-consignes">Consignes spécifiques${tag}</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea>${m?"":`<button type="button" class="btn-reprendre" id="f-reprendre" data-act="reprendre-consignes" hidden></button>`}</div>
         ${m?`<div class="field"><label for="f-statut">Statut</label><select id="f-statut">${STATUTS.some(s=>s.key===(m.statut||"a_venir"))?"":`<option value="${esc(m.statut)}" selected>${esc(m.statut)}</option>`}${STATUTS.map(s=>`<option value="${s.key}"${(m.statut||"a_venir")===s.key?" selected":""}>${s.label}</option>`).join("")}</select></div>`:""}
       </section>
       <section class="bloc">
-        <label class="check"><input type="checkbox" id="f-prevenir" checked/><span>Prévenir le prestataire dans le prochain récapitulatif d'e-mails${m?" (seulement si quelque chose change pour lui ; s'il change de prestataire, l'ancien est prévenu de l'annulation)":""}<span class="aide">Décochée : ce changement-ci ne sera pas annoncé (une mission encore jamais annoncée le sera quand même, dans sa version finale).</span></span></label>
+        <label class="check"><input type="checkbox" id="f-prevenir"${suite&&!suite.garder.prevenir?"":" checked"}/><span>Prévenir le prestataire dans le prochain récapitulatif d'e-mails${m?" (seulement si quelque chose change pour lui ; s'il change de prestataire, l'ancien est prévenu de l'annulation)":""}<span class="aide">Décochée : ce changement-ci ne sera pas annoncé (une mission encore jamais annoncée le sera quand même, dans sa version finale).</span></span></label>
         ${m?`<div class="etat-agenda">${etatAg}</div>`:""}
       </section>
-      <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,saveMission)">${m?"Enregistrer":"Créer la mission"}</button></div>
+      <div class="modal-actions">${m?`<button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,saveMission)">Enregistrer</button>`
+        :`<button type="button" class="btn-secondary" onclick="closeModal()">${suite?"Fermer":"Annuler"}</button><button type="button" class="btn-secondary" data-creer onclick="busyFiche(this,()=>saveMission(true))">${ICONE_PLUS}Créer et en ajouter un autre</button><button type="button" class="btn-primary" data-creer onclick="busyFiche(this,saveMission)">Créer la mission</button>`}</div>
       ${m?`<div class="zone-suppression"><button type="button" class="btn-danger" data-act="del-mission" data-id="${esc(m.id)}">Supprimer cette mission</button><p class="aide">Une confirmation vous sera demandée, avec le choix de prévenir le prestataire.</p></div>`:""}
     </div>`;
     const fl=document.getElementById("f-log");fl.dataset.choix=fl.value;
+    if(!m)preparerNouvelleFiche(!!suite);
   }
   if(type==="prest"){
     const p=id?S.prests.find(x=>x.id===id):null;
@@ -1336,14 +1359,178 @@ function filtrerLogementsForm(q){
   const sel=document.getElementById("f-log"),aide=document.getElementById("f-log-aide");if(!sel)return;
   q=String(q||"").trim();
   const ref=sel.dataset.choix??sel.value,n=q?logementsTrouves(q).length:0;
-  if(!q||!n){sel.innerHTML=optionsLogements(ref,"");aide.textContent=q?"Aucun logement ne correspond : la liste complète reste affichée.":"";return;}
-  sel.innerHTML=optionsLogements(ref,q);
-  aide.textContent=pluriel(n,"logement trouvé","logements trouvés")+(sel.value&&sel.value!==ref?" · choisi : "+sel.options[sel.selectedIndex].text:"");
+  if(!q||!n){sel.innerHTML=optionsLogements(ref,"");aide.textContent=q?"Aucun logement ne correspond : la liste complète reste affichée.":"";}
+  else{
+    // Nouvelle mission sans logement choisi : le premier trouvé est proposé, comme quand un autre logement
+    // était choisi. Une mission existante au logement disparu garde « À choisir » (rien de changé en douce).
+    sel.innerHTML=optionsLogements(S.logs.some(l=>l.id===ref)||!document.getElementById("f-reprise")?ref:null,q);
+    aide.textContent=pluriel(n,"logement trouvé","logements trouvés")+(sel.value&&sel.value!==ref?" · choisi : "+sel.options[sel.selectedIndex].text:"");
+  }
+  repriseLogement();
+}
+
+// ─── AJOUTS RAPIDES ───────────────────────────────────────────────
+// Nouvelle mission : dès qu'un logement est choisi, la fiche reprend son dernier ménage (prestataire,
+// heure de début, heure de départ, prix). Jamais la date, l'arrivée des locataires ni les consignes
+// (celles-ci se reprennent d'une touche), et jamais ce que l'on a soi-même rempli.
+// État de chaque champ suivi : "repris" (du dernier ménage), "garde" (gardé de la mission précédente),
+// "touche" (rempli à la main) ou "" (valeur de départ de la fiche).
+let suiteFiche=null; // ce que garde la fiche ouverte par « Créer et en ajouter un autre »
+const SUIVIS_FICHE=["f-prest","f-date","f-heure","f-dep","f-cout","f-consignes"];
+const ICONE_HISTO=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`;
+const ICONE_PLUS=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+function dernierMenage(lId){
+  let d=null;
+  if(lId)for(const x of S.missions)if(x.logementId===lId&&x.date&&(!d||x.date>d.date||(x.date===d.date&&String(x.heureMission||"")>String(d.heureMission||""))))d=x;
+  return d;
+}
+function anneeSiAutre(d){const a=String(d).slice(0,4);return a!==String(new Date().getFullYear())?" "+a:"";}
+function etatChamp(el,e){
+  el.dataset.etat=e;
+  const f=el.closest(".field");if(!f)return;
+  f.classList.toggle("repris",e==="repris");
+  const t=f.querySelector(".etiquette-fiche");if(!t)return;
+  t.hidden=e!=="repris"&&e!=="garde";t.classList.toggle("garde",e==="garde");
+  t.textContent=e==="repris"?(el.id==="f-consignes"?"reprises":"repris"):(el.id==="f-date"?"gardée":"gardé");
+}
+function champTouche(e){
+  const el=e.target;
+  if(el.dataset.etat!=="touche")etatChamp(el,"touche");
+  if(el.id==="f-date")majSerie();
+  majReprise();
+}
+function preparerNouvelleFiche(suite){
+  for(const id of SUIVIS_FICHE){
+    const el=document.getElementById(id);if(!el)continue;
+    el.dataset.initial=el.value;etatChamp(el,"");
+    el.addEventListener("input",champTouche);el.addEventListener("change",champTouche);
+  }
+  if(suite){
+    etatChamp(document.getElementById("f-date"),"garde");
+    const fp=document.getElementById("f-prest");if(fp.value)etatChamp(fp,"garde");
+  }
+  for(const id of SUIVIS_FICHE){const el=document.getElementById(id);if(el)el.dataset.etatInitial=el.dataset.etat;}
+  document.getElementById("f-log").dataset.reprisPour="";
+  majSerie();majReprise();
+}
+// Applique la reprise quand le logement choisi change.
+function repriseLogement(){
+  const sel=document.getElementById("f-log");
+  if(!sel||!document.getElementById("f-reprise")||sel.value===(sel.dataset.reprisPour??""))return;
+  sel.dataset.reprisPour=sel.value;
+  const d=dernierMenage(sel.value);
+  // Le prestataire : seulement s'il n'a été ni choisi à la main, ni gardé.
+  const fp=document.getElementById("f-prest");
+  if(!(fp.value&&(fp.dataset.etat==="touche"||fp.dataset.etat==="garde"))){
+    const p=d&&S.prests.some(x=>x.id===d.prestataireId)?d.prestataireId:"";
+    if(p){fp.value=p;etatChamp(fp,"repris");}
+    else if(fp.dataset.etat==="repris"){fp.value=fp.dataset.initial;etatChamp(fp,fp.dataset.etatInitial||"");}
+  }
+  for(const [id,k] of [["f-heure","heureMission"],["f-dep","heureDepart"],["f-cout","cout"]]){
+    const el=document.getElementById(id);
+    if(el.dataset.etat==="touche"||el.dataset.etat==="garde")continue;
+    let v=String(d?.[k]??"").trim();
+    if(k==="cout"&&centimes(v)===null)v=""; // un prix qui n'est pas un simple montant n'est pas repris
+    const avant=el.value;
+    if(v){el.value=v;if(el.value!==v)el.value=avant;} // heure illisible : rien n'est repris
+    if(v&&el.value===v)etatChamp(el,"repris");
+    else if(el.dataset.etat==="repris"){el.value=el.dataset.initial;etatChamp(el,el.dataset.etatInitial||"");}
+    if(k==="cout")verifierPrix(el);
+  }
+  // Des consignes reprises d'un autre logement ne valent plus.
+  const ta=document.getElementById("f-consignes");
+  if(ta.dataset.etat==="repris"){ta.value=ta.dataset.initial;etatChamp(ta,"");}
+  majReprise();
+}
+// Encadré « Repris du dernier ménage… », conseil de prestataire et bouton des consignes.
+function majReprise(){
+  const boite=document.getElementById("f-reprise"),sel=document.getElementById("f-log");
+  if(!boite||!sel)return;
+  const d=dernierMenage(sel.value);
+  let html="";
+  if(sel.value&&!d)html=`<p>Premier ménage pour ce logement : rien à reprendre.</p>`;
+  else if(d){
+    const est=id=>document.getElementById(id)?.dataset.etat==="repris";
+    const h=est("f-heure"),dp=est("f-dep");
+    const quoi=[est("f-prest")&&"prestataire",h&&dp?"heures":h?"heure de début":dp&&"heure de départ",est("f-cout")&&"prix"].filter(Boolean);
+    const quand=`<strong>${esc(frDate(d.date)+anneeSiAutre(d.date))}</strong>`;
+    html=quoi.length?`<p>Repris du dernier ménage de ce logement, ${quand} : ${esc(quoi.length>1?quoi.slice(0,-1).join(", ")+" et "+quoi[quoi.length-1]:quoi[0])}. Vérifiez, puis créez.</p>`
+      :`<p>Dernier ménage de ce logement : ${quand}. Rien n'a été repris.</p>`;
+    const fp=document.getElementById("f-prest"),hab=S.prests.find(p=>p.id===d.prestataireId),cur=S.prests.find(p=>p.id===fp.value);
+    if(hab&&cur&&cur.id!==hab.id)html+=`<p>Au dernier ménage de ce logement, c'était ${esc(hab.nom)}, pas ${esc(cur.nom)}.<br><button type="button" class="btn-secondary btn-sm" data-act="mettre-prest" data-id="${esc(hab.id)}">Mettre ${esc(hab.nom)}</button></p>`;
+  }
+  boite.hidden=!html;
+  if(boite._html!==html){boite._html=html;boite.innerHTML=html?`${ICONE_HISTO}<div>${html}</div>`:"";}
+  // Les consignes du dernier ménage se reprennent d'une touche, et seulement dans une case vide.
+  const btn=document.getElementById("f-reprendre"),ta=document.getElementById("f-consignes");
+  if(!btn||!ta)return;
+  const c=String(d?.consignes??"").trim();
+  btn.hidden=!c||!!ta.value.trim();
+  if(!btn.hidden){
+    btn.dataset.id=d.id;
+    const jour=new Date(d.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+anneeSiAutre(d.date);
+    btn.innerHTML=`<span>Reprendre les consignes du ${esc(jour)}</span><span class="extrait">« ${esc(c.length>90?c.slice(0,90).trimEnd()+"…":c)} »</span>`;
+  }
+}
+function mettrePrestataire(id){
+  const fp=document.getElementById("f-prest");if(!fp||!S.prests.some(p=>p.id===id))return;
+  fp.value=id;etatChamp(fp,"touche");majReprise();fp.focus();
+}
+function reprendreConsignes(id){
+  const ta=document.getElementById("f-consignes"),d=S.missions.find(x=>x.id===id);if(!ta||!d)return;
+  ta.value=d.consignes||"";etatChamp(ta,"repris");majReprise();ta.focus();
+}
+// « 2e ménage du samedi 19 décembre » : tous prestataires confondus, à la date de la fiche.
+function majSerie(){
+  const el=document.getElementById("f-serie"),d=document.getElementById("f-date")?.value;if(!el)return;
+  const n=d?S.missions.filter(x=>x.date===d).length+1:0;
+  el.textContent=n?`${n===1?"1er":n+"e"} ménage du ${frDate(d)+anneeSiAutre(d)}`:"";
+}
+// Les deux boutons de création restent grisés ensemble : pas de double création.
+async function busyFiche(btn,fn){
+  const bs=[...(btn.closest(".modal-actions")?.querySelectorAll("[data-creer]")||[btn])];
+  if(bs.some(b=>b.disabled))return;
+  const form=btn.closest(".modal-form");
+  bs.forEach(b=>b.disabled=true);form?.classList.add("occupee");
+  try{await fn();}finally{bs.forEach(b=>{if(b.isConnected)b.disabled=false;});form?.classList.remove("occupee");}
+}
+function ficheAffichee(form){return document.getElementById("modal-overlay").classList.contains("open")&&document.getElementById("modal-body").firstElementChild===form;}
+// Après « Créer et en ajouter un autre » : une fiche vide qui garde la date, le prestataire et la case « Prévenir ».
+function nomCourtMission(m){
+  return (S.logs.find(l=>l.id===m.logementId)?.nom||"logement inconnu")+", "+new Date(m.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"});
+}
+function ouvrirFicheSuivante(m,prevenir){
+  const pr=S.prests.find(p=>p.id===m.prestataireId);
+  suiteFiche={garder:{date:m.date,prestataireId:m.prestataireId,prevenir},missionId:m.id,
+    cree:`Mission créée : ${nomCourtMission(m)}, avec ${pr?.nom||"un prestataire inconnu"}.`};
+  openModal("mission");
+  document.getElementById("modal-box").scrollTop=0;
+  // Texte écrit juste après l'ouverture : les lecteurs d'écran l'annoncent.
+  setTimeout(()=>{const b=bandeauDe(m.id);if(b){b.dataset.peint="1";peindreBandeau(b);}},60);
+}
+// Bandeau « Mission créée » de la fiche suivante, tant qu'il est affiché.
+function bandeauDe(id){
+  const b=document.querySelector("#modal-body .fiche-cree");
+  return b&&b.dataset.mission===id&&document.getElementById("modal-overlay").classList.contains("open")?b:null;
+}
+function peindreBandeau(b){
+  const t=b.querySelector("span");
+  if(t&&b.dataset.peint==="1")t.textContent=b.dataset.base+(b.dataset.extra?" "+b.dataset.extra:"");
+}
+function majBandeau(id,texte,alerte){
+  const b=bandeauDe(id);if(!b)return false;
+  b.dataset.extra=texte;b.classList.toggle("alerte",!!alerte);
+  const ic=b.querySelector("svg");if(ic)ic.style.display=alerte?"none":"";
+  peindreBandeau(b);return true;
+}
+function toastAlerteVisible(){
+  const t=document.getElementById("toast");
+  return t.style.display==="block"&&/ton-(alerte|grave)/.test(t.className);
 }
 
 // ─── SAVE ─────────────────────────────────────────────────────────
 const CHAMPS_FICHE=["prestataireId","logementId","date","heureMission","heureDepart","dateArrivee","heureArrivee","cout","consignes"];
-async function saveMission(){
+async function saveMission(encore=false){
   const pId=document.getElementById("f-prest")?.value,lId=document.getElementById("f-log")?.value,date=document.getElementById("f-date")?.value;
   const form=document.getElementById("modal-body").firstElementChild;
   const editId=eId,isNew=!editId;
@@ -1401,7 +1588,10 @@ async function saveMission(){
       resEmail={alerte:true,texte:"⚠ ce changement pourrait quand même partir dans le prochain récapitulatif : choisissez « Ne pas envoyer » avant d'envoyer"};
   }finally{fin();}
   if(!resEmail)resEmail=bilanEmail(m,prevenir,!isNew);
-  closeModalIf(form);render();
+  // « Créer et en ajouter un autre » : la fiche suivante s'ouvre aussitôt ; l'agenda se met à jour pendant ce temps.
+  const enSerie=encore===true&&isNew&&ficheAffichee(form);
+  if(enSerie)ouvrirFicheSuivante(m,prevenir);else closeModalIf(form);
+  render();
   const bilan=[isNew?"Mission créée ✓":"Mission mise à jour ✓"];let alerte=false;
   // L'agenda est mis à jour tout de suite ; l'e-mail, lui, attend le prochain récapitulatif.
   const tacheAgenda=google?(async()=>{
@@ -1416,9 +1606,19 @@ async function saveMission(){
     }catch(e){console.error("Agenda",e);return{alerte:true,texte:"⚠ agenda pas à jour ("+texteG(e)+")"};}
     finally{syncEnAttente.delete(m.id);}
   })():null;
-  if(google)showToast(bilan[0]+" · mise à jour de l'agenda…","#4f8ef7",60000);
+  if(google){if(enSerie)majBandeau(m.id,"Mise à jour de l'agenda…",false);else showToast(bilan[0]+" · mise à jour de l'agenda…","#4f8ef7",60000);}
   for(const r of [await tacheAgenda,resEmail]){if(r?.texte){bilan.push(r.texte);alerte=alerte||r.alerte;}}
   render();
+  if(enSerie){
+    // Ajout en série : la suite s'écrit dans le bandeau de la fiche suivante s'il est encore affiché.
+    // Sinon, ou en cas d'alerte, un message qui nomme la mission, sans jamais cacher une alerte affichée
+    // (par exemple l'échec de l'enregistrement de la mission suivante).
+    const dansBandeau=majBandeau(m.id,majuscule(bilan.slice(1).join(" · ")),alerte);
+    if((dansBandeau||!alerte)&&toastAlerteVisible())return;
+    if(dansBandeau&&!alerte)return;
+    showToast(nomCourtMission(m)+" : "+bilan.join(" · "),alerte?"#f7a94f":"#2dd4a0",alerte?10000:4500);
+    return;
+  }
   showToast(bilan.join(" · "),alerte?"#f7a94f":"#2dd4a0",alerte?10000:4500);
 }
 

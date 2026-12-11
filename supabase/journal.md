@@ -252,3 +252,46 @@ Remarque gardée pour plus tard : les e-mails et l'agenda montrent le prix tel q
 - Deux essais du lot 3 adaptés à la nouvelle règle : la carte affiche « 75 € » ; la fiche au prix piégé n'enregistre plus qu'un changement de statut.
 
 **Retour en arrière :** remettre en ligne la page du planning (`conciergerie.html` de 4eb3251). Rien à faire dans la base ni dans EmailJS. Les prix enregistrés entre-temps (« 75 » ou « 75,50 ») restent lisibles par l'ancienne page.
+
+**Vérification en ligne du lot 4** (demande de fusion n° 8) : la page publiée est bien la nouvelle (empreinte d75646e2…). Lecture seule avec la session du propriétaire : 45 missions, 7 prestataires, 34 logements, aucun prix douteux. Les totaux des mois d'octobre 2026 à janvier 2027 sont égaux à un calcul indépendant et à la somme des cartes. Aucune erreur dans la console.
+
+## 11 décembre 2026 : ajouts rapides de ménages
+
+Validé par le propriétaire sur maquette, puis codé. Aucun changement dans la base, dans EmailJS ni dans l'agenda.
+
+Avant le codage, lecture seule des vraies données : sur les 13 logements qui ont plusieurs ménages, 12 ont toujours le même prix et 10 toujours le même prestataire. Les heures varient peu (10:30 et 10:00 le plus souvent), les consignes changent à chaque fois.
+
+**Fiche d'une nouvelle mission, pré-remplie selon le logement :**
+- Le logement passe avant le prestataire (« Logement et prestataire »). Les deux commencent sur « — À choisir — » : plus de premier prestataire choisi par défaut sans qu'on le voie.
+- Dès qu'un logement est choisi (dans la liste, ou par la recherche qui propose le premier trouvé), la fiche reprend son dernier ménage : prestataire, heure de début, heure de départ et prix. Chaque champ repris porte l'étiquette « repris », et un encadré dit d'où viennent les valeurs.
+- Jamais repris : la date, l'arrivée des prochains locataires, les consignes. Un bouton propose de reprendre les dernières consignes d'une touche, seulement si la case est vide.
+- Ce qui a été rempli à la main n'est jamais écrasé. Ce qui a été repris suit le logement si on en change, et revient à vide (ou 09:00 pour l'heure) pour un logement sans historique : « Premier ménage pour ce logement : rien à reprendre ».
+- Un prix qui n'est pas un simple montant n'est pas repris.
+- Si le prestataire choisi n'est pas celui du dernier ménage du logement, l'encadré le dit, avec un bouton « Mettre … ».
+
+**Bouton « Créer et en ajouter un autre » :**
+- Il crée la mission exactement comme « Créer la mission » : agenda mis à jour, annonce dans le prochain récapitulatif selon la case « Prévenir ».
+- Aussitôt la mission enregistrée, une fiche vide s'ouvre. Elle garde la date et le prestataire (étiquettes « gardée », « gardé ») et l'état de la case « Prévenir ». Un bandeau confirme la mission créée, et une ligne compte les ménages du jour (« 2e ménage du samedi 19 décembre »).
+- Le bouton « Annuler » devient « Fermer ».
+- L'agenda de la mission précédente se met à jour pendant ce temps ; son résultat s'écrit dans le bandeau de la fiche suivante.
+- Les deux boutons de création sont grisés ensemble pendant l'enregistrement : pas de double création.
+
+La fiche d'une mission existante ne change pas, sauf l'ordre « Logement » puis « Prestataire ».
+
+**Relecture indépendante :** rien de bloquant : pas de mission en double ni perdue, pas d'injection, agenda et e-mails identiques à une création ordinaire. Un point à corriger et quatre détails, corrigés et contre-essayés :
+- pendant un ajout en série, le message de fin de la mission précédente (agenda à jour) arrivait après coup et pouvait cacher une alerte sur la suivante (par exemple un enregistrement refusé). Le résultat s'écrit désormais dans le bandeau « Mission créée » de la fiche suivante ; s'il faut un message, il nomme la mission (« Villa …, samedi 19 : … ») et ne remplace jamais une alerte affichée ;
+- dans la fiche d'une mission existante dont le logement a disparu, la recherche choisissait le premier logement trouvé : elle garde « À choisir », comme avant ;
+- après « Mettre … », changer encore de logement pouvait remplacer le prestataire : ce choix compte maintenant comme fait à la main, et un prestataire gardé retrouve son étiquette ;
+- l'encadré de reprise n'est plus lu à chaque lettre tapée ; le bandeau « Mission créée » est annoncé par les lecteurs d'écran ;
+- la fiche est figée pendant l'enregistrement, pour que rien de tapé à ce moment ne se perde.
+
+**Essais** sur la page d'essai (fausse base) : 78 vérifications automatiques des ajouts rapides réussies.
+- Fiche neuve : logement et prestataire « À choisir », rien de repris ; reprise du prestataire, des heures et du prix ; date, arrivée et consignes jamais reprises ; prix illisible non repris ; logement sans historique ; changement de logement ; recherche.
+- Rien de ce qui a été rempli à la main n'est écrasé ; bouton des consignes ; « Mettre … ».
+- Série : mission créée, fiche rouverte avec date, prestataire et case « Prévenir » gardés, compteur du jour, « Fermer », Échap, focus ; logement manquant refusé ; double clic sans doublon ; agenda mis à jour pour chaque mission ; case « Prévenir » respectée.
+- Agenda lent : résultat dans le bandeau, sans cacher l'alerte affichée ; agenda en échec : bandeau en alerte et message nommé.
+- Fiche d'une mission existante inchangée ; aucun piège d'injection déclenché.
+- Les 79 vérifications du lot 3, les 66 du planning et les 98 du récapitulatif rejouées sans échec. Un essai du lot 3 adapté : la liste des logements d'une nouvelle fiche commence par « — À choisir — ».
+- Affichage vérifié à 320, 390 et 1280 pixels de large, sans débordement.
+
+**Retour en arrière :** remettre en ligne la page du planning (`conciergerie.html` de 935afef). Rien à faire dans la base ni dans EmailJS.
