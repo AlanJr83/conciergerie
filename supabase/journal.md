@@ -175,3 +175,36 @@ Six points mineurs, corrigés aussi :
 **Mise en ligne :** demande de fusion n° 6, en fusion ordinaire, avec l'accord du propriétaire. La vérification de la page servie sera notée avec le lot suivant.
 
 **Retour en arrière :** remettre en ligne la page du lot 2 bis (`conciergerie.html` de 622b157). Rien à faire dans la base ni dans EmailJS.
+
+**Vérification du lot 3 en ligne :** le 11 décembre vers 7 h 15, la page servie par GitHub Pages est bien celle de la fusion n° 6. Contrôle en lecture seule avec la session du gérant : missions, prestataires et logements chargés, prochaines missions en cartes, « Archives » en bas, aucune erreur.
+
+## 11 décembre 2026 : planning de la semaine
+
+Validé par le propriétaire sur maquette, puis codé. Aucun changement dans la base ni dans EmailJS : c'est un autre affichage des mêmes missions.
+
+**Ce qui change dans l'onglet Missions :**
+- Un bouton « Liste | Semaine ». La liste reste l'affichage par défaut ; le choix est retenu sur chaque appareil.
+- Flèches ‹ › pour changer de semaine, et « Revenir à cette semaine ».
+- Pastilles par prestataire avec le nombre de ménages de la semaine ; toucher un prénom ne montre que ses ménages (même filtre que la liste).
+- Une phrase résume la semaine : le nombre de ménages et la journée la plus chargée.
+- Sur téléphone, les 7 jours l'un sous l'autre, avec l'heure, le logement et le prestataire ; aujourd'hui est encadré, les jours passés sont grisés, une coche marque les ménages terminés.
+- Sur ordinateur, un tableau : une ligne par prestataire, une colonne par jour, un total par jour.
+- Toucher un ménage ouvre sa fiche.
+- Une mission dont le prestataire a disparu apparaît sous « Sans prestataire ».
+
+**Relecture indépendante :** rien de grave. Cinq défauts mineurs, corrigés et contre-essayés :
+- le point de couleur des prestataires était déformé dans le tableau ;
+- un nom de prestataire très long écrasait le nom du logement sur téléphone ;
+- « Sans prestataire » perdait sa couleur d'alerte ;
+- dans le tableau, un lecteur d'écran n'entendait ni le jour ni le prestataire ;
+- le focus clavier se perdait quand une mission part dans une autre semaine.
+
+Les essais ont montré un sixième point, corrigé aussi : le focus se perdait quand l'agenda redessine le planning après un enregistrement.
+
+**Essais** sur la page d'essai (fausse base) : 66 vérifications automatiques du planning réussies, et les 79 du lot 3 rejouées sans échec.
+- Semaine en cours, suivante, précédente, à cheval sur deux mois et deux années, « 1er ».
+- Tri par heure, mission sans heure, sans date, sans prestataire ou sans logement.
+- Filtre, comptes, total, fiche ouverte puis fermée, focus clavier, enregistrement depuis le planning.
+- Aucun piège d'injection déclenché.
+
+**Retour en arrière :** remettre en ligne la page du lot 3 (`conciergerie.html` de 38cb206). Rien à faire dans la base ni dans EmailJS.
