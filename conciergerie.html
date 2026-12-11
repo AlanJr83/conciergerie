@@ -119,6 +119,69 @@ button:disabled{opacity:.55;cursor:default;}
 .bouton-passees{width:100%;min-height:48px;border:1px dashed rgba(20,49,61,.3);border-radius:14px;background:transparent;color:var(--ardoise);padding:0 14px;justify-content:space-between;font-size:15px;margin:6px 0 16px;}
 .bouton-passees[aria-expanded="true"] .chevron{transform:rotate(90deg);}
 .passees{margin-bottom:22px;padding-bottom:6px;border-bottom:1px solid var(--filet);}
+/* Planning de la semaine */
+.bascule-vue{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;background:var(--sable);border-radius:24px;}
+.bascule-vue button{min-height:40px;border-radius:20px;background:none;color:var(--encre);font-size:15px;font-weight:600;}
+.bascule-vue button[aria-pressed="true"]{background:var(--blanc);font-weight:700;box-shadow:0 1px 3px rgba(14,37,48,.12);}
+.semaine-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.semaine-nav .rond{width:44px;height:44px;flex-shrink:0;padding:0;border:1px solid var(--filet-fort);background:var(--blanc);color:var(--encre);}
+.semaine-titre{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;}
+.semaine-titre h2{font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;}
+.semaine-titre h2:focus{outline:none;}
+.semaine-titre span{font-size:14px;color:var(--ardoise);}
+.lien-semaine{min-height:32px;padding:0 6px;background:none;color:var(--encre);font-size:14px;font-weight:600;text-decoration:underline;}
+.semaine-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 4px;scrollbar-width:none;}
+.semaine-chips::-webkit-scrollbar{display:none;}
+.puce-filtre .nb{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--sable);color:var(--encre);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;}
+.puce-filtre[aria-pressed="true"] .nb{background:var(--blanc);}
+.semaine-resume{font-size:14px;line-height:1.4;color:var(--ardoise);margin-bottom:12px;}
+.semaine-resume strong{color:var(--encre);}
+.jours{display:flex;flex-direction:column;gap:8px;}
+.jour{display:flex;flex-direction:column;padding:10px 14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;}
+.jour.passe{background:#FBF8F2;}
+.jour.auj{border:2px solid var(--encre);}
+.jour-tete{min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.jour-tete h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:400;}
+.jour-tete h3 strong{font-family:var(--serif);font-weight:600;font-size:19px;}
+.jour.passe .jour-tete h3 strong{color:var(--ardoise);}
+.pastille-auj{height:22px;padding:0 8px;border-radius:11px;background:var(--encre);color:#fff;font-family:var(--sans);font-size:12px;font-weight:700;display:inline-flex;align-items:center;}
+.jour-compte{font-size:13px;color:var(--ardoise);white-space:nowrap;}
+.ligne-jour{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:44px;padding:0;background:none;border-radius:0;border-top:1px solid rgba(20,49,61,.12);color:var(--encre);font-size:15px;font-weight:400;text-align:left;}
+.jour.passe .ligne-jour{color:var(--ardoise);}
+.lj-heure{width:44px;flex-shrink:0;font-weight:700;font-variant-numeric:tabular-nums;}
+.lj-log{flex:1 1 0;min-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ligne-jour .puce{flex:0 1 auto;min-width:0;max-width:45%;}
+.ligne-jour .puce:not(.puce-alerte){color:var(--encre);}
+.puce-nom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.coche{flex-shrink:0;color:var(--vert);}
+.semaine-grille{display:none;}
+@media (min-width:760px){
+  .bascule-vue{width:240px;}
+  .jours{display:none;}
+  .semaine-grille{display:block;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;overflow-x:auto;}
+}
+.sg-ligne{display:grid;grid-template-columns:136px repeat(7,minmax(0,1fr));min-width:860px;border-top:1px solid rgba(20,49,61,.12);}
+.sg-ligne.tete{border-top:none;}
+.sg-ligne.total{border-top:1px solid var(--filet-fort);}
+.sg-nom{padding:12px 14px;display:flex;flex-direction:column;gap:2px;font-size:15px;}
+.sg-nom strong{display:flex;align-items:center;gap:8px;}
+.sg-nom > span{font-size:13px;color:var(--ardoise);padding-left:18px;}
+.sg-coin{padding:12px 14px;font-size:13px;font-weight:600;color:var(--ardoise);display:flex;align-items:flex-end;}
+.sg-case{min-height:64px;padding:8px;border-left:1px solid rgba(20,49,61,.12);display:flex;flex-direction:column;gap:6px;}
+.sg-case.passe{background:#FBF8F2;}
+.sg-case.auj{background:#F3EDE2;}
+.sg-jour{padding:10px;border-left:1px solid rgba(20,49,61,.12);display:flex;flex-direction:column;gap:2px;}
+.sg-jour.passe{background:#FBF8F2;color:var(--ardoise);}
+.sg-jour.auj{background:#F3EDE2;}
+.sg-jour div{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;font-size:15px;}
+.sg-jour > span{font-size:13px;color:var(--ardoise);}
+.sg-jour .pastille-auj{height:20px;font-size:11px;padding:0 7px;}
+.sg-total{padding:12px 10px;border-left:1px solid rgba(20,49,61,.12);font-weight:700;font-variant-numeric:tabular-nums;}
+.sg-total.passe{background:#FBF8F2;}.sg-total.auj{background:#F3EDE2;}
+.sg-mission{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;width:100%;padding:6px 8px;border-radius:8px;background:var(--sable);color:var(--encre);font-size:13px;font-weight:400;text-align:left;}
+.sg-case.passe .sg-mission{background:var(--calcaire);color:var(--ardoise);}
+.sg-mission b{display:flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums;}
+.sg-mission span{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
 .statut-badge{border-radius:13px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap;}
 .s-avenir{background:#E3EDF6;color:#24557F;}
 .s-confirmee{background:var(--sable);color:var(--encre);}
@@ -265,11 +328,13 @@ button:disabled{opacity:.55;cursor:default;}
     <div id="recap-alerte" role="status"></div>
     <div id="gcal-alerte" role="status"></div>
     <div id="tab-missions" class="tab-panel active">
+      <div class="bascule-vue" role="group" aria-label="Affichage des missions"><button type="button" data-act="vue" data-id="liste" aria-pressed="true">Liste</button><button type="button" data-act="vue" data-id="semaine" aria-pressed="false">Semaine</button></div>
       <div id="filtres" role="group" aria-label="Filtres">
         <select id="filter-log" aria-label="Filtrer par logement" onchange="filtreLog=this.value;renderFiltres();renderMissions()"></select>
         <div id="filter-chips" style="display:contents"></div>
       </div>
       <div id="list-missions"></div>
+      <div id="semaine-vue" hidden></div>
     </div>
     <div id="tab-prests" class="tab-panel">
       <div id="list-prests"></div>
@@ -559,12 +624,15 @@ document.addEventListener("click",e=>{
     "retirer-recap":()=>busyButton(b,()=>retirerDuRecap(id)),"tout-taire-recap":()=>busyButton(b,toutTaire),
     "filtre-prest":()=>{filtrePrest=id;renderFiltres();renderMissions();garderFocus(b);},
     "passees":()=>{passeesOuvertes=!passeesOuvertes;if(!passeesOuvertes)passeesNb=20;renderMissions();garderFocus(b);},
-    "plus-passees":()=>{passeesNb+=20;renderMissions();garderFocus(b);}}[b.dataset.act]||(()=>{}))();
+    "plus-passees":()=>{passeesNb+=20;renderMissions();garderFocus(b);},
+    "vue":()=>{vueMissions=id==="semaine"?"semaine":"liste";try{localStorage.setItem("vue-missions",vueMissions);}catch(e){}renderMissions();garderFocus(b);},
+    "semaine":()=>{semaineDecalage=id==="0"?0:semaineDecalage+(id==="-1"?-1:1);renderMissions();if(id==="0")document.querySelector(".semaine-titre h2")?.focus({preventScroll:true});else garderFocus(b);}}[b.dataset.act]||(()=>{}))();
 },true);
 // Après un nouveau dessin, le focus revient sur le bouton équivalent (navigation au clavier).
 function boutonEquivalent(b){
   const act=b?.dataset?.act;if(!act)return null;
-  return document.querySelector(`button[data-act="${CSS.escape(act)}"]`+(b.dataset.id!=null?`[data-id="${CSS.escape(b.dataset.id)}"]`:""));
+  const sel=`button[data-act="${CSS.escape(act)}"]`+(b.dataset.id!=null?`[data-id="${CSS.escape(b.dataset.id)}"]`:"");
+  return [...document.querySelectorAll(sel)].find(x=>x.offsetParent!==null)||null;
 }
 function garderFocus(b){
   if(document.contains(b))return;
@@ -679,7 +747,76 @@ function carteMission(m,aEnvoyer,passee){
 
 // Nombre de jours pendant lesquels une mission passée reste visible en haut de la liste, avant les archives.
 const JOURS_RECENTS=3;
+// Affichage des missions : « liste » ou « semaine » (retenu sur cet appareil).
+let vueMissions=(()=>{try{return localStorage.getItem("vue-missions")==="semaine"?"semaine":"liste";}catch(e){return"liste";}})();
+let semaineDecalage=0;
 function renderMissions(){
+  const enSemaine=vueMissions==="semaine";
+  document.getElementById("filtres").hidden=enSemaine;
+  document.getElementById("list-missions").hidden=enSemaine;
+  document.getElementById("semaine-vue").hidden=!enSemaine;
+  document.querySelectorAll(".bascule-vue button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===vueMissions)));
+  if(enSemaine){renderSemaine();return;}
+  renderListe();
+}
+// ─── PLANNING DE LA SEMAINE ───────────────────────────────────────
+function lundiDe(decalage){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+7*decalage);return d;}
+function numJour(d){return d.getDate()===1?"1er":String(d.getDate());}
+function renderSemaine(){
+  const el=document.getElementById("semaine-vue");
+  // Le focus clavier reste au même endroit quand le planning est redessiné (enregistrement, agenda…).
+  const avant=document.activeElement,dedans=avant!==el&&el.contains(avant),surTitre=dedans&&avant.matches(".semaine-titre h2");
+  const lundi=lundiDe(semaineDecalage),auj=jourLocal();
+  const jours=[...Array(7)].map((_,i)=>{const d=new Date(lundi);d.setDate(lundi.getDate()+i);const iso=jourLocal(d);
+    return{d,iso,etat:iso<auj?"passe":iso===auj?"auj":"futur",
+      long:majuscule(d.toLocaleDateString("fr-FR",{weekday:"long"}))+" "+numJour(d),
+      court:majuscule(d.toLocaleDateString("fr-FR",{weekday:"short"}))+" "+numJour(d)};});
+  const fin=jours[6].d,an=fin.getFullYear()!==new Date().getFullYear()?" "+fin.getFullYear():"";
+  const titre=lundi.getMonth()===fin.getMonth()
+    ?`${numJour(lundi)} – ${numJour(fin)} ${fin.toLocaleDateString("fr-FR",{month:"long"})}${an}`
+    :`${numJour(lundi)} ${lundi.toLocaleDateString("fr-FR",{month:"short"})} – ${numJour(fin)} ${fin.toLocaleDateString("fr-FR",{month:"short"})}${an}`;
+  const n=semaineDecalage;
+  const sous=n===0?"Cette semaine":n===1?"Semaine prochaine":n===-1?"Semaine dernière":n>1?`Dans ${n} semaines`:`Il y a ${-n} semaines`;
+  const dans=S.missions.filter(m=>m.date>=jours[0].iso&&m.date<=jours[6].iso);
+  const vues=dans.filter(m=>filtrePrest==="all"||m.prestataireId===filtrePrest);
+  const cle=m=>(m.heureMission||"99:99")+" "+m.id;
+  const duJour=(liste,iso)=>liste.filter(m=>m.date===iso).sort((a,b)=>cle(a).localeCompare(cle(b)));
+  const menages=k=>k===0?"Rien de prévu":pluriel(k,"ménage","ménages");
+  const coche=`<svg class="coche" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Terminée"><path d="m5 12 5 5 9-10"/></svg>`;
+  const puceDe=pr=>pr?`<span class="puce"><span class="point" style="background:${safeColor(pr.couleur)}"></span><span class="puce-nom">${esc(pr.nom)}</span></span>`:`<span class="puce puce-alerte"><span class="puce-nom">Sans prestataire</span></span>`;
+  // En-tête : semaine, résumé et filtres par prestataire (avec le nombre de ménages).
+  const chips=[{id:"all",nom:"Tous"},...S.prests].map(p=>{
+    const k=p.id==="all"?dans.length:dans.filter(m=>m.prestataireId===p.id).length;
+    return`<button type="button" class="puce-filtre" data-act="filtre-prest" data-id="${esc(p.id)}" aria-pressed="${filtrePrest===p.id}">${p.id!=="all"?`<span class="point" style="background:${safeColor(p.couleur)}"></span>`:""}${esc(p.nom)}<span class="nb">${k}</span></button>`;}).join("");
+  let plein=null;
+  for(const j of jours){const k=duJour(vues,j.iso).length;if(k>1&&(!plein||k>plein.k))plein={j,k};}
+  const nomFiltre=filtrePrest!=="all"?S.prests.find(p=>p.id===filtrePrest)?.nom:"";
+  const resume=`<strong>${vues.length?pluriel(vues.length,"ménage","ménages"):"Aucun ménage"}${nomFiltre?" pour "+esc(nomFiltre):""} cette semaine</strong>${plein?` · journée la plus chargée : ${esc(plein.j.long.toLowerCase())} (${plein.k})`:""}`;
+  // Téléphone : les jours l'un sous l'autre.
+  const listeJours=jours.map(j=>{const ms=duJour(vues,j.iso);
+    return`<section class="jour ${j.etat}" aria-label="${esc(j.long)}${j.etat==="auj"?", aujourd'hui":""}"><div class="jour-tete"><h3><strong>${esc(j.long)}</strong>${j.etat==="auj"?`<span class="pastille-auj">Aujourd'hui</span>`:""}</h3><span class="jour-compte">${menages(ms.length)}</span></div>${ms.map(m=>{
+      const lo=S.logs.find(l=>l.id===m.logementId),pr=S.prests.find(p=>p.id===m.prestataireId);
+      return`<button type="button" class="ligne-jour" data-act="edit-mission" data-id="${esc(m.id)}"><span class="lj-heure">${esc(m.heureMission||"–")}</span><span class="lj-log">${esc(lo?.nom||"Logement inconnu")}</span>${m.statut==="terminee"?coche:""}${puceDe(pr)}</button>`;}).join("")}</section>`;}).join("");
+  // Ordinateur : une ligne par prestataire, une colonne par jour.
+  const rangs=(filtrePrest==="all"?S.prests:S.prests.filter(p=>p.id===filtrePrest)).map(p=>({nom:p.nom,couleur:p.couleur,ms:vues.filter(m=>m.prestataireId===p.id)}));
+  const orphelines=vues.filter(m=>!S.prests.some(p=>p.id===m.prestataireId));
+  if(orphelines.length)rangs.push({nom:"Sans prestataire",couleur:"",ms:orphelines});
+  const tete=`<div class="sg-ligne tete"><div class="sg-coin">Prestataire</div>${jours.map(j=>`<div class="sg-jour ${j.etat}"><div>${esc(j.court)}${j.etat==="auj"?`<span class="pastille-auj">Aujourd'hui</span>`:""}</div><span>${duJour(vues,j.iso).length?menages(duJour(vues,j.iso).length):"—"}</span></div>`).join("")}</div>`;
+  const lignes=rangs.map(r=>`<div class="sg-ligne"><div class="sg-nom"><strong>${r.couleur?`<span class="point" style="background:${safeColor(r.couleur)}"></span>`:""}${esc(r.nom)}</strong><span>${r.ms.length?pluriel(r.ms.length,"ménage","ménages"):"Aucun ménage"}</span></div>${jours.map(j=>`<div class="sg-case ${j.etat}">${duJour(r.ms,j.iso).map(m=>{
+      const lo=S.logs.find(l=>l.id===m.logementId);
+      const nomLog=lo?.nom||"Logement inconnu",etiquette=`${j.long}, ${m.heureMission||"heure à préciser"}, ${nomLog}, ${r.nom}${m.statut==="terminee"?", terminée":""}`;
+      return`<button type="button" class="sg-mission" data-act="edit-mission" data-id="${esc(m.id)}" aria-label="${esc(etiquette)}"><b>${esc(m.heureMission||"–")}${m.statut==="terminee"?coche:""}</b><span>${esc(lo?.nom||"Logement inconnu")}</span></button>`;}).join("")}</div>`).join("")}</div>`).join("");
+  const total=`<div class="sg-ligne total"><div class="sg-nom"><strong>Total</strong></div>${jours.map(j=>`<div class="sg-total ${j.etat}">${duJour(vues,j.iso).length}</div>`).join("")}</div>`;
+  el.innerHTML=`<div class="semaine-nav"><button type="button" class="rond" data-act="semaine" data-id="-1" aria-label="Semaine précédente">${CHEVRON.replace('d="m9 6 6 6-6 6"','d="m15 6-6 6 6 6"')}</button>
+    <div class="semaine-titre"><h2 tabindex="-1">${esc(titre)}</h2><span>${esc(sous)}</span>${n!==0?`<button type="button" class="lien-semaine" data-act="semaine" data-id="0">Revenir à cette semaine</button>`:""}</div>
+    <button type="button" class="rond" data-act="semaine" data-id="1" aria-label="Semaine suivante">${CHEVRON}</button></div>
+    <div class="semaine-chips" role="group" aria-label="Ménages de la semaine, par prestataire">${chips}</div>
+    <p class="semaine-resume">${resume}</p>
+    <div class="jours">${listeJours}</div>
+    <div class="semaine-grille">${tete}${lignes}${total}</div>`;
+  if(dedans)(surTitre?el.querySelector(".semaine-titre h2"):boutonEquivalent(avant))?.focus({preventScroll:true});
+}
+function renderListe(){
   const el=document.getElementById("list-missions");
   if(!S.missions.length){el.innerHTML=`<div class="vide"><p>Aucune mission pour l'instant.</p><button type="button" class="btn-primary" onclick="openModal('mission')">Créer la première mission</button></div>`;return;}
   let ms=S.missions;
@@ -1026,7 +1163,9 @@ function closeModal(){
   ov.classList.remove("open");retourFocus=null;
   if(!el||el===document.body)return;
   // Après le nouveau dessin de la liste : la carte d'origine, ou celle qui l'a remplacée.
-  setTimeout(()=>{if(!ov.classList.contains("open"))(document.contains(el)?el:boutonEquivalent(el))?.focus({preventScroll:true});},0);
+  setTimeout(()=>{if(ov.classList.contains("open"))return;
+    const cible=document.contains(el)?el:boutonEquivalent(el)||(vueMissions==="semaine"&&ongletActif==="missions"?document.querySelector(".semaine-titre h2"):null);
+    cible?.focus({preventScroll:true});},0);
 }
 function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(d=>{d.classList.remove("sel");d.setAttribute("aria-pressed","false");});el.classList.add("sel");el.setAttribute("aria-pressed","true");}
 // Logements de la fiche mission : triés, et filtrés par la recherche.
