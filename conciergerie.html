@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
-<title>Conciergerie – Gestion des missions</title>
+<title>Rivage Opérations</title>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"/>
 <style>
 /* Couleurs et polices du site de la Conciergerie du Rivage (lot 3) */
@@ -356,6 +356,113 @@ button:disabled{opacity:.55;cursor:default;}
 .modal-form.occupee .bloc{pointer-events:none;}
 .aide-champ{font-size:14px;line-height:1.4;color:var(--ardoise);margin-top:6px;}
 .aide-champ.erreur{color:var(--tomette);font-weight:600;}
+/* Rivage Opérations : onglets Linge et Frais, vue du partenaire blanchisserie */
+.mode-partenaire .gerant-seul,.mode-partenaire #tabs,.mode-partenaire #recap-alerte,.mode-partenaire #gcal-alerte{display:none !important;}
+/* Les bandeaux des ménages (récapitulatifs, agendas) restent dans Missions, Récap, Prestataires et Logements. */
+[data-onglet="linge"] #recap-alerte,[data-onglet="linge"] #gcal-alerte,[data-onglet="frais"] #recap-alerte,[data-onglet="frais"] #gcal-alerte{display:none !important;}
+.mode-partenaire #main{padding-bottom:calc(32px + env(safe-area-inset-bottom));}
+.lab{font-size:14px;font-weight:600;color:var(--encre);display:block;margin-bottom:6px;}
+.facultatif{font-weight:400;color:var(--ardoise);}
+.ops{display:flex;flex-direction:column;gap:12px;}
+.ops .vide{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;}
+.titre-ligne{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px;}
+.titre-ligne h2{font-family:var(--serif);font-weight:600;font-size:20px;}
+.titre-ligne span{font-size:15px;font-weight:600;color:var(--ardoise);}
+.compteurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.compteur{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.compteur .val{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;}
+.compteur .lib{font-size:13px;line-height:1.3;color:var(--ardoise);}
+.compteur.retard{background:var(--tomette);border-color:var(--tomette);color:#fff;}
+.compteur.retard .lib{color:#fff;}
+.lots{display:flex;flex-direction:column;gap:10px;}
+.lot{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;width:100%;padding:14px 16px;background:var(--blanc);border:1px solid var(--filet);border-radius:16px;color:var(--encre);font-size:16px;font-weight:400;text-align:left;line-height:1.35;}
+button.lot:hover{border-color:var(--filet-fort);}
+.lot.retard{background:var(--tomette-clair);border-color:rgba(148,79,50,.35);}
+.lot-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.lot-titre{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.lot-nom{font-weight:700;font-size:16px;overflow-wrap:anywhere;}
+article.lot .lot-nom{font-size:17px;}
+.lot-sous{font-size:14px;color:var(--ardoise);}
+article.lot .lot-sous{font-size:15px;color:var(--encre);}
+.lot-dates{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;font-size:14px;line-height:1.4;}
+.lot-dates .dt{color:var(--ardoise);}
+.lot-dates .fort{font-weight:700;}
+.lot.retard .lot-dates .fort{color:var(--tomette);}
+.lot-etat{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ardoise);}
+.lot-note{font-size:14px;line-height:1.4;padding:8px 10px;background:var(--calcaire);border-radius:10px;overflow-wrap:anywhere;white-space:pre-line;}
+.lot .btn-primary,.lot .btn-secondary{min-height:48px;width:100%;}
+.lot-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.lot-actions button{padding:0 10px;line-height:1.2;}
+.lot-annuler{align-self:flex-start;min-height:44px;padding:0 4px;background:none;color:var(--ardoise);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.badge-retard{display:inline-flex;align-items:center;gap:4px;height:24px;flex-shrink:0;padding:0 10px;border-radius:12px;background:var(--tomette);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;}
+.etape{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap;}
+.et-local{background:var(--calcaire);color:var(--encre);border:1px solid var(--filet-fort);}
+.et-recupere{background:#E4EEF7;color:#1F4E73;border:1px solid rgba(31,78,115,.25);}
+.et-rapporte{background:#E5EFE9;color:var(--vert);border:1px solid rgba(47,107,79,.3);}
+.ops .bouton-passees{margin:0;background:var(--blanc);border:1px solid var(--filet);color:var(--encre);font-weight:600;}
+.ops-mois{background:var(--sable);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;}
+.ops-mois .recap-nav{margin-bottom:0;}
+.ops-mois .recap-titre h2{font-size:20px;}
+.ops-ligne{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;}
+.ops-ligne strong{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;}
+.ligne-acces{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;background:var(--blanc);border:1px solid var(--filet);border-radius:16px;}
+.ligne-acces > div{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;font-size:15px;}
+.ligne-fait{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--filet);font-size:15px;}
+.ligne-fait:first-child{border-top:none;}
+.ligne-fait > span{min-width:0;overflow-wrap:anywhere;}
+.ligne-fait .lot-annuler{flex-shrink:0;}
+/* Fiches Linge et Frais */
+.puces-choix{display:flex;gap:8px;flex-wrap:wrap;}
+.puce-choix{min-height:40px;padding:0 14px;background:var(--blanc);color:var(--encre);border:1px solid var(--filet-fort);font-size:14px;max-width:100%;}
+.puce-choix[aria-pressed="true"]{background:var(--encre);color:#fff;border-color:var(--encre);}
+.stepper-ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.stepper-ligne > div:first-child{display:flex;flex-direction:column;}
+.stepper{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.stepper button{width:48px;height:48px;padding:0;font-size:24px;font-weight:600;line-height:1;}
+.stepper .moins{background:var(--blanc);color:var(--encre);border:1px solid var(--filet-fort);}
+.stepper .plus{background:var(--encre);color:#fff;}
+.stepper output{min-width:32px;text-align:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;}
+.total-ligne{display:flex;align-items:baseline;justify-content:space-between;padding-top:10px;border-top:1px solid var(--filet);font-size:15px;}
+.total-ligne strong{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
+.types-frais{display:grid;grid-template-columns:.9fr .8fr 1.3fr;gap:6px;}
+.types-frais button{min-height:48px;padding:0 6px;border-radius:14px;background:var(--blanc);color:var(--encre);border:1px solid var(--filet-fort);font-size:14px;}
+.types-frais button[aria-pressed="true"]{background:var(--encre);color:#fff;border-color:var(--encre);}
+.suggestions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+.suggestions .aide{font-size:13px;}
+.suggestions button{min-height:36px;padding:0 12px;background:transparent;color:var(--encre);border:1px dashed rgba(20,49,61,.35);font-size:13px;max-width:100%;}
+.field [aria-invalid="true"],select[aria-invalid="true"]{border:2px solid var(--tomette);}
+/* Onglet Frais */
+.tuiles-frais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.tuile{min-height:92px;flex-direction:column;gap:8px;padding:8px 4px;border-radius:16px;background:var(--encre);color:#fff;font-size:14px;}
+.tuile:hover{background:var(--encre-2);}
+.tuile svg{width:26px;height:26px;}
+.ops .rc-bascule{margin-bottom:0;}
+.ops .recap-nav{margin-bottom:0;}
+.ops-total{grid-column:auto;}
+.ops-total .val{font-size:32px;}
+.autres-mois{display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--tomette-clair);border:1px solid rgba(148,79,50,.35);border-radius:14px;}
+.autres-mois .rc-verif b{color:var(--tomette);}
+.frais-groupes{display:flex;flex-direction:column;gap:10px;}
+.frais-groupe{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;}
+.fg-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:8px;}
+.fg-tete h3{font-size:17px;font-weight:700;min-width:0;overflow-wrap:anywhere;}
+.fg-tete span{font-weight:700;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.frais-ligne{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;width:100%;padding:10px 0;border-radius:0;background:none;border-top:1px solid rgba(20,49,61,.1);color:var(--encre);font-weight:400;text-align:left;}
+.frais-ligne:hover .fl-quoi{text-decoration:underline;}
+.fl-icone{width:32px;height:32px;border-radius:16px;background:var(--calcaire);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fl-corps{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;}
+.fl-meta{font-size:13px;color:var(--ardoise);}
+.fl-quoi{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;}
+.fl-sous{font-size:13px;color:var(--ardoise);line-height:1.35;overflow-wrap:anywhere;}
+.fl-mt{font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.tag-ok,.tag-charge{display:inline-flex;align-items:center;height:22px;margin-top:4px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:600;}
+.tag-ok{background:#E5EFE9;color:var(--vert);}
+.tag-charge{background:var(--calcaire);color:var(--ardoise);border:1px solid var(--filet-fort);}
+.fg-bouton{margin-top:6px;min-height:44px;font-size:14px;}
+@media (min-width:760px){
+  .ops{max-width:640px;}
+  .tuile{min-height:80px;flex-direction:row;font-size:15px;}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;}.spinner{animation-duration:2.4s;}}
 </style>
 </head>
@@ -364,7 +471,7 @@ button:disabled{opacity:.55;cursor:default;}
 <div id="login-screen">
   <div id="login-box">
     <div class="surtitre">Conciergerie du Rivage</div>
-    <h1>Planning des ménages</h1>
+    <h1>Rivage Opérations</h1>
     <p id="login-intro">Accès privé — connectez-vous</p>
     <form id="login-form" style="display:none">
       <input type="email" id="login-email" placeholder="Adresse e-mail" autocomplete="username" required/>
@@ -392,19 +499,22 @@ button:disabled{opacity:.55;cursor:default;}
   <header id="header">
     <div id="header-top">
       <div style="min-width:0">
-        <div class="surtitre">Conciergerie du Rivage</div>
+        <div class="surtitre">Rivage Opérations</div>
         <h1 id="titre-onglet">Missions</h1>
       </div>
       <div class="actions-entete">
         <button type="button" class="btn-primary" id="btn-nouveau" aria-label="Nouvelle mission" onclick="nouvelElement()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="btn-nouveau-txt">Mission</span></button>
         <div class="menu-wrap">
-          <button type="button" class="btn-icone" id="btn-menu" aria-label="Plus d'actions : agenda, sauvegardes, déconnexion" aria-haspopup="true" aria-expanded="false" aria-controls="menu-plus" onclick="basculerMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          <button type="button" class="btn-icone" id="btn-menu" aria-label="Plus d'actions : prestataires, logements, agenda, sauvegardes, déconnexion" aria-haspopup="true" aria-expanded="false" aria-controls="menu-plus" onclick="basculerMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
           <div class="menu" id="menu-plus" hidden>
-            <div class="menu-info"><span id="b-missions"></span> · <span id="b-prests"></span></div>
-            <button type="button" class="menu-item" id="btn-gcal" onclick="fermerMenu();connectGoogle()" title="Se connecter à Google Agenda">Google Agenda<span class="menu-sous" id="gcal-etat">Se connecter</span></button>
-            <button type="button" class="menu-item" onclick="fermerMenu();exportData()">Exporter une sauvegarde<span class="menu-sous">Fichier à garder en lieu sûr</span></button>
-            <label class="menu-item" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click();}">Importer une sauvegarde<span class="menu-sous">Ajoute ou remplace des éléments</span><input type="file" id="import-fichier" accept=".json" style="display:none" onchange="fermerMenu();importData(this)"/></label>
-            <div class="menu-sep"></div>
+            <div class="menu-info gerant-seul"><span id="b-missions"></span> · <span id="b-prests"></span></div>
+            <button type="button" class="menu-item gerant-seul" data-menu-tab="prests" onclick="showTab('prests')">Prestataires<span class="menu-sous" id="menu-prests">Fiches, e-mails et agendas</span></button>
+            <button type="button" class="menu-item gerant-seul" data-menu-tab="logs" onclick="showTab('logs')">Logements<span class="menu-sous" id="menu-logs">Adresses, codes et notes</span></button>
+            <div class="menu-sep gerant-seul"></div>
+            <button type="button" class="menu-item gerant-seul" id="btn-gcal" onclick="fermerMenu();connectGoogle()" title="Se connecter à Google Agenda">Google Agenda<span class="menu-sous" id="gcal-etat">Se connecter</span></button>
+            <button type="button" class="menu-item gerant-seul" onclick="fermerMenu();exportData()">Exporter une sauvegarde<span class="menu-sous">Fichier à garder en lieu sûr</span></button>
+            <label class="menu-item gerant-seul" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click();}">Importer une sauvegarde<span class="menu-sous">Ajoute ou remplace des éléments</span><input type="file" id="import-fichier" accept=".json" style="display:none" onchange="fermerMenu();importData(this)"/></label>
+            <div class="menu-sep gerant-seul"></div>
             <button type="button" class="menu-item danger" onclick="fermerMenu();doLogout()" title="Se déconnecter de cet appareil">Se déconnecter</button>
           </div>
         </div>
@@ -412,10 +522,10 @@ button:disabled{opacity:.55;cursor:default;}
     </div>
   </header>
   <nav id="tabs" aria-label="Rubriques">
-    <button type="button" class="tab-btn active" aria-current="page" onclick="showTab('missions',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Missions</span></button>
-    <button type="button" class="tab-btn" onclick="showTab('prests',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg><span>Prestataires</span></button>
-    <button type="button" class="tab-btn" onclick="showTab('logs',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Logements</span></button>
-    <button type="button" class="tab-btn" onclick="showTab('recap',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Récapitulatif</span></button>
+    <button type="button" class="tab-btn active" aria-current="page" data-tab="missions" onclick="showTab('missions')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Missions</span></button>
+    <button type="button" class="tab-btn" data-tab="linge" onclick="showTab('linge')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l5 4-2.5 3.5L16 9.5V21H8V9.5l-1.5 1L4 7l5-4z"/><path d="M9 3a3 3 0 0 0 6 0"/></svg><span>Linge</span></button>
+    <button type="button" class="tab-btn" data-tab="frais" onclick="showTab('frais')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Frais</span></button>
+    <button type="button" class="tab-btn" data-tab="recap" onclick="showTab('recap')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Récap</span></button>
   </nav>
   <main id="main">
     <div id="recap-alerte" role="status"></div>
@@ -439,6 +549,15 @@ button:disabled{opacity:.55;cursor:default;}
     </div>
     <div id="tab-recap" class="tab-panel">
       <div id="recap-content"></div>
+    </div>
+    <div id="tab-linge" class="tab-panel">
+      <div id="linge-content"></div>
+    </div>
+    <div id="tab-frais" class="tab-panel">
+      <div id="frais-content"></div>
+    </div>
+    <div id="tab-partenaire" class="tab-panel">
+      <div id="partenaire-content"></div>
     </div>
   </main>
 </div>
@@ -468,7 +587,7 @@ const COLS=["#4f8ef7","#2dd4a0","#f7a94f","#f75f9f","#a78bfa","#f75f5f"];
 const STATUTS=[{key:"a_venir",label:"À venir",cls:"s-avenir"},{key:"confirmee",label:"Confirmée",cls:"s-confirmee"},{key:"terminee",label:"Terminée",cls:"s-terminee"}];
 
 // ─── STATE ────────────────────────────────────────────────────────
-let S={prests:[],logs:[],missions:[],aSupprimer:[],connues:[]};
+let S={prests:[],logs:[],missions:[],aSupprimer:[],connues:[],frais:[],linge:[],acces:[]};
 let sb=null;
 let mType=null,eId=null,selCol="#4f8ef7";
 let tokenClient=null,gapiReady=false,gTok=null,gExp=0,gAttente=[],gMinuteur=null,majEnCours=false;
@@ -484,7 +603,9 @@ function safeColor(c){return /^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#4f8ef7";}
 // ─── SUPABASE ─────────────────────────────────────────────────────
 // Mode « nouveau mot de passe » : arrivée par le lien de l'e-mail, ou rechargement de la page
 // avant d'avoir enregistré le nouveau mot de passe (mémorisé pour l'onglet en cours).
-let recoveryMode=/type=recovery/.test(location.hash)||sessionStorage.getItem("recup_mdp")==="1";
+// Invitation (compte créé par la conciergerie, lien « type=invite ») : le même formulaire, avec un mot d'accueil.
+let recoveryMode=/type=(recovery|invite)/.test(location.hash)||["1","invite"].includes(sessionStorage.getItem("recup_mdp"));
+let bienvenue=/type=invite/.test(location.hash)||sessionStorage.getItem("recup_mdp")==="invite";
 let appStarted=false;
 
 function initSB(){
@@ -526,7 +647,7 @@ async function dbTry(query,expectRows=false){
   finally{genEcriture++;requetesEnVol--;}
   if(res.error)return{ok:false,msg:frError(res.error),err:res.error};
   if(expectRows&&(!res.data||!res.data.length))return{ok:false,msg:"la base n'a rien modifié (accès refusé ou élément introuvable)"};
-  return{ok:true};
+  return{ok:true,data:res.data};
 }
 
 // Empêche le double clic : le bouton reste grisé pendant l'enregistrement.
@@ -556,13 +677,21 @@ async function loadFromSB(){
     const g=genEcriture,enVol=requetesEnVol;
     lu=await Promise.all([
       toutLire("prestataires"),toutLire("logements"),toutLire("missions","date"),toutLire("gcal_a_supprimer"),
-      toutLire("missions_connues").catch(e=>{console.error("Récapitulatifs :",e);return null;})
+      toutLire("missions_connues").catch(e=>{console.error("Récapitulatifs :",e);return null;}),
+      // Linge et frais : si ces tables manquent (base pas encore mise à jour), seuls leurs onglets sont indisponibles.
+      toutLire("frais").catch(e=>{console.error("Frais :",e);return null;}),
+      toutLire("linge").catch(e=>{console.error("Linge :",e);return null;}),
+      lireAcces().catch(e=>{console.error("Accès du partenaire :",e);return null;})
     ]);
     if((g===genEcriture&&enVol===0&&requetesEnVol===0)||essai>=3)break;
     await new Promise(r=>setTimeout(r,400));
   }
-  const [p,l,m,a,c]=lu;
+  const [p,l,m,a,c,f,w,ac]=lu;
   recapDispo=!!c;
+  opsDispo={frais:!!f,linge:!!w,acces:!!ac};opsLu=Date.now();
+  S.frais=(f||[]).map(fraisDeLigne);
+  S.linge=(w||[]).map(lotDeLigne);
+  S.acces=(ac||[]).map(accesDeLigne);
   S.connues=(c||[]).map(r=>({id:r.id,missionId:r.mission_id,prestataireId:r.prestataire_id,infos:r.infos&&typeof r.infos==="object"?r.infos:{},envoyeLe:r.envoye_le||""}));
   S.aSupprimer=a.map(r=>({id:r.id,calendarId:r.calendar_id,eventId:r.event_id,libelle:r.libelle||"",cree:r.created_at||""}));
   S.prests=p.map(r=>({id:r.id,nom:r.nom||"",email:r.email||"",couleur:safeColor(r.couleur),calendarId:r.calendar_id||""}));
@@ -592,12 +721,12 @@ function showNewPasswordForm(){
   document.getElementById("login-form").style.display="none";
   document.getElementById("forgot-btn").style.display="none";
   document.getElementById("newpwd-form").style.display="flex";
-  document.getElementById("login-intro").textContent="Choisissez votre nouveau mot de passe";
+  document.getElementById("login-intro").textContent=bienvenue?"Bienvenue ! Choisissez votre mot de passe pour accéder à l'application.":"Choisissez votre nouveau mot de passe";
   loginMsg("login-err","");loginMsg("login-info","");
 }
 // Abandon du changement de mot de passe : on referme la session ouverte par le lien.
 async function cancelRecovery(){
-  sessionStorage.removeItem("recup_mdp");recoveryMode=false;
+  sessionStorage.removeItem("recup_mdp");recoveryMode=false;bienvenue=false;
   try{await sb.auth.signOut({scope:"local"});}catch(e){console.error(e);}
   history.replaceState(null,"",location.pathname);
   showLogin();
@@ -627,6 +756,14 @@ async function doLogin(ev){
 
 async function startApp(){
   setLoginBusy(true);
+  let role;
+  try{role=await lireRole();}
+  catch(e){console.error("Rôle :",e);showLogin("Impossible de charger les données ("+frError(e)+"). Réessayez dans un instant.");return;}
+  if(role.role==="blanchisserie"){await startPartenaire(role);return;}
+  if(role.role!=="gerant"){
+    try{await sb.auth.signOut({scope:"local"});}catch(e){console.error(e);}
+    showLogin("Ce compte n'a pas accès à l'application. Contactez la conciergerie.");return;
+  }
   try{await loadFromSB();}
   catch(e){console.error("Chargement :",e);showLogin("Impossible de charger les données ("+frError(e)+"). Réessayez dans un instant.");return;}
   setLoginBusy(false);
@@ -680,7 +817,7 @@ async function saveNewPassword(ev){
     return;
   }
   document.getElementById("newpwd-1").value="";document.getElementById("newpwd-2").value="";
-  recoveryMode=false;sessionStorage.removeItem("recup_mdp");
+  recoveryMode=false;bienvenue=false;sessionStorage.removeItem("recup_mdp");
   history.replaceState(null,"",location.pathname);
   await startApp();
   showToast("Nouveau mot de passe enregistré ✓");
@@ -723,7 +860,18 @@ document.addEventListener("click",e=>{
     "mois":()=>{if(b.getAttribute("aria-disabled")==="true")return;selectedMonth=id==="0"?jourLocal().slice(0,7):moisDecale(selectedMonth,id==="-1"?-1:1);renderRecap();if(id==="0")titreDeRepli()?.focus({preventScroll:true});else garderFocus(b);},
     "recap-vue":()=>{recapVue=id==="log"?"log":"prest";renderRecap();garderFocus(b);},
     "recap-ouvrir":()=>{if(recapOuverts.has(id))recapOuverts.delete(id);else recapOuverts.add(id);renderRecap();garderFocus(b);},
-    "export-mois":()=>exporterMoisTableur()}[b.dataset.act]||(()=>{}))();
+    "export-mois":()=>exporterMoisTableur(),
+    "edit-linge":()=>openModal("linge",id),"del-linge":()=>busyButton(b,()=>supprimerLinge(id)),
+    "choisir-log":()=>choisirLogOps(id),"sacs":()=>changerSacs(id==="-1"?-1:1),
+    "linge-rapportes":()=>{lingeRapportesOuverts=!lingeRapportesOuverts;renderLinge();garderFocus(b);},
+    "linge-mois-lots":()=>{lingeMoisOuvert=!lingeMoisOuvert;renderLinge();garderFocus(b);},
+    "mois-linge":()=>changerMois("linge",id,b),"acces-basculer":()=>busyButton(b,()=>basculerAcces(id)),
+    "nouveau-frais":()=>nouveauFrais(id),"edit-frais":()=>openModal("frais",id),"del-frais":()=>busyButton(b,()=>supprimerFrais(id)),
+    "frais-type":()=>appliquerTypeFrais(id),"frais-metier":()=>choisirMetier(id),"frais-sugg":()=>remplirSuggestion(b),
+    "frais-vue":()=>{fraisVue=id==="tout"?"tout":"a_refacturer";renderFrais();garderFocus(b);},
+    "mois-frais":()=>changerMois("frais",id,b),"refacturer":()=>busyButton(b,()=>marquerRefacture(id)),
+    "frais-annuler-refact":()=>busyButton(b,()=>annulerRefacture(id)),"export-frais":()=>exporterFraisMois(),
+    "p-noter":()=>busyButton(b,()=>noterLot(id,b.dataset.etape,b.dataset.ou))}[b.dataset.act]||(()=>{}))();
 },true);
 // Après un nouveau dessin, le focus revient sur le bouton équivalent (navigation au clavier).
 function boutonEquivalent(b){
@@ -737,7 +885,9 @@ function garderFocus(b){
 }
 
 // ─── EN-TÊTE, MENU « ⋯ » ET RUBRIQUES ─────────────────────────────
-const ONGLETS={missions:{titre:"Missions",nouveau:"Mission",aide:"Nouvelle mission",modal:"mission"},prests:{titre:"Prestataires",nouveau:"Ajouter",aide:"Ajouter un prestataire",modal:"prest"},
+// Barre du bas : Missions, Linge, Frais, Récap. Prestataires et Logements s'ouvrent depuis le menu « ⋯ ».
+const ONGLETS={missions:{titre:"Missions",nouveau:"Mission",aide:"Nouvelle mission",modal:"mission"},
+  linge:{titre:"Linge",nouveau:"Linge",aide:"Ajouter du linge à traiter",modal:"linge"},frais:{titre:"Frais",nouveau:"",aide:"",modal:""},prests:{titre:"Prestataires",nouveau:"Ajouter",aide:"Ajouter un prestataire",modal:"prest"},
   logs:{titre:"Logements",nouveau:"Ajouter",aide:"Ajouter un logement",modal:"log"},recap:{titre:"Récapitulatif",nouveau:"",aide:"",modal:""}};
 let ongletActif="missions",filtrePrest="all",filtreLog="all",passeesOuvertes=false,passeesNb=20;
 function nouvelElement(){const o=ONGLETS[ongletActif];if(o&&o.modal)openModal(o.modal);}
@@ -756,18 +906,22 @@ document.addEventListener("keydown",e=>{
   if(document.getElementById("modal-overlay").classList.contains("open"))closeModal();
 });
 
-function showTab(tab,btn){
-  ongletActif=tab;fermerMenu();
-  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(b=>{b.classList.remove("active");b.removeAttribute("aria-current");});
-  document.getElementById("tab-"+tab).classList.add("active");
-  btn.classList.add("active");btn.setAttribute("aria-current","page");
+// Le second paramètre (ancien bouton cliqué) n'est plus utilisé : le bouton se retrouve par data-tab.
+function showTab(tab){
+  if(!ONGLETS[tab]||ROLE!=="gerant")return;
+  ongletActif=tab;fermerMenu();document.body.dataset.onglet=tab;
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+tab));
+  document.querySelectorAll(".tab-btn,[data-menu-tab]").forEach(b=>{
+    const on=(b.dataset.tab||b.dataset.menuTab)===tab;b.classList.toggle("active",on);
+    if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
   const o=ONGLETS[tab];
   document.getElementById("titre-onglet").textContent=o.titre;
   const bn=document.getElementById("btn-nouveau");bn.hidden=!o.nouveau;bn.setAttribute("aria-label",o.aide);
   document.getElementById("btn-nouveau-txt").textContent=o.nouveau;
   window.scrollTo(0,0);
   if(tab==="recap")renderRecap();else render();
+  if(tab==="linge"||tab==="frais")relireOps();
 }
 
 // ─── RENDER ───────────────────────────────────────────────────────
@@ -782,7 +936,7 @@ function render(){
   document.getElementById("b-prests").textContent=pluriel(S.prests.length,"prestataire","prestataires");
   if(filtrePrest!=="all"&&!S.prests.some(p=>p.id===filtrePrest))filtrePrest="all";
   if(filtreLog!=="all"&&!S.logs.some(l=>l.id===filtreLog))filtreLog="all";
-  renderFiltres();renderMissions();renderPrests();renderLogs();renderAlerteRecap();renderAlerteAgenda();
+  renderFiltres();renderMissions();renderPrests();renderLogs();renderAlerteRecap();renderAlerteAgenda();renderLinge();renderFrais();
   if(ongletActif==="recap")renderRecap();
 }
 
@@ -1050,6 +1204,7 @@ function grouper(lignes,cle,nom){
 function titreDeRepli(){
   if(ongletActif==="recap")return[...document.querySelectorAll(".recap-mois")].find(x=>x.offsetParent!==null)||null;
   if(ongletActif==="missions"&&vueMissions==="semaine")return document.querySelector(".semaine-titre h2");
+  if(ongletActif==="linge"||ongletActif==="frais")return document.querySelector(`#tab-${ongletActif} .ops-mois-titre`);
   return null;
 }
 const ICONE_ALERTE=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>`;
@@ -1127,6 +1282,708 @@ function exporterMoisTableur(){
   const a=document.createElement("a");a.href=url;a.download=`menages-${selectedMonth}.csv`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
   showToast("Fichier du mois téléchargé ✓");
+}
+
+// ─── RIVAGE OPÉRATIONS : LINGE, FRAIS, PARTENAIRE ─────────────────
+// Linge : sacs déposés au local, récupérés puis rapportés par le partenaire blanchisserie.
+// Frais : passages, achats et sous-traitances payés pour un logement, à refacturer au propriétaire.
+// Montants en centimes. Le partenaire ne lit et n'écrit que par deux fonctions de la base (sans prix).
+const ICONE_PIN=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
+const ICONE_PANIER=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 8H6"/></svg>`;
+const ICONE_OUTIL=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5a4.5 4.5 0 0 0-5.9 5.9L3 17l4 4 5.6-5.6a4.5 4.5 0 0 0 5.9-5.9l-2.8 2.8-2.8-.7-.7-2.8z"/></svg>`;
+const ICONE_INFO=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`;
+const ICONE_RETARD=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`;
+const TYPES_FRAIS={
+  passage:{nom:"Passage",titre:"Nouveau passage",date:"Date du passage",detail:"Le passage",libelle:"Motif du passage",exemple:"ex : remplacement d'ampoules, accueil d'un technicien",icone:ICONE_PIN},
+  achat:{nom:"Achat",titre:"Nouvel achat",date:"Date de l'achat",detail:"L'achat",libelle:"Article acheté",exemple:"ex : ampoules E27 × 4",icone:ICONE_PANIER},
+  sous_traitance:{nom:"Sous-traitance",titre:"Nouvelle sous-traitance",date:"Date de l'intervention",detail:"L'intervention",libelle:"Motif",exemple:"ex : fuite sous l'évier, joint changé",icone:ICONE_OUTIL}};
+const METIERS=["Plombier","Électricien","Électroménager","Serrurier","Chauffagiste"];
+const ETAPES={local:"Au local",recupere:"Récupéré",rapporte:"Rapporté"};
+let ROLE="gerant",opsDispo={frais:true,linge:true,acces:true},partenaire=null;
+let moisFrais=jourLocal().slice(0,7),fraisVue="a_refacturer",moisLinge=jourLocal().slice(0,7),lingeRapportesOuverts=false,lingeMoisOuvert=false,opsLu=0;
+let nouveauFraisType="passage",suiteOps=null;
+
+function lotDeLigne(r){
+  return{id:r.id,logementId:r.logement_id||"",logementNom:r.logement_nom||"",nbSacs:Number(r.nb_sacs)||0,
+    prixSac:Number.isInteger(r.prix_sac_centimes)?r.prix_sac_centimes:0,dateDepot:r.date_depot||"",dateRetour:r.date_retour_max||"",
+    note:r.note||"",etape:ETAPES[r.etape]?r.etape:"local",recupereLe:r.recupere_le||"",rapporteLe:r.rapporte_le||"",
+    rapporteOu:r.rapporte_ou||"",remisA:r.remis_a||"",cree:r.cree_le||""};
+}
+function fraisDeLigne(r){
+  return{id:r.id,type:TYPES_FRAIS[r.type]?r.type:"achat",logementId:r.logement_id||"",logementNom:r.logement_nom||"",date:r.date||"",
+    montant:Number.isInteger(r.montant_centimes)?r.montant_centimes:0,libelle:r.libelle||"",lieu:r.lieu||"",metier:r.metier||"",
+    artisan:r.artisan||"",aRefacturer:r.a_refacturer!==false,refactureLe:r.refacture_le||"",cree:r.cree_le||""};
+}
+// Sens inverse, pour l'import d'une sauvegarde : des valeurs que la base accepte.
+function lotVersLigne(x){
+  const etape=ETAPES[x.etape]?x.etape:"local",rapp=etape==="rapporte";
+  return{id:String(x.id),logement_id:x.logementId||null,logement_nom:String(x.logementNom||"").slice(0,200),nb_sacs:x.nbSacs,prix_sac_centimes:x.prixSac,
+    date_depot:x.dateDepot,date_retour_max:x.dateRetour||null,note:String(x.note||""),etape,recupere_le:etape==="local"?null:(x.recupereLe||null),
+    rapporte_le:rapp?(x.rapporteLe||null):null,rapporte_ou:rapp?(x.rapporteOu==="remis"?"remis":"local"):null,remis_a:rapp&&x.rapporteOu==="remis"?String(x.remisA||""):"",
+    cree_le:x.cree||new Date().toISOString()};
+}
+function fraisVersLigne(f){
+  return{id:String(f.id),type:TYPES_FRAIS[f.type]?f.type:"achat",logement_id:f.logementId||null,logement_nom:String(f.logementNom||"").slice(0,200),date:f.date,
+    montant_centimes:f.montant,libelle:String(f.libelle||""),lieu:String(f.lieu||""),metier:String(f.metier||""),artisan:String(f.artisan||""),
+    a_refacturer:f.aRefacturer!==false,refacture_le:f.refactureLe||null,cree_le:f.cree||new Date().toISOString()};
+}
+function accesDeLigne(r){return{userId:r.user_id,role:r.role||"",actif:r.actif!==false,nom:r.nom||"",remise:r.remise_nom||""};}
+async function lireAcces(){
+  const r=await sb.from("acces").select("user_id,role,actif,nom,remise_nom");
+  if(r.error)throw r.error;
+  return r.data||[];
+}
+// Qui est connecté. Base pas encore mise à jour (fonction absente) : la page marche comme avant, pour le gérant.
+async function lireRole(){
+  let r;try{r=await sb.rpc("mon_role");}catch(e){r={error:e};}
+  if(r.error){if(String(r.error.code||"")==="PGRST202")return{role:"gerant"};throw r.error;}
+  const d=r.data&&typeof r.data==="object"?r.data:{};
+  return{role:d.role==="gerant"||d.role==="blanchisserie"?d.role:"aucun",actif:d.actif!==false,remise:String(d.remise||"")};
+}
+
+// ─── Outils communs ───
+function jourDecale(d,n){const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return jourLocal(x);}
+function jourDeTs(ts){const d=new Date(ts);return ts&&!isNaN(d)?jourLocal(d):"";}
+// « aujourd'hui, vendredi 11 », « hier, jeudi 10 », « mercredi 9 décembre ».
+function jourLong(d){
+  if(!DATE_VALIDE.test(d||""))return"";
+  const auj=jourLocal(),j=new Date(d+"T12:00:00"),court=j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"});
+  if(d===auj)return"aujourd'hui, "+court;
+  if(d===jourDecale(auj,-1))return"hier, "+court;
+  if(d===jourDecale(auj,1))return"demain, "+court;
+  return j.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+anneeSiAutre(d);
+}
+function montantSaisi(c){return String(Math.floor(c/100))+(c%100?","+String(c%100).padStart(2,"0"):"");}
+function valeur(id){return(document.getElementById(id)?.value||"").trim();}
+function erreurChamp(id,msg){
+  const el=document.getElementById(id);
+  if(el){el.setAttribute("aria-invalid","true");el.focus();el.addEventListener("input",()=>el.removeAttribute("aria-invalid"),{once:true});el.addEventListener("change",()=>el.removeAttribute("aria-invalid"),{once:true});}
+  showToast("⚠ "+msg,"#f7a94f",6000);
+}
+function indisponible(){return`<div class="vide"><p>Cet onglet n'a pas pu être chargé.</p><p class="aide">Rechargez la page dans un instant.</p></div>`;}
+function navMois(cle,act,min,max){
+  const n=ecartMois(jourLocal().slice(0,7),cle);
+  return`<div class="recap-nav"><button type="button" class="rond" data-act="${act}" data-id="-1" aria-label="Mois précédent" aria-disabled="${cle<=min}">${CHEVRON.replace('d="m9 6 6 6-6 6"','d="m15 6-6 6 6 6"')}</button>
+    <div class="recap-titre"><h2 class="ops-mois-titre" tabindex="-1">${esc(libelleMois(cle))}</h2>${n!==0?`<button type="button" class="lien-semaine" data-act="${act}" data-id="0">Revenir au mois en cours</button>`:""}</div>
+    <button type="button" class="rond" data-act="${act}" data-id="1" aria-label="Mois suivant" aria-disabled="${cle>=max}">${CHEVRON}</button></div>`;
+}
+function bornesOps(dates){
+  const cour=jourLocal().slice(0,7);let min=cour,max=cour;
+  for(const d of dates){if(!DATE_VALIDE.test(d||""))continue;const k=d.slice(0,7);if(k<min)min=k;if(k>max)max=k;}
+  return{min,max};
+}
+function changerMois(quel,id,b){
+  if(b.getAttribute("aria-disabled")==="true")return;
+  const cour=jourLocal().slice(0,7),actuel=quel==="frais"?moisFrais:moisLinge;
+  const cible=id==="0"?cour:/^\d{4}-\d{2}$/.test(id)?id:moisDecale(actuel,id==="-1"?-1:1);
+  if(quel==="frais"){moisFrais=cible;renderFrais();}else{moisLinge=cible;renderLinge();}
+  if(id==="0"||id.length===7)titreDeRepli()?.focus({preventScroll:true});else garderFocus(b);
+}
+// Le focus clavier reste au même endroit quand un onglet est redessiné.
+function redessiner(el,html){
+  const avant=document.activeElement,dedans=avant!==el&&el.contains(avant),surTitre=dedans&&avant.classList.contains("ops-mois-titre");
+  el.innerHTML=html;
+  if(dedans)(surTitre?titreDeRepli():boutonEquivalent(avant))?.focus({preventScroll:true});
+}
+
+// ─── Choix du logement dans les fiches Linge et Frais ───
+function optionsLogOps(choisi,q,garde){
+  const connu=S.logs.some(l=>l.id===choisi),gardeOpt=choisi&&!connu&&garde?`<option value="${esc(choisi)}" selected>${esc(garde)} (logement supprimé)</option>`:"";
+  const vide=!connu&&!gardeOpt?`<option value="" selected>— À choisir —</option>`:"";
+  return vide+gardeOpt+logementsTrouves(q).map(l=>`<option value="${esc(l.id)}"${l.id===choisi?" selected":""}>${esc(l.nom)}</option>`).join("");
+}
+function champLogement(choisi,garde,libelle){
+  return`<div class="field"><label for="x-log">${libelle}</label>
+    <input type="search" id="x-log-cherche" placeholder="Chercher un logement…" aria-label="Rechercher un logement" autocomplete="off" oninput="filtrerLogOps(this.value)" style="margin-bottom:8px"/>
+    <select id="x-log" data-choix="${esc(choisi)}" data-garde="${esc(garde||"")}" onchange="logOpsChoisi()">${optionsLogOps(choisi,"",garde)}</select>
+    <div class="aide" id="x-log-aide" aria-live="polite" style="margin-top:6px"></div></div>`;
+}
+function filtrerLogOps(q){
+  const sel=document.getElementById("x-log"),aide=document.getElementById("x-log-aide");if(!sel)return;
+  q=String(q||"").trim();
+  const ref=sel.dataset.choix||"",garde=sel.dataset.garde||"",tr=q?logementsTrouves(q):[];
+  if(!tr.length){sel.innerHTML=optionsLogOps(ref,"",garde);aide.textContent=q?"Aucun logement ne correspond : la liste complète reste affichée.":"";}
+  else{
+    // Le premier logement trouvé est choisi, sauf si le logement choisi est parmi les trouvés.
+    const pick=tr.some(l=>l.id===ref)?ref:tr[0].id;
+    sel.innerHTML=tr.map(l=>`<option value="${esc(l.id)}"${l.id===pick?" selected":""}>${esc(l.nom)}</option>`).join("");
+    aide.textContent=pluriel(tr.length,"logement trouvé","logements trouvés")+(pick!==ref?" · choisi : "+(S.logs.find(l=>l.id===pick)?.nom||""):"");
+  }
+  logOpsChoisi();
+}
+function logOpsChoisi(){
+  const sel=document.getElementById("x-log");if(!sel)return;
+  sel.dataset.choix=sel.value;sel.removeAttribute("aria-invalid");
+  document.querySelectorAll('#modal-body [data-act="choisir-log"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===sel.value)));
+  if(mType==="linge")proposerRetour();
+}
+function choisirLogOps(id){
+  const sel=document.getElementById("x-log"),q=document.getElementById("x-log-cherche");if(!sel)return;
+  if(q)q.value="";document.getElementById("x-log-aide").textContent="";
+  sel.innerHTML=optionsLogOps(id,"",sel.dataset.garde||"");
+  logOpsChoisi();
+}
+function puceLogement(l){return`<button type="button" class="puce-choix" data-act="choisir-log" data-id="${esc(l.id)}" aria-pressed="false">${esc(l.nom)}</button>`;}
+// Logements des ménages d'aujourd'hui puis d'hier.
+function logementsMenagesRecents(){
+  const auj=jourLocal(),hier=jourDecale(auj,-1),ids=[];
+  const ms=S.missions.filter(m=>m.date===auj||m.date===hier).sort((a,b)=>(b.date+" "+(b.heureMission||"")).localeCompare(a.date+" "+(a.heureMission||"")));
+  for(const m of ms)if(m.logementId&&!ids.includes(m.logementId)&&S.logs.some(l=>l.id===m.logementId))ids.push(m.logementId);
+  return ids.slice(0,6).map(id=>S.logs.find(l=>l.id===id));
+}
+// Derniers logements des frais, complétés par ceux des ménages récents.
+function logementsRecentsFrais(){
+  const ids=[];
+  for(const f of [...S.frais].sort((a,b)=>String(b.cree||b.date).localeCompare(String(a.cree||a.date))))
+    if(f.logementId&&!ids.includes(f.logementId)&&S.logs.some(l=>l.id===f.logementId))ids.push(f.logementId);
+  for(const l of logementsMenagesRecents())if(!ids.includes(l.id))ids.push(l.id);
+  return ids.slice(0,4).map(id=>S.logs.find(l=>l.id===id));
+}
+function bandeauOps(suite){return suite?`<p class="fiche-cree" role="status" data-texte="${esc(suite.texte)}">${ICONE_OK}<span></span></p>`:"";}
+function ouvrirSuiteOps(type,garder,texte){
+  suiteOps={type,garder,texte};
+  openModal(type);
+  document.getElementById("modal-box").scrollTop=0;
+  // Rempli juste après l'ouverture : le lecteur d'écran annonce le changement.
+  setTimeout(()=>{const p=document.querySelector("#modal-body .fiche-cree");if(p)p.querySelector("span").textContent=p.dataset.texte;},60);
+}
+// Fiches Linge et Frais : renvoie false si l'élément n'existe plus.
+function ficheOps(type,id,suite){
+  if(type==="linge")return ficheLinge(id,suite);
+  if(type==="frais")return ficheFrais(id,suite);
+  return false;
+}
+
+// Le partenaire note ses étapes de son côté, et un autre appareil peut marquer des frais refacturés :
+// Linge et Frais se relisent quand on y revient (au plus une fois par minute), et après un conflit.
+async function relireOps(force=false){
+  if(ROLE!=="gerant"||!appStarted||(!force&&Date.now()-opsLu<60000))return false;
+  opsLu=Date.now();
+  const g=genEcriture;
+  const [f,w,ac]=await Promise.all([toutLire("frais").catch(()=>null),toutLire("linge").catch(()=>null),lireAcces().catch(()=>null)]);
+  // Une écriture est passée pendant la lecture : on garde l'état affiché, la prochaine relecture fera le reste.
+  if(g!==genEcriture||requetesEnVol>0){opsLu=0;return false;}
+  if(f){S.frais=f.map(fraisDeLigne);opsDispo.frais=true;}
+  if(w){S.linge=w.map(lotDeLigne);opsDispo.linge=true;}
+  if(ac){S.acces=ac.map(accesDeLigne);opsDispo.acces=true;}
+  renderLinge();renderFrais();
+  return!!(f&&w);
+}
+
+// ─── Linge (gérant) ───
+function valeurEtape(x){return x.etape==="rapporte"?"rapporte:"+(x.rapporteOu==="remis"?"remis":"local"):x.etape;}
+function nomLot(x){return S.logs.find(l=>l.id===x.logementId)?.nom||x.logementNom||"Logement inconnu";}
+function enRetard(x,auj=jourLocal()){return x.etape!=="rapporte"&&!!x.dateRetour&&x.dateRetour<auj;}
+function texteRetard(x,auj){const n=Math.round((Date.parse(auj+"T12:00:00")-Date.parse(x.dateRetour+"T12:00:00"))/864e5);return n>1?`En retard de ${n} jours`:"En retard d'1 jour";}
+function trierLots(a,b,auj){
+  const ra=enRetard(a,auj),rb=enRetard(b,auj);if(ra!==rb)return ra?-1:1;
+  return(a.dateRetour||"9999").localeCompare(b.dateRetour||"9999")||a.dateDepot.localeCompare(b.dateDepot)||a.id.localeCompare(b.id);
+}
+function sacs(n){return pluriel(n,"sac","sacs");}
+function pastilleEtape(x){return`<span class="etape et-${x.etape}">${x.etape==="rapporte"&&x.rapporteOu==="remis"?"Remis":ETAPES[x.etape]}</span>`;}
+function detailEtape(x){
+  if(x.etape==="recupere")return x.recupereLe?jourLong(jourDeTs(x.recupereLe)):"";
+  if(x.etape==="rapporte")return(x.rapporteOu==="remis"?"à "+(x.remisA||"une personne"):"au local")+(x.rapporteLe?", "+jourLong(jourDeTs(x.rapporteLe)):"");
+  return"";
+}
+function carteLot(x,auj){
+  const r=enRetard(x,auj),d=detailEtape(x);
+  return`<button type="button" class="lot${r?" retard":""}" data-act="edit-linge" data-id="${esc(x.id)}">
+    <span class="lot-tete"><span class="lot-titre"><span class="lot-nom">${esc(nomLot(x))}</span><span class="lot-sous">${sacs(x.nbSacs)} · ${euros(x.nbSacs*x.prixSac)}</span></span>${r?`<span class="badge-retard">${ICONE_RETARD}${texteRetard(x,auj)}</span>`:""}</span>
+    <span class="lot-dates"><span class="dt">Déposé</span><span>${esc(jourLong(x.dateDepot))}</span><span class="dt">Retour au plus tard</span><span class="fort">${x.dateRetour?esc(jourLong(x.dateRetour)):"pas de date"}</span></span>
+    <span class="lot-etat">${pastilleEtape(x)}${d?`<span>${esc(d)}</span>`:""}</span></button>`;
+}
+function renderLinge(){
+  const el=document.getElementById("linge-content");if(!el)return;
+  if(!opsDispo.linge){redessiner(el,indisponible());return;}
+  const auj=jourLocal();
+  const enCours=S.linge.filter(x=>x.etape!=="rapporte").sort((a,b)=>trierLots(a,b,auj));
+  const nLocal=enCours.filter(x=>x.etape==="local").length,nChez=enCours.filter(x=>x.etape==="recupere").length,nRetard=enCours.filter(x=>enRetard(x,auj)).length;
+  const recents=S.linge.filter(x=>x.etape==="rapporte"&&x.rapporteLe&&Date.now()-Date.parse(x.rapporteLe)<30*864e5)
+    .sort((a,b)=>String(b.rapporteLe).localeCompare(String(a.rapporteLe)));
+  const {min,max}=bornesOps(S.linge.map(x=>x.dateDepot));
+  if(!/^\d{4}-\d{2}$/.test(moisLinge))moisLinge=auj.slice(0,7);
+  if(moisLinge<min)moisLinge=min;if(moisLinge>max)moisLinge=max;
+  const duMois=S.linge.filter(x=>x.dateDepot.slice(0,7)===moisLinge);
+  const nbMois=duMois.reduce((t,x)=>t+x.nbSacs,0),totalMois=duMois.reduce((t,x)=>t+x.nbSacs*x.prixSac,0),rappMois=duMois.filter(x=>x.etape==="rapporte").length;
+  const compteur=(n,lib,cls="")=>`<div class="compteur${cls}"><span class="val">${n}</span><span class="lib">${lib}</span></div>`;
+  const acces=S.acces.filter(a=>a.role==="blanchisserie").map(a=>`<div class="ligne-acces"><div><strong>Accès du partenaire${a.nom?" ("+esc(a.nom)+")":""}</strong><span class="aide">${a.actif?"Actif : il voit les lots, sans les prix, et note leur retour.":"Coupé : il ne voit plus rien."}</span></div>
+    <button type="button" class="${a.actif?"btn-danger":"btn-secondary"} btn-sm" data-act="acces-basculer" data-id="${esc(a.userId)}">${a.actif?"Couper l'accès":"Rétablir l'accès"}</button></div>`).join("");
+  redessiner(el,`<div class="ops">
+    <div class="compteurs">${compteur(nLocal,"au local")}${compteur(nChez,"chez le partenaire")}${compteur(nRetard,"en retard",nRetard?" retard":"")}</div>
+    <div class="titre-ligne"><h2>En cours</h2><span>${pluriel(enCours.length,"lot","lots")} · ${sacs(enCours.reduce((t,x)=>t+x.nbSacs,0))}</span></div>
+    ${enCours.length?`<div class="lots">${enCours.map(x=>carteLot(x,auj)).join("")}</div>`:`<div class="vide"><p>Aucun linge en cours.</p><button type="button" class="btn-primary" onclick="openModal('linge')">${ICONE_PLUS}Ajouter du linge à traiter</button></div>`}
+    ${recents.length?`<button type="button" class="bouton-passees" data-act="linge-rapportes" aria-expanded="${lingeRapportesOuverts}"><span>Rapportés ces 30 derniers jours (${recents.length})</span>${CHEVRON}</button>
+      ${lingeRapportesOuverts?`<div class="lots">${recents.map(x=>carteLot(x,auj)).join("")}</div>`:""}`:""}
+    <section class="ops-mois" aria-label="Total du mois">${navMois(moisLinge,"mois-linge",min,max)}
+      <div class="ops-ligne"><span>Sacs déposés ce mois-ci</span><strong>${sacs(nbMois)} · ${euros(totalMois)}</strong></div>
+      <p class="aide">${duMois.length?pluriel(duMois.length,"lot","lots")+", dont "+pluriel(rappMois,"rapporté","rapportés")+" · à comparer avec la facture du partenaire":"Aucun dépôt ce mois-ci."}</p>
+      ${duMois.length?`<button type="button" class="bouton-passees" data-act="linge-mois-lots" aria-expanded="${lingeMoisOuvert}"><span>Voir les lots du mois (${duMois.length})</span>${CHEVRON}</button>
+      ${lingeMoisOuvert?`<div class="lots">${[...duMois].sort((a,b)=>a.dateDepot.localeCompare(b.dateDepot)||a.id.localeCompare(b.id)).map(x=>carteLot(x,auj)).join("")}</div>`:""}`:""}</section>
+    ${acces}</div>`);
+}
+// Date de retour proposée : veille de l'arrivée des prochains locataires, notée dans le ménage du logement
+// le plus proche du dépôt (à 3 jours près, d'abord avant le dépôt). Jamais avant le dépôt.
+function retourPropose(lId,depot){
+  if(!lId||!DATE_VALIDE.test(depot||""))return null;
+  const ecart=d=>Math.abs(Math.round((Date.parse(d+"T12:00:00")-Date.parse(depot+"T12:00:00"))/864e5));
+  const ms=S.missions.filter(m=>m.logementId===lId&&DATE_VALIDE.test(m.date||"")&&ecart(m.date)<=3);
+  const m=ms.filter(x=>x.date<=depot).sort((a,b)=>b.date.localeCompare(a.date))[0]||ms.filter(x=>x.date>depot).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(!m)return{m:null,date:""};
+  if(!DATE_VALIDE.test(m.dateArrivee||"")||m.dateArrivee<depot)return{m,date:""};
+  const veille=jourDecale(m.dateArrivee,-1);
+  return{m,date:veille<depot?depot:veille};
+}
+function proposerRetour(){
+  const inp=document.getElementById("x-retour"),info=document.getElementById("x-retour-info");if(!inp||!info)return;
+  const lId=valeur("x-log"),depot=valeur("x-depot"),p=retourPropose(lId,depot);
+  let texte="";
+  if(p&&p.date)texte=p.m.dateArrivee<=depot?`Les prochains locataires arrivent le jour du dépôt, <strong>${esc(frDate(p.m.dateArrivee))}</strong> (ménage du ${esc(frDate(p.m.date))}).`
+    :`Veille de l'arrivée des prochains locataires, <strong>${esc(frDate(p.m.dateArrivee))}</strong>, notée dans le ménage du ${esc(frDate(p.m.date))}.`;
+  else if(p&&p.m)texte=DATE_VALIDE.test(p.m.dateArrivee||"")?`L'arrivée notée dans le ménage du ${esc(frDate(p.m.date))} (${esc(frDate(p.m.dateArrivee))}) est avant le dépôt : indiquez la date vous-même.`
+    :`L'arrivée des prochains locataires n'est pas notée dans le ménage du ${esc(frDate(p.m.date))} : indiquez la date vous-même.`;
+  else if(lId)texte="Aucun ménage de ce logement autour de cette date : indiquez la date vous-même.";
+  if(!inp.dataset.touche){inp.value=p?.date||"";inp.dataset.propose=inp.value;}
+  info.hidden=!texte;info.innerHTML=texte?ICONE_INFO+`<p>${texte}</p>`:"";
+  etiquetteRetour();
+}
+function etiquetteRetour(){
+  const inp=document.getElementById("x-retour"),tag=document.getElementById("x-retour-tag");if(!inp||!tag)return;
+  const propose=!!inp.value&&inp.value===inp.dataset.propose&&!inp.dataset.touche;
+  tag.hidden=!propose;inp.closest(".field").classList.toggle("repris",propose);
+}
+function retourTouche(){const inp=document.getElementById("x-retour");inp.dataset.touche="1";inp.removeAttribute("aria-invalid");etiquetteRetour();}
+function changerSacs(n){
+  const o=document.getElementById("x-nb");if(!o)return;
+  o.textContent=String(Math.min(99,Math.max(1,(Number(o.textContent)||1)+n)));
+  majTotalLinge();
+}
+function majTotalLinge(){
+  const t=document.getElementById("x-total");if(!t)return;
+  const nb=Number(document.getElementById("x-nb").textContent)||1,c=centimes(valeur("x-prix"));
+  t.textContent=c===null?"—":euros(nb*c);
+}
+function ficheLinge(id,suite){
+  const x=id?S.linge.find(v=>v.id===id):null;if(id&&!x)return false;
+  const auj=jourLocal(),title=document.getElementById("modal-title"),body=document.getElementById("modal-body");
+  title.textContent=x?"Modifier le linge":"Linge à traiter";
+  const recents=x?[]:logementsMenagesRecents();
+  const remise=S.acces.find(a=>a.role==="blanchisserie"&&a.remise)?.remise||"";
+  const etapes=[["local","Au local (pas encore récupéré)"],["recupere","Récupéré par le partenaire"],["rapporte:local","Rapporté au local"],["rapporte:remis",remise?"Remis à "+remise:"Remis en main propre"]];
+  const etapeAct=x?valeurEtape(x):"local";
+  body.innerHTML=`<div class="modal-form" id="form-linge">
+    ${bandeauOps(suite)}
+    ${x?`<p class="modal-sous">${esc(nomLot(x))} · déposé ${esc(jourLong(x.dateDepot))}</p>`:""}
+    <section class="bloc"><h4>Logement</h4>
+      ${recents.length?`<div class="field"><span class="lab" id="x-rec-lib">Ménages d'hier et d'aujourd'hui</span><div class="puces-choix" role="group" aria-labelledby="x-rec-lib">${recents.map(puceLogement).join("")}</div></div>`:""}
+      ${champLogement(x?x.logementId:"",x?.logementNom,recents.length?"Ou un autre logement":"Logement")}
+    </section>
+    <section class="bloc"><h4>Sacs</h4>
+      <div class="stepper-ligne"><div><span class="lab" id="x-nb-lib" style="margin-bottom:0">Nombre de sacs</span><span class="aide">sacs de 10 kg</span></div>
+        <div class="stepper" role="group" aria-labelledby="x-nb-lib"><button type="button" class="moins" data-act="sacs" data-id="-1" aria-label="Un sac de moins">−</button><output id="x-nb" aria-live="polite">${x?x.nbSacs:1}</output><button type="button" class="plus" data-act="sacs" data-id="1" aria-label="Un sac de plus">+</button></div></div>
+      <div class="field"><label for="x-prix">Prix par sac</label><div class="champ-prix"><input type="text" id="x-prix" inputmode="decimal" autocomplete="off" value="${x?montantSaisi(x.prixSac):"30"}" oninput="this.removeAttribute('aria-invalid');majTotalLinge()"/><span aria-hidden="true">€</span></div><div class="aide-champ">30 € en général : modifiable.</div></div>
+      <div class="total-ligne"><span>Total</span><strong id="x-total"></strong></div>
+    </section>
+    <section class="bloc"><h4>Dates</h4>
+      <div class="field"><label for="x-depot">Déposé au local le</label><input type="date" id="x-depot" value="${esc(x?x.dateDepot:(suite?.garder.date||auj))}" onchange="this.removeAttribute('aria-invalid');proposerRetour()"/></div>
+      <div class="field"><label for="x-retour">À rapporter au plus tard le <span class="etiquette-fiche" id="x-retour-tag" hidden>proposée</span></label><input type="date" id="x-retour" value="${esc(x?.dateRetour||"")}"${x?' data-touche="1"':""} oninput="retourTouche()"/>
+        <div class="info-reprise" id="x-retour-info" style="margin-top:8px" hidden></div></div>
+      <div class="field"><label for="x-note">Note pour le partenaire <span class="facultatif">(facultatif)</span></label><textarea id="x-note" maxlength="1000" placeholder="ex : une couette en plus, tache sur une housse…">${esc(x?.note)}</textarea></div>
+    </section>
+    ${x?`<section class="bloc"><h4>Où en est-il ?</h4><div class="field"><label for="x-etape">Étape</label><select id="x-etape" data-initial="${esc(etapeAct)}">${etapes.map(([v,t])=>`<option value="${v}"${v===etapeAct?" selected":""}>${esc(t)}</option>`).join("")}</select>
+      ${detailEtape(x)?`<div class="aide" style="margin-top:6px">${esc(ETAPES[x.etape]+" "+detailEtape(x))}</div>`:""}</div></section>`:""}
+    <div class="modal-actions">${x?`<button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,saveLinge)">Enregistrer</button>`
+      :`<button type="button" class="btn-secondary" onclick="closeModal()">${suite?"Fermer":"Annuler"}</button><button type="button" class="btn-secondary" data-creer onclick="busyFiche(this,()=>saveLinge(true))">${ICONE_PLUS}Enregistrer et en ajouter un autre</button><button type="button" class="btn-primary" data-creer onclick="busyFiche(this,saveLinge)">Enregistrer</button>`}</div>
+    ${x?`<div class="zone-suppression"><button type="button" class="btn-danger" data-act="del-linge" data-id="${esc(x.id)}">Supprimer ce lot</button></div>`:""}
+  </div>`;
+  majTotalLinge();
+  if(!x)proposerRetour();
+  return true;
+}
+async function saveLinge(encore=false){
+  const form=document.getElementById("modal-body").firstElementChild;
+  const x=eId?S.linge.find(v=>v.id===eId):null;
+  if(eId&&!x){closeModalIf(form);return;}
+  const lId=valeur("x-log");
+  if(!lId){erreurChamp("x-log","Choisissez le logement.");return;}
+  const nb=Number(document.getElementById("x-nb").textContent);
+  if(!Number.isInteger(nb)||nb<1||nb>99){showToast("⚠ Nombre de sacs impossible.","#f7a94f",6000);return;}
+  const prix=centimes(valeur("x-prix"));
+  if(prix===null){erreurChamp("x-prix","Indiquez le prix par sac en euros, par exemple 30.");return;}
+  if(prix>10000000){erreurChamp("x-prix","Prix par sac trop élevé : vérifiez le montant.");return;}
+  const depot=valeur("x-depot"),retour=valeur("x-retour");
+  if(!DATE_VALIDE.test(depot)){erreurChamp("x-depot","Indiquez la date du dépôt au local.");return;}
+  if(retour&&!DATE_VALIDE.test(retour)){erreurChamp("x-retour","Date de retour incomplète.");return;}
+  if(retour&&retour<depot){erreurChamp("x-retour","La date de retour est avant le dépôt.");return;}
+  const lo=S.logs.find(l=>l.id===lId);
+  // Étape : envoyée seulement si on l'a changée dans la fiche, et seulement si le lot en est toujours là où on l'a vu.
+  // Sinon une page ouverte depuis longtemps effacerait ce que le partenaire a noté entre-temps.
+  const sel=document.getElementById("x-etape"),vue=sel?.dataset.initial||"";
+  const etapeChangee=!!x&&!!sel&&!!vue&&sel.value!==vue;
+  let etape="local",ou="";
+  if(etapeChangee){[etape,ou=""]=sel.value.split(":");if(!ETAPES[etape]){etape=x.etape;ou=x.rapporteOu;}}
+  const maintenant=new Date().toISOString(),remise=S.acces.find(a=>a.role==="blanchisserie"&&a.remise)?.remise||"";
+  const row={id:x?x.id:nouvelId("w"),logement_id:lId,logement_nom:String(lo?lo.nom:(x?.logementNom||"")).slice(0,200),nb_sacs:nb,prix_sac_centimes:prix,
+    date_depot:depot,date_retour_max:retour||null,note:valeur("x-note")};
+  if(!x||etapeChangee)Object.assign(row,{etape,
+    recupere_le:etape==="local"?null:(x?.recupereLe||maintenant),
+    rapporte_le:etape==="rapporte"?(x?.etape==="rapporte"&&x.rapporteLe?x.rapporteLe:maintenant):null,
+    rapporte_ou:etape==="rapporte"?(ou==="remis"?"remis":"local"):null,
+    remis_a:etape==="rapporte"&&ou==="remis"?(x?.rapporteOu==="remis"&&x.remisA?x.remisA:remise):""});
+  let ok;
+  if(!x)ok=await dbWrite(sb.from("linge").insert(row),"Enregistrement du linge");
+  else if(!etapeChangee)ok=await dbWrite(sb.from("linge").update(row).eq("id",row.id).select("id"),"Enregistrement du linge",true);
+  else{
+    const [e0,o0]=vue.split(":");
+    let q=sb.from("linge").update(row).eq("id",row.id).eq("etape",e0);
+    if(e0==="rapporte")q=q.eq("rapporte_ou",o0==="remis"?"remis":"local");
+    const r=await dbTry(q.select("id"),true);
+    ok=r.ok;
+    if(!ok&&r.err){console.error("Enregistrement du linge",r.err);showToast("⚠ Enregistrement du linge : échec ("+r.msg+"). Rien n'a été enregistré.","#f75f5f",8000);}
+    else if(!ok)await conflitEtape(row.id,form);
+  }
+  if(!ok)return;
+  const v={...lotDeLigne(x?{...lotVersLigne(x),...row}:row),cree:x?.cree||maintenant};
+  if(x)S.linge=S.linge.map(y=>y.id===v.id?v:y);else S.linge.push(v);
+  const texte=nomLot(v)+", "+sacs(v.nbSacs);
+  if(encore===true&&!x&&ficheAffichee(form))ouvrirSuiteOps("linge",{date:depot},"Linge enregistré : "+texte+".");
+  else closeModalIf(form);
+  renderLinge();
+  showToast("Linge enregistré ✓ · "+texte);
+}
+// L'étape du lot a changé depuis l'ouverture de la fiche : on relit, on montre l'étape actuelle, le reste de la fiche est gardé.
+async function conflitEtape(id,form){
+  const relu=await relireOps(true),x=S.linge.find(v=>v.id===id),sel=document.getElementById("x-etape");
+  if(relu&&!x){closeModalIf(form);showToast("⚠ Ce lot a été supprimé entre-temps : rien n'a été enregistré.","#f7a94f",8000);return;}
+  if(relu&&x&&sel&&ficheAffichee(form)){
+    const v=valeurEtape(x);sel.value=v;sel.dataset.initial=v;sel.focus();
+    showToast(`⚠ Entre-temps, ce lot est passé à « ${sel.selectedOptions[0]?.textContent||""} ». Rien n'a été enregistré : vérifiez l'étape, puis enregistrez à nouveau.`,"#f7a94f",12000);
+  }else showToast("⚠ L'étape de ce lot a changé entre-temps. Rien n'a été enregistré : rechargez la page.","#f7a94f",10000);
+}
+async function supprimerLinge(id){
+  const x=S.linge.find(v=>v.id===id),form=document.getElementById("modal-body").firstElementChild;
+  if(!x){closeModalIf(form);return;}
+  if(!confirm(`Supprimer ce lot de linge (${nomLot(x)}, ${sacs(x.nbSacs)}) ?\n\nCette suppression est définitive.`))return;
+  if(!await dbWrite(sb.from("linge").delete().eq("id",id).select("id"),"Suppression du linge",true))return;
+  S.linge=S.linge.filter(v=>v.id!==id);
+  closeModalIf(form);renderLinge();showToast("Lot de linge supprimé","#f75f5f");
+}
+async function basculerAcces(userId){
+  const a=S.acces.find(v=>v.userId===userId);if(!a)return;
+  if(a.actif&&!confirm("Couper l'accès du partenaire ?\n\nIl ne verra plus rien et ne pourra plus rien noter, jusqu'à ce que vous rétablissiez l'accès."))return;
+  if(!await dbWrite(sb.from("acces").update({actif:!a.actif}).eq("user_id",userId).select("user_id"),"Accès du partenaire",true))return;
+  a.actif=!a.actif;renderLinge();
+  showToast(a.actif?"Accès du partenaire rétabli ✓":"Accès du partenaire coupé ✓");
+}
+
+// ─── Frais ───
+function nomFrais(f){return S.logs.find(l=>l.id===f.logementId)?.nom||f.logementNom||"Logement inconnu";}
+function cleFrais(f){return f.logementId&&S.logs.some(l=>l.id===f.logementId)?f.logementId:"nom:"+(f.logementNom||"");}
+function quoiFrais(f){
+  if(f.type==="sous_traitance")return[f.metier,f.artisan].filter(Boolean).join(" · ")||"Sous-traitance";
+  return f.libelle||TYPES_FRAIS[f.type].nom;
+}
+function sousFrais(f){return f.type==="achat"?f.lieu:f.type==="sous_traitance"?f.libelle:"";}
+function aRefacturer(f){return f.aRefacturer&&!f.refactureLe;}
+function ligneFraisHtml(f,tout){
+  const t=TYPES_FRAIS[f.type],s=sousFrais(f);
+  const tag=!tout?"":!f.aRefacturer?`<span class="tag-charge">À votre charge</span>`:f.refactureLe?`<span class="tag-ok">Refacturé</span>`:"";
+  return`<button type="button" class="frais-ligne" data-act="edit-frais" data-id="${esc(f.id)}"><span class="fl-icone">${t.icone.replace(/width="22" height="22"/,'width="17" height="17"')}</span>
+    <span class="fl-corps"><span class="fl-meta">${t.nom} · ${esc(jourCourt(f.date))}</span><span class="fl-quoi">${esc(quoiFrais(f))}</span>${s?`<span class="fl-sous">${esc(s)}</span>`:""}${tag}</span>
+    <span class="fl-mt">${euros(f.montant)}</span></button>`;
+}
+function renderFrais(){
+  const el=document.getElementById("frais-content");if(!el)return;
+  const tuiles=`<div class="tuiles-frais">${Object.entries(TYPES_FRAIS).map(([k,t])=>`<button type="button" class="tuile" data-act="nouveau-frais" data-id="${k}">${t.icone}<span>${t.nom}</span></button>`).join("")}</div>`;
+  if(!opsDispo.frais){redessiner(el,indisponible());return;}
+  const cour=jourLocal().slice(0,7),{min,max}=bornesOps(S.frais.map(f=>f.date));
+  if(!/^\d{4}-\d{2}$/.test(moisFrais))moisFrais=cour;
+  if(moisFrais<min)moisFrais=min;if(moisFrais>max)moisFrais=max;
+  const tri=(a,b)=>b.date.localeCompare(a.date)||String(b.cree).localeCompare(String(a.cree));
+  const duMois=S.frais.filter(f=>f.date.slice(0,7)===moisFrais).sort(tri);
+  const aRef=duMois.filter(aRefacturer),tout=fraisVue==="tout",liste=tout?duMois:aRef;
+  const somme=l=>l.reduce((t,f)=>t+f.montant,0);
+  const groupes=new Map();
+  for(const f of liste){const k=cleFrais(f);if(!groupes.has(k))groupes.set(k,{cle:k,nom:nomFrais(f),lignes:[]});groupes.get(k).lignes.push(f);}
+  const gs=[...groupes.values()].map(g=>({...g,total:somme(g.lignes)})).sort((a,b)=>b.total-a.total||a.nom.localeCompare(b.nom,"fr"));
+  const mois=libelleMois(moisFrais).toLowerCase();
+  const refactures=duMois.filter(f=>f.aRefacturer&&f.refactureLe),charge=duMois.filter(f=>!f.aRefacturer);
+  const resume=tout?`<div class="rc-total ops-total"><span class="lib">Frais de ${esc(mois)}</span><span class="val">${euros(somme(duMois))}</span>
+      <span class="nb">${pluriel(duMois.length,"frais","frais")}${aRef.length?" · "+euros(somme(aRef))+" à refacturer":""}${refactures.length?" · "+euros(somme(refactures))+" refacturés":""}${charge.length?" · "+euros(somme(charge))+" à votre charge":""}</span></div>`
+    :`<div class="rc-total ops-total"><span class="lib">À refacturer en ${esc(mois)}</span><span class="val">${euros(somme(aRef))}</span>
+      <span class="nb">${pluriel(aRef.length,"frais","frais")} · ${pluriel(gs.length,"logement","logements")}${refactures.length?" · "+euros(somme(refactures))+" déjà refacturés":""}</span></div>`;
+  // Frais d'autres mois encore à refacturer : rien n'est oublié d'un mois sur l'autre.
+  const autres=new Map();
+  for(const f of S.frais)if(aRefacturer(f)&&DATE_VALIDE.test(f.date)&&f.date.slice(0,7)!==moisFrais){const k=f.date.slice(0,7);if(!autres.has(k))autres.set(k,[]);autres.get(k).push(f);}
+  const autresHtml=!tout&&autres.size?`<div class="autres-mois">${[...autres.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,l])=>
+    `<button type="button" class="rc-verif" data-act="mois-frais" data-id="${k}"><b>${esc(libelleMois(k))}</b><span>${pluriel(l.length,"frais","frais")} à refacturer, ${euros(somme(l))}</span>${CHEVRON}</button>`).join("")}</div>`:"";
+  const bascule=`<div class="rc-bascule" role="group" aria-label="Frais affichés"><button type="button" data-act="frais-vue" data-id="a_refacturer" aria-pressed="${!tout}">À refacturer</button><button type="button" data-act="frais-vue" data-id="tout" aria-pressed="${tout}">Tout le mois</button></div>`;
+  const cartes=gs.map(g=>`<section class="frais-groupe" aria-label="${esc(g.nom)}"><div class="fg-tete"><h3>${esc(g.nom)}</h3><span>${euros(g.total)}</span></div>
+    ${g.lignes.map(f=>ligneFraisHtml(f,tout)).join("")}
+    ${!tout?`<button type="button" class="btn-secondary fg-bouton" data-act="refacturer" data-id="${esc(g.cle)}">${ICONE_OK}Marquer refacturé</button>`:""}</section>`).join("");
+  const vide=`<div class="vide"><p>${tout?"Aucun frais en "+esc(mois)+".":"Rien à refacturer en "+esc(mois)+"."}</p>${!tout&&duMois.length?`<button type="button" class="btn-secondary" data-act="frais-vue" data-id="tout">Voir tout le mois</button>`:""}</div>`;
+  redessiner(el,`<div class="ops">${tuiles}${navMois(moisFrais,"mois-frais",min,max)}${bascule}${resume}${autresHtml}
+    ${gs.length?`<div class="frais-groupes">${cartes}</div>`:vide}
+    ${duMois.length?`<button type="button" class="btn-secondary rc-export" data-act="export-frais">${ICONE_TELECHARGER}Exporter le mois pour un tableur</button>`:""}</div>`);
+}
+function nouveauFrais(type){nouveauFraisType=TYPES_FRAIS[type]?type:"passage";openModal("frais");}
+// Valeurs déjà saisies pour ce type (lieux d'achat, artisans), les plus récentes d'abord ;
+// pour un artisan, ceux du même métier d'abord.
+function suggestionsFrais(champ,type,metier){
+  const vus=new Map();
+  for(const f of [...S.frais].sort((a,b)=>String(b.cree||b.date).localeCompare(String(a.cree||a.date)))){
+    if(f.type!==type)continue;const v=String(f[champ]||"").trim();if(!v)continue;
+    const k=sansAccent(v);if(!vus.has(k))vus.set(k,{v,meme:false});
+    if(metier&&sansAccent(f.metier)===sansAccent(metier))vus.get(k).meme=true;
+  }
+  return[...vus.values()].sort((a,b)=>Number(b.meme)-Number(a.meme)).slice(0,4).map(o=>o.v);
+}
+function majSuggestions(){
+  const form=document.getElementById("form-frais");if(!form)return;
+  const t=form.dataset.type;
+  for(const [champ,id] of [["lieu","x-lieu"],["artisan","x-artisan"]]){
+    const z=document.getElementById(id+"-sugg");if(!z)continue;
+    const l=suggestionsFrais(champ,t,champ==="artisan"?metierChoisi():"");
+    z.hidden=!l.length;
+    z.innerHTML=l.length?`<span class="aide">Déjà utilisés :</span>`+l.map(v=>`<button type="button" data-act="frais-sugg" data-id="${esc(v)}" data-champ="${id}">${esc(v)}</button>`).join(""):"";
+  }
+}
+function remplirSuggestion(b){const i=document.getElementById(b.dataset.champ);if(i){i.value=b.dataset.id;i.focus();}}
+function metierChoisi(){
+  const b=document.querySelector('#modal-body [data-act="frais-metier"][aria-pressed="true"]');
+  if(!b)return"";
+  return b.dataset.id==="autre"?valeur("x-metier-autre"):b.dataset.id;
+}
+function choisirMetier(m){
+  document.querySelectorAll('#modal-body [data-act="frais-metier"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===m&&b.getAttribute("aria-pressed")!=="true")));
+  const autre=document.getElementById("x-metier-autre"),actif=document.querySelector('#modal-body [data-act="frais-metier"][aria-pressed="true"]');
+  autre.hidden=!(actif&&actif.dataset.id==="autre");
+  if(!autre.hidden)autre.focus();
+  majSuggestions();
+}
+function appliquerTypeFrais(t){
+  const form=document.getElementById("form-frais");if(!form)return;
+  const T=TYPES_FRAIS[t];form.dataset.type=t;
+  form.querySelectorAll("[data-pour]").forEach(e=>e.hidden=e.dataset.pour!==t);
+  form.querySelectorAll('[data-act="frais-type"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===t)));
+  document.getElementById("x-date-lib").textContent=T.date;
+  document.getElementById("x-detail-titre").textContent=T.detail;
+  document.getElementById("x-libelle-lib").textContent=T.libelle;
+  document.getElementById("x-libelle").placeholder=T.exemple;
+  if(!eId)document.getElementById("modal-title").textContent=T.titre;
+  majSuggestions();
+}
+function ficheFrais(id,suite){
+  const f=id?S.frais.find(v=>v.id===id):null;if(id&&!f)return false;
+  const auj=jourLocal(),title=document.getElementById("modal-title"),body=document.getElementById("modal-body");
+  const t=f?f.type:(suite?.garder.type||nouveauFraisType);
+  title.textContent=f?"Modifier le frais":TYPES_FRAIS[t].titre;
+  const recents=f?[]:logementsRecentsFrais();
+  const choisi=f?f.logementId:(suite?.garder.logementId||"");
+  const metierAutre=f&&f.metier&&!METIERS.includes(f.metier);
+  body.innerHTML=`<div class="modal-form" id="form-frais" data-type="${t}">
+    ${bandeauOps(suite)}
+    <div class="types-frais" role="group" aria-label="Type de frais">${Object.entries(TYPES_FRAIS).map(([k,v])=>`<button type="button" data-act="frais-type" data-id="${k}" aria-pressed="${k===t}">${v.icone.replace(/width="22" height="22"/,'width="17" height="17"')}${v.nom}</button>`).join("")}</div>
+    <section class="bloc"><h4>Logement et date</h4>
+      ${recents.length?`<div class="field"><span class="lab" id="x-rec-lib">Logements récents</span><div class="puces-choix" role="group" aria-labelledby="x-rec-lib">${recents.map(puceLogement).join("")}</div></div>`:""}
+      ${champLogement(choisi,f?.logementNom,recents.length?"Ou un autre logement":"Logement")}
+      <div class="field"><label for="x-date" id="x-date-lib"></label><input type="date" id="x-date" value="${esc(f?f.date:(suite?.garder.date||auj))}" onchange="this.removeAttribute('aria-invalid')"/></div>
+    </section>
+    <section class="bloc"><h4 id="x-detail-titre"></h4>
+      <div class="field" data-pour="sous_traitance"><span class="lab" id="x-metier-lib">Métier</span>
+        <div class="puces-choix" role="group" aria-labelledby="x-metier-lib">${METIERS.map(m=>`<button type="button" class="puce-choix" data-act="frais-metier" data-id="${esc(m)}" aria-pressed="${f?.metier===m}">${esc(m)}</button>`).join("")}<button type="button" class="puce-choix" data-act="frais-metier" data-id="autre" aria-pressed="${!!metierAutre}">Autre</button></div>
+        <input type="text" id="x-metier-autre" maxlength="100" placeholder="Précisez le métier" aria-label="Métier" value="${metierAutre?esc(f.metier):""}" style="margin-top:8px"${metierAutre?"":" hidden"} oninput="majSuggestions()"/></div>
+      <div class="field" data-pour="sous_traitance"><label for="x-artisan">Artisan ou entreprise</label><input type="text" id="x-artisan" maxlength="200" autocomplete="off" value="${esc(f?.artisan)}"/><div class="suggestions" id="x-artisan-sugg" hidden></div></div>
+      <div class="field"><label for="x-libelle" id="x-libelle-lib"></label><input type="text" id="x-libelle" maxlength="500" autocomplete="off" value="${esc(f?.libelle)}"/></div>
+      <div class="field"><label for="x-montant">Montant payé</label><div class="champ-prix"><input type="text" id="x-montant" inputmode="decimal" autocomplete="off" placeholder="ex : 18,90" value="${f?montantSaisi(f.montant):""}" oninput="this.removeAttribute('aria-invalid')"/><span aria-hidden="true">€</span></div></div>
+      <div class="field" data-pour="achat"><label for="x-lieu">Lieu d'achat</label><input type="text" id="x-lieu" maxlength="200" autocomplete="off" value="${esc(f?.lieu)}"/><div class="suggestions" id="x-lieu-sugg" hidden></div></div>
+    </section>
+    <section class="bloc"><label class="check"><input type="checkbox" id="x-refact"${!f||f.aRefacturer?" checked":""}/><span>À refacturer au propriétaire<span class="aide">Décochez pour un frais que vous gardez à votre charge.</span></span></label>
+      ${f&&f.aRefacturer&&f.refactureLe?`<div class="info-reprise">${ICONE_OK}<div><p>Refacturé : marqué le ${esc(frDate(f.refactureLe))}.</p><button type="button" class="btn-secondary btn-sm" data-act="frais-annuler-refact" data-id="${esc(f.id)}">Remettre « à refacturer »</button></div></div>`:""}</section>
+    <div class="modal-actions">${f?`<button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,saveFrais)">Enregistrer</button>`
+      :`<button type="button" class="btn-secondary" onclick="closeModal()">${suite?"Fermer":"Annuler"}</button><button type="button" class="btn-secondary" data-creer onclick="busyFiche(this,()=>saveFrais(true))">${ICONE_PLUS}Enregistrer et en ajouter un autre</button><button type="button" class="btn-primary" data-creer onclick="busyFiche(this,saveFrais)">Enregistrer</button>`}</div>
+    ${f?`<div class="zone-suppression"><button type="button" class="btn-danger" data-act="del-frais" data-id="${esc(f.id)}">Supprimer ce frais</button></div>`:""}
+  </div>`;
+  appliquerTypeFrais(t);
+  document.querySelectorAll('#modal-body [data-act="choisir-log"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===choisi)));
+  return true;
+}
+async function saveFrais(encore=false){
+  const form=document.getElementById("modal-body").firstElementChild;
+  const f=eId?S.frais.find(v=>v.id===eId):null;
+  if(eId&&!f){closeModalIf(form);return;}
+  const t=TYPES_FRAIS[form?.dataset.type]?form.dataset.type:"achat";
+  const lId=valeur("x-log");
+  if(!lId){erreurChamp("x-log","Choisissez le logement.");return;}
+  const date=valeur("x-date");
+  if(!DATE_VALIDE.test(date)){erreurChamp("x-date","Indiquez la date.");return;}
+  const mt=centimes(valeur("x-montant"));
+  if(mt===null){erreurChamp("x-montant","Indiquez le montant payé en euros, par exemple 18,90.");return;}
+  if(mt>100000000){erreurChamp("x-montant","Montant trop élevé : vérifiez le montant.");return;}
+  if(t==="sous_traitance"&&document.querySelector('#modal-body [data-act="frais-metier"][data-id="autre"][aria-pressed="true"]')&&!metierChoisi()){erreurChamp("x-metier-autre","Précisez le métier, ou choisissez-en un dans la liste.");return;}
+  const lo=S.logs.find(l=>l.id===lId),aRef=document.getElementById("x-refact").checked;
+  const row={id:f?f.id:nouvelId("f"),type:t,logement_id:lId,logement_nom:String(lo?lo.nom:(f?.logementNom||"")).slice(0,200),date,montant_centimes:mt,
+    libelle:valeur("x-libelle"),lieu:t==="achat"?valeur("x-lieu"):"",metier:t==="sous_traitance"?metierChoisi():"",artisan:t==="sous_traitance"?valeur("x-artisan"):"",
+    a_refacturer:aRef};
+  // La date de refacturation n'est pas renvoyée : la base garde celle qu'un autre appareil a pu noter entre-temps.
+  // Un frais qui n'est pas à refacturer n'a pas de date de refacturation.
+  if(!f||!aRef)row.refacture_le=null;
+  const ok=f?await dbWrite(sb.from("frais").update(row).eq("id",row.id).select("id"),"Enregistrement du frais",true)
+           :await dbWrite(sb.from("frais").insert(row),"Enregistrement du frais");
+  if(!ok)return;
+  const v={...fraisDeLigne(f?{...fraisVersLigne(f),...row}:row),cree:f?.cree||new Date().toISOString()};
+  if(f)S.frais=S.frais.map(y=>y.id===v.id?v:y);else S.frais.push(v);
+  const texte=nomFrais(v)+", "+quoiFrais(v)+", "+euros(v.montant);
+  if(encore===true&&!f&&ficheAffichee(form))ouvrirSuiteOps("frais",{type:t,logementId:lId,date},"Frais enregistré : "+texte+".");
+  else closeModalIf(form);
+  if(!f&&DATE_VALIDE.test(date))moisFrais=date.slice(0,7);
+  renderFrais();
+  showToast("Frais enregistré ✓ · "+texte);
+}
+async function supprimerFrais(id){
+  const f=S.frais.find(v=>v.id===id),form=document.getElementById("modal-body").firstElementChild;
+  if(!f){closeModalIf(form);return;}
+  if(!confirm(`Supprimer ce frais (${nomFrais(f)}, ${quoiFrais(f)}, ${euros(f.montant)}) ?\n\nCette suppression est définitive.`))return;
+  if(!await dbWrite(sb.from("frais").delete().eq("id",id).select("id"),"Suppression du frais",true))return;
+  S.frais=S.frais.filter(v=>v.id!==id);
+  closeModalIf(form);renderFrais();showToast("Frais supprimé","#f75f5f");
+}
+async function marquerRefacture(cle){
+  const l=S.frais.filter(f=>aRefacturer(f)&&f.date.slice(0,7)===moisFrais&&cleFrais(f)===cle);if(!l.length)return;
+  const nom=nomFrais(l[0]),total=l.reduce((t,f)=>t+f.montant,0);
+  if(!confirm(`Marquer ${pluriel(l.length,"frais","frais")} de ${nom} (${euros(total)}) comme refacturé${l.length>1?"s":""} ?\n\nVous pourrez revenir en arrière depuis la fiche de chaque frais.`))return;
+  const auj=jourLocal(),ids=l.map(f=>f.id);
+  // Seulement ceux qui ne sont pas déjà marqués (un autre appareil a pu le faire) : leur date ne change pas.
+  const r=await dbTry(sb.from("frais").update({refacture_le:auj}).in("id",ids).eq("a_refacturer",true).is("refacture_le",null).select("id"),true);
+  if(!r.ok&&r.err){console.error("Frais refacturés",r.err);showToast("⚠ Frais refacturés : échec ("+r.msg+"). Rien n'a été enregistré.","#f75f5f",8000);return;}
+  const faits=new Set(r.ok?(r.data||[]).map(o=>o.id):[]);
+  S.frais=S.frais.map(f=>faits.has(f.id)?{...f,refactureLe:auj}:f);
+  if(faits.size<ids.length){
+    await relireOps(true);renderFrais();
+    showToast(faits.size?`${nom} : ${pluriel(faits.size,"frais marqué refacturé","frais marqués refacturés")} ✓ · ${pluriel(ids.length-faits.size,"autre avait","autres avaient")} déjà changé (sur un autre appareil ?) : la liste est à jour.`
+      :`⚠ ${nom} : ces frais avaient déjà changé (sur un autre appareil ?). Rien n'a été modifié ; la liste est à jour.`,"#f7a94f",10000);
+    return;
+  }
+  renderFrais();
+  document.querySelector("#frais-content .ops-total")?.setAttribute("tabindex","-1");
+  showToast(`${nom} : ${pluriel(l.length,"frais marqué refacturé","frais marqués refacturés")} ✓`);
+}
+async function annulerRefacture(id){
+  const f=S.frais.find(v=>v.id===id);if(!f)return;
+  if(!await dbWrite(sb.from("frais").update({refacture_le:null}).eq("id",id).select("id"),"Frais à refacturer",true))return;
+  S.frais=S.frais.map(v=>v.id===id?{...v,refactureLe:""}:v);
+  // Seul l'encadré « Refacturé » disparaît : ce qui a été modifié dans la fiche reste.
+  const encadre=document.querySelector(`#modal-body [data-act="frais-annuler-refact"][data-id="${CSS.escape(id)}"]`)?.closest(".info-reprise");
+  if(encadre){encadre.remove();document.getElementById("x-refact")?.focus();}
+  renderFrais();showToast("Frais remis « à refacturer » ✓");
+}
+// Fichier du mois pour un tableur : une ligne par frais, triées par logement, puis les totaux.
+function exporterFraisMois(){
+  const L=S.frais.filter(f=>f.date.slice(0,7)===moisFrais).sort((a,b)=>nomFrais(a).localeCompare(nomFrais(b),"fr")||a.date.localeCompare(b.date));
+  if(!L.length)return;
+  const texte=v=>{let s=String(v??"");if(/^(\s*[=+\-@]|[\t\r])/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"';};
+  const nombre=c=>(c/100).toFixed(2).replace(".",",");
+  const dateFr=d=>d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4);
+  const lignes=[["Logement","Date","Type","Détail","Lieu ou artisan","Montant (€)","Refacturation"].map(texte).join(";")];
+  for(const f of L)lignes.push([texte(nomFrais(f)),dateFr(f.date),texte(TYPES_FRAIS[f.type].nom),
+    texte(f.type==="sous_traitance"?[f.metier,f.libelle].filter(Boolean).join(" : "):f.libelle),
+    texte(f.type==="achat"?f.lieu:f.type==="sous_traitance"?f.artisan:""),nombre(f.montant),
+    texte(!f.aRefacturer?"À votre charge":f.refactureLe?"Refacturé le "+dateFr(f.refactureLe):"À refacturer")].join(";"));
+  const somme=l=>l.reduce((t,f)=>t+f.montant,0);
+  lignes.push("");
+  lignes.push([texte("Total du mois"),"","","","",nombre(somme(L)),""].join(";"));
+  lignes.push([texte("Dont à refacturer"),"","","","",nombre(somme(L.filter(aRefacturer))),""].join(";"));
+  const url=URL.createObjectURL(new Blob(["\ufeff"+lignes.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=`frais-${moisFrais}.csv`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  showToast("Fichier des frais du mois téléchargé ✓");
+}
+
+// ─── Vue du partenaire blanchisserie ───
+async function startPartenaire(role){
+  ROLE="blanchisserie";
+  partenaire={actif:role.actif,remise:role.remise,lots:[],lu:0};
+  if(role.actif){
+    try{await lireLotsPartenaire();}
+    catch(e){
+      if(String(e?.code||"")==="42501")partenaire.actif=false;
+      else{console.error("Linge :",e);showLogin("Impossible de charger le linge ("+frError(e)+"). Réessayez dans un instant.");return;}
+    }
+  }
+  setLoginBusy(false);
+  document.body.classList.add("mode-partenaire");
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("app").style.display="block";
+  appStarted=true;ongletActif="partenaire";
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="tab-partenaire"));
+  document.getElementById("titre-onglet").textContent="Blanchisserie";
+  document.getElementById("btn-nouveau").hidden=true;
+  document.getElementById("btn-menu").setAttribute("aria-label","Plus d'actions : déconnexion");
+  renderPartenaire();
+}
+async function lireLotsPartenaire(){
+  const r=await sb.rpc("linge_partenaire");
+  if(r.error)throw r.error;
+  partenaire.lots=(r.data||[]).map(lotDeLigne);partenaire.lu=Date.now();
+}
+// Relecture (retour sur la page) : un accès rétabli entre-temps rouvre l'écran.
+async function actualiserPartenaire(){
+  try{await lireLotsPartenaire();partenaire.actif=true;}
+  catch(e){if(String(e?.code||"")==="42501")partenaire.actif=false;else{console.error("Linge :",e);return;}}
+  renderPartenaire();
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible"||!appStarted)return;
+  if(ROLE==="blanchisserie"&&partenaire&&Date.now()-partenaire.lu>60000)actualiserPartenaire();
+  if(ROLE==="gerant"&&(ongletActif==="linge"||ongletActif==="frais"))relireOps();
+});
+function cartePartenaire(x,auj){
+  const r=enRetard(x,auj),nom=x.logementNom||"Logement";
+  let actions="";
+  if(x.etape==="local")actions=`<button type="button" class="btn-primary" data-act="p-noter" data-id="${esc(x.id)}" data-etape="recupere">${ICONE_OK}J'ai récupéré les sacs</button>`;
+  else if(x.etape==="recupere")actions=`<div class="lot-actions"><button type="button" class="btn-primary" data-act="p-noter" data-id="${esc(x.id)}" data-etape="rapporte" data-ou="local">Rapporté au local</button><button type="button" class="btn-secondary" data-act="p-noter" data-id="${esc(x.id)}" data-etape="rapporte" data-ou="remis">${partenaire.remise?"Remis à "+esc(partenaire.remise):"Remis en main propre"}</button></div>
+    <button type="button" class="lot-annuler" data-act="p-noter" data-id="${esc(x.id)}" data-etape="local">Pas encore récupéré ? Annuler</button>`;
+  return`<article class="lot${r?" retard":""}" aria-label="${esc(nom)}">
+    <div class="lot-tete"><div class="lot-titre"><h3 class="lot-nom">${esc(nom)}</h3><span class="lot-sous">${sacs(x.nbSacs)}</span></div>${r?`<span class="badge-retard">${ICONE_RETARD}${texteRetard(x,auj)}</span>`:""}</div>
+    <div class="lot-dates"><span class="dt">Déposé</span><span>${esc(jourLong(x.dateDepot))}</span><span class="dt">Retour au plus tard</span><span class="fort">${x.dateRetour?esc(jourLong(x.dateRetour)):"pas de date"}</span></div>
+    ${x.note?`<p class="lot-note">Note : ${esc(x.note)}</p>`:""}${actions}</article>`;
+}
+function renderPartenaire(){
+  const el=document.getElementById("partenaire-content");if(!el||!partenaire)return;
+  if(!partenaire.actif){redessiner(el,`<div class="vide"><p><strong>Votre accès est suspendu.</strong></p><p>Contactez la conciergerie pour le rétablir.</p></div>`);return;}
+  const auj=jourLocal(),L=partenaire.lots,tri=(a,b)=>trierLots(a,b,auj);
+  const aRecup=L.filter(x=>x.etape==="local").sort(tri),aRapp=L.filter(x=>x.etape==="recupere").sort(tri);
+  const faits=L.filter(x=>x.etape==="rapporte"&&x.rapporteLe&&Date.now()-Date.parse(x.rapporteLe)<2*864e5).sort((a,b)=>String(b.rapporteLe).localeCompare(String(a.rapporteLe)));
+  const mois=auj.slice(0,7),sacsMois=L.filter(x=>x.dateDepot.slice(0,7)===mois).reduce((t,x)=>t+x.nbSacs,0);
+  const nb=l=>pluriel(l.length,"lot","lots")+" · "+sacs(l.reduce((t,x)=>t+x.nbSacs,0));
+  const section=(titre,l,vide)=>`<div class="titre-ligne"><h2>${titre}</h2>${l.length?`<span>${nb(l)}</span>`:""}</div>
+    ${l.length?`<div class="lots">${l.map(x=>cartePartenaire(x,auj)).join("")}</div>`:`<p class="aide" style="margin-bottom:16px">${vide}</p>`}`;
+  redessiner(el,`<div class="ops">${section("À récupérer au local",aRecup,"Rien à récupérer pour l'instant.")}${section("À rapporter",aRapp,"Rien à rapporter pour l'instant.")}
+    ${faits.length?`<div class="titre-ligne"><h2>Rapportés récemment</h2></div><div class="recents" style="margin-bottom:16px">${faits.map(x=>`<div class="ligne-fait"><span><strong>${esc(x.logementNom||"Logement")}</strong> · ${sacs(x.nbSacs)}<br/><span class="aide">${esc(detailEtape(x))}</span></span><button type="button" class="lot-annuler" data-act="p-noter" data-id="${esc(x.id)}" data-etape="recupere">Annuler</button></div>`).join("")}</div>`:""}
+    <section class="ops-mois"><div class="ops-ligne"><span>${esc(libelleMois(mois))}</span><strong>${sacs(sacsMois)} déposés</strong></div></section></div>`);
+}
+async function noterLot(id,etape,ou){
+  const x=partenaire?.lots.find(v=>v.id===id);if(!x)return;
+  let r;try{r=await sb.rpc("linge_noter",{p_id:id,p_etape:etape,p_ou:ou||null});}catch(e){r={error:e};}
+  if(r.error){
+    if(String(r.error.code||"")==="42501"){partenaire.actif=false;renderPartenaire();return;}
+    showToast("⚠ Pas enregistré ("+(String(r.error.code||"")==="P0002"?"lot introuvable ou trop ancien":frError(r.error))+"). Réessayez.","#f75f5f",8000);
+    try{await lireLotsPartenaire();}catch(e){console.error(e);}
+    renderPartenaire();return;
+  }
+  const avant=x.etape,nom=x.logementNom||"le logement";
+  try{await lireLotsPartenaire();}
+  catch(e){
+    // Relecture impossible : l'affichage suit ce qui vient d'être enregistré.
+    const maintenant=new Date().toISOString();
+    Object.assign(x,{etape,recupereLe:etape==="local"?"":(x.recupereLe||maintenant),rapporteLe:etape==="rapporte"?(x.rapporteLe||maintenant):"",
+      rapporteOu:etape==="rapporte"?ou:"",remisA:etape==="rapporte"&&ou==="remis"?partenaire.remise:""});
+  }
+  renderPartenaire();
+  const msg=etape==="recupere"?(avant==="rapporte"?`Annulé : ${nom} est de nouveau « à rapporter »`:`Noté : sacs de ${nom} récupérés ✓`)
+    :etape==="local"?`Annulé : ${nom} est de nouveau « au local »`
+    :ou==="remis"?`Noté : ${nom} remis${partenaire.remise?" à "+partenaire.remise:""} ✓`:`Noté : ${nom} rapporté au local ✓`;
+  showToast(msg);
 }
 
 
@@ -1209,9 +2066,14 @@ async function delLog(id){
 
 // ─── MODAL ────────────────────────────────────────────────────────
 function openModal(type,id=null){
+  // Lot de linge ou frais supprimé entre-temps : rien ne s'ouvre.
+  if(id&&(type==="linge"&&!S.linge.some(x=>x.id===id)||type==="frais"&&!S.frais.some(x=>x.id===id)))return;
+  // Linge ou frais pas chargés : pas de fiche, l'enregistrement échouerait ou resterait invisible.
+  if((type==="linge"||type==="frais")&&!opsDispo[type]){showToast(type==="linge"?"⚠ Le linge n'a pas pu être chargé : rechargez la page.":"⚠ Les frais n'ont pas pu être chargés : rechargez la page.","#f7a94f",8000);return;}
   const suite=type==="mission"&&!id?suiteFiche:null;suiteFiche=null;
   mType=type;eId=id;
   const title=document.getElementById("modal-title"),body=document.getElementById("modal-body");
+  if(type==="linge"||type==="frais"){const s=!id&&suiteOps?.type===type?suiteOps:null;suiteOps=null;ficheOps(type,id,s);}
   if(type==="mission"){
     const m=id?S.missions.find(x=>x.id===id):null;
     title.textContent=m?"Modifier la mission":"Nouvelle mission";
@@ -1667,9 +2529,17 @@ async function saveLog(){
   // Nom, adresse et code figurent dans les rendez-vous : s'ils changent, les missions à venir sont à mettre à jour.
   const change=ancien&&(ancien.nom!==l.nom||ancien.adresse!==l.adresse||ancien.codeAcces!==l.codeAcces);
   const n=change?await marquerAFaire(S.missions.filter(m=>m.logementId===l.id&&m.date>=jourLocal()&&m.gcalEventId)):0;
+  // Le partenaire voit le nom recopié sur les lots de linge : il suit le nom du logement.
+  const nouveau=String(l.nom).slice(0,200);let ko="";
+  if(editId&&opsDispo.linge&&S.linge.some(x=>x.logementId===l.id&&x.logementNom!==nouveau)){
+    const r=await dbTry(sb.from("linge").update({logement_nom:nouveau}).eq("logement_id",l.id));
+    if(r.ok)S.linge=S.linge.map(x=>x.logementId===l.id?{...x,logementNom:nouveau}:x);
+    else{console.error("Nom du logement sur le linge :",r.err||r.msg);ko=" · ⚠ le partenaire voit encore l'ancien nom sur le linge : enregistrez le logement à nouveau plus tard";}
+  }
   render();
-  if(n<0)showToast("Logement enregistré ✓ · ⚠ les rendez-vous n'ont pas pu être marqués « à mettre à jour » : modifiez ses missions à venir une par une","#f7a94f",12000);
-  else if(n>0)showToast(`Logement enregistré ✓ · ${n} rendez-vous à mettre à jour dans les agendas : bouton « Tout mettre à jour »`,"#f7a94f",9000);
+  if(n<0)showToast("Logement enregistré ✓ · ⚠ les rendez-vous n'ont pas pu être marqués « à mettre à jour » : modifiez ses missions à venir une par une"+ko,"#f7a94f",12000);
+  else if(n>0)showToast(`Logement enregistré ✓ · ${n} rendez-vous à mettre à jour dans les agendas : bouton « Tout mettre à jour »`+ko,"#f7a94f",9000);
+  else if(ko)showToast("Logement enregistré ✓"+ko,"#f7a94f",10000);
   else showToast("Logement enregistré ✓");
 }
 
@@ -1677,11 +2547,14 @@ async function saveLog(){
 function exportData(){
   // « missionsConnues » : pour archive. L'import ne les reprend pas : ce que les prestataires ont reçu
   // ne dépend pas de la sauvegarde. Après un import, le bandeau des récapitulatifs montre ce qui diffère, à envoyer ou non.
-  const data={prests:S.prests,logs:S.logs,missions:S.missions,missionsConnues:S.connues,exportDate:new Date().toISOString()};
+  // Frais et linge : seulement s'ils ont pu être lus (sinon la sauvegarde ferait croire qu'il n'y en a pas).
+  const data={prests:S.prests,logs:S.logs,missions:S.missions,missionsConnues:S.connues,...(opsDispo.frais?{frais:S.frais}:{}),...(opsDispo.linge?{linge:S.linge}:{}),exportDate:new Date().toISOString()};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");
   a.href=url;a.download=`conciergerie-${new Date().toLocaleDateString("fr-FR").replace(/\//g,"-")}.json`;a.click();URL.revokeObjectURL(url);
-  showToast("💾 Sauvegarde téléchargée ✓");
+  const manque=!opsDispo.frais&&!opsDispo.linge?"les frais ni le linge, qui n'ont pas pu être chargés":!opsDispo.frais?"les frais, qui n'ont pas pu être chargés":!opsDispo.linge?"le linge, qui n'a pas pu être chargé":"";
+  if(!manque)showToast("💾 Sauvegarde téléchargée ✓");
+  else showToast("💾 Sauvegarde téléchargée ✓ · ⚠ sans "+manque+" : rechargez la page puis recommencez","#f7a94f",10000);
 }
 function importData(input){
   if(envoiOccupe()){input.value="";return;}
@@ -1692,7 +2565,8 @@ function importData(input){
       const data=JSON.parse(e.target.result);
       if(!data.prests||!data.logs||!data.missions)throw new Error();
       if(!Array.isArray(data.prests)||!Array.isArray(data.logs)||!Array.isArray(data.missions))throw new Error();
-      if(!confirm(`Importer cette sauvegarde ?\n${data.prests.length} prestataires, ${data.logs.length} logements, ${data.missions.length} missions.\n\nLes éléments du fichier seront ajoutés, ou remplaceront ceux qui ont le même identifiant. Rien d'autre ne sera effacé.`))return;
+      const fraisF=Array.isArray(data.frais)?data.frais:[],lingeF=Array.isArray(data.linge)?data.linge:[];
+      if(!confirm(`Importer cette sauvegarde ?\n${data.prests.length} prestataires, ${data.logs.length} logements, ${data.missions.length} missions${fraisF.length||lingeF.length?`, ${fraisF.length} frais, ${lingeF.length} lots de linge`:""}.\n\nLes éléments du fichier seront ajoutés, ou remplaceront ceux qui ont le même identifiant. Rien d'autre ne sera effacé.${fraisF.length||lingeF.length?" Un frais déjà refacturé ou un lot de linge plus avancé dans la base le reste.":""}`))return;
       if(envoiOccupe())return;
       let ok=true,recharge=true,aVerifier=0;
       // Pendant l'import, aucun récapitulatif ne peut partir.
@@ -1721,6 +2595,23 @@ function importData(input){
         if(notes.length)ok=await dbWrite(sb.from("gcal_a_supprimer").insert(notes),"Import des missions",false,"Les prestataires et les logements ont été importés, les missions non.");
         lignes.forEach(l=>toucher(l.id));
         if(ok)ok=await dbWrite(sb.from("missions").upsert(lignes),"Import des missions",false,"Les prestataires et les logements ont été importés, les missions non.");
+      }
+      if(ok&&(fraisF.length||lingeF.length)){
+        // Une sauvegarde plus ancienne ne défait ni une refacturation, ni une étape notée par le partenaire.
+        let fb=[],lb=[];
+        try{[fb,lb]=await Promise.all([fraisF.length?toutLire("frais"):[],lingeF.length?toutLire("linge"):[]]);}
+        catch(e){console.error("Import des frais et du linge",e);showToast("⚠ Import des frais et du linge : échec ("+frError(e)+"). Le reste a été importé, les frais et le linge non.","#f75f5f",8000);ok=false;}
+        if(ok&&fraisF.length){
+          const dates=new Map(fb.filter(r=>r.refacture_le).map(r=>[r.id,r.refacture_le]));
+          const lignes=fraisF.map(fraisVersLigne).map(r=>r.a_refacturer&&!r.refacture_le&&dates.has(r.id)?{...r,refacture_le:dates.get(r.id)}:r);
+          ok=await dbWrite(sb.from("frais").upsert(lignes),"Import des frais",false,"Le reste a été importé, les frais et le linge non.");
+        }
+        if(ok&&lingeF.length){
+          const RANG={local:0,recupere:1,rapporte:2},base=new Map(lb.map(r=>[r.id,r]));
+          const lignes=lingeF.map(lotVersLigne).map(r=>{const b=base.get(r.id);if(!b||(RANG[b.etape]??0)<=(RANG[r.etape]??0))return r;
+            return{...r,etape:b.etape,recupere_le:b.recupere_le??null,rapporte_le:b.rapporte_le??null,rapporte_ou:b.rapporte_ou??null,remis_a:b.remis_a??""};});
+          ok=await dbWrite(sb.from("linge").upsert(lignes),"Import du linge",false,"Le reste a été importé, le linge non.");
+        }
       }
       // On réaffiche ce que contient vraiment la base, pas le fichier.
       try{await loadFromSB();}catch(e){recharge=false;if(ok)showToast("⚠ Import fait, mais l'affichage n'a pas pu être rafraîchi ("+frError(e)+"). Rechargez la page.","#f75f5f",8000);}
@@ -2427,7 +3318,7 @@ localStorage.removeItem("conc_auth"); // ancien témoin de l'ancien mot de passe
     sessionStorage.removeItem("recup_mdp");recoveryMode=false;
     showLogin("Ce lien a expiré ou a déjà servi. Redemandez-en un avec « Mot de passe oublié ? ».");return;
   }
-  if(recoveryMode){sessionStorage.setItem("recup_mdp","1");showNewPasswordForm();return;}
+  if(recoveryMode){sessionStorage.setItem("recup_mdp",bienvenue?"invite":"1");showNewPasswordForm();return;}
   if(session){await startApp();return;}
   showLogin();
 })();

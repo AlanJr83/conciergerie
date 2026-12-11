@@ -295,3 +295,55 @@ La fiche d'une mission existante ne change pas, sauf l'ordre « Logement » puis
 - Affichage vérifié à 320, 390 et 1280 pixels de large, sans débordement.
 
 **Retour en arrière :** remettre en ligne la page du planning (`conciergerie.html` de 935afef). Rien à faire dans la base ni dans EmailJS.
+
+**Mise en ligne :** demande de fusion n° 9, en fusion ordinaire (32faf1f), avec l'accord du propriétaire. La page servie est identique, octet pour octet, à la version essayée (empreinte 3a766eea…). Vérifiée en ligne avec la session du gérant, sans rien enregistrer : la fiche se pré-remplit correctement pour les 6 logements essayés.
+
+## 11 décembre 2026 : lot 5, Rivage Opérations (linge et frais)
+
+Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur la branche `claude/operations`.
+
+**Nom et barre du bas :**
+- L'appli s'appelle « Rivage Opérations » (onglet du navigateur, écran de connexion, en-tête).
+- Barre du bas : Missions · Linge · Frais · Récap. Prestataires et Logements s'ouvrent depuis le menu « ⋯ ».
+- Les bandeaux des ménages (récapitulatifs à envoyer, agendas) restent dans Missions, Récap, Prestataires et Logements ; ils ne s'affichent pas dans Linge et Frais.
+
+**Linge (gérant) :**
+- Trois compteurs : au local, chez le partenaire, en retard. Les lots en cours, les retards d'abord et en rouge ; les lots rapportés ces 30 derniers jours, repliés.
+- Total du mois (sacs et euros), pour comparer avec la facture du partenaire.
+- Fiche « Linge à traiter » : logements des ménages d'hier et d'aujourd'hui en un clic, ou recherche ; nombre de sacs de 10 kg (− et +, de 1 à 99) ; prix par sac (30 € par défaut, modifiable) et total ; date de dépôt (aujourd'hui) ; date de retour proposée : veille de l'arrivée des prochains locataires notée dans le ménage du logement le plus proche du dépôt (3 jours au plus), jamais avant le dépôt, sinon vide ; note pour le partenaire ; « Enregistrer et en ajouter un autre ».
+- Fiche d'un lot existant : étape (au local, récupéré, rapporté au local, remis en main propre) et suppression.
+- Bouton « Couper l'accès » / « Rétablir l'accès » du partenaire.
+
+**Partenaire blanchisserie :**
+- Un compte à part, invité par le gérant. Il ne voit qu'un écran « Blanchisserie » : « À récupérer au local » (bouton « J'ai récupéré les sacs ») et « À rapporter » (« Rapporté au local » ou « Remis à … »), avec annulation d'une erreur de doigt pendant 2 jours, et le nombre de sacs du mois.
+- Ni prix, ni adresse, ni code, ni frais : la base ne lui donne que le nom du logement recopié sur le lot. Il n'a aucune règle d'accès aux tables ; il passe par deux fonctions de la base qui vérifient son accès à chaque appel.
+- Accès coupé : écran « Votre accès est suspendu », plus rien de lisible ni de modifiable.
+- Le lien d'invitation ouvre « Bienvenue ! Choisissez votre mot de passe », puis l'écran Blanchisserie.
+
+**Frais :**
+- Trois gros boutons : Passage, Achat, Sous-traitance. Mois par mois, « À refacturer » ou « Tout le mois », total à refacturer, regroupé par logement, bouton « Marquer refacturé » (avec confirmation, annulable depuis la fiche du frais). Les frais d'autres mois encore à refacturer sont signalés.
+- Fiches : type modifiable ; logements récents en un clic ; date (aujourd'hui) ; montant (vide par défaut, aucun tarif de passage n'ayant été donné) ; achat : article et lieu ; sous-traitance : métier (Plombier, Électricien, Électroménager, Serrurier, Chauffagiste, Autre), artisan et motif ; passage : motif ; lieux et artisans déjà utilisés proposés ; case « À refacturer au propriétaire » cochée par défaut ; « Enregistrer et en ajouter un autre » (garde le type, le logement et la date).
+- Fichier du mois pour un tableur (une ligne par frais, total, dont à refacturer), formules neutralisées.
+
+**Sauvegardes :** l'export contient aussi les frais et le linge (seulement s'ils ont pu être lus, sinon un avertissement qui dit lequel manque) ; l'import les restaure, sans défaire une refacturation ni une étape plus avancée déjà notée dans la base. L'accès du partenaire n'est pas dans la sauvegarde : après une remise à zéro de la base, l'inviter de nouveau.
+
+**Base (fichiers `lot-5-*.sql`) :** uniquement des ajouts : tables `frais`, `linge`, `acces`, une règle « gerant seulement » sur chacune, trois fonctions (`mon_role`, `linge_partenaire`, `linge_noter`) interdites aux anonymes, et un garde-fou final qui annule tout si la base n'est pas restée fermée. L'identifiant du gérant est relu dans la règle des missions. Si ces ajouts manquent, la page marche comme avant pour le gérant ; seuls Linge et Frais affichent « Cet onglet n'a pas pu être chargé ».
+
+**Essais sur la base d'essai** (projet « appli-menages-essai », jamais la vraie base) :
+- `lot-5-ajouts.sql` passé, garde-fou compris ; `lot-5-essai-acces.sql` : 40 vérifications de droits sur 40 (partenaire, partenaire coupé, compte inconnu, gérant, anonyme), tout annulé ensuite ; tables et fonctions refusées à un visiteur anonyme (HTTP 401) ; `lot-5-verifier.sql` : « oui » partout.
+- `lot-5-annuler.sql` passé : tables et fonctions retirées, les cinq anciennes règles intactes. Puis, après les corrections de la relecture : ajouts remis, vérification (« oui » partout, contrôle de l'anonyme renforcé), droits 40 sur 40, annulation (version finale), ajouts remis une dernière fois.
+
+**Relecture indépendante :** aucune fuite de données, aucune injection, droits de la base et calculs d'argent justes. Un point important et dix détails, corrigés et contre-essayés :
+- important : une page du gérant restée ouverte longtemps pouvait, en enregistrant un lot (un sac de plus, une note), remettre « au local » un lot que le partenaire venait de récupérer. Désormais l'étape n'est envoyée que si on l'a changée dans la fiche, et seulement si le lot en est toujours là où on l'a vu ; sinon rien n'est enregistré, la fiche montre l'étape actuelle et garde le reste. Linge et Frais se relisent aussi quand on y revient ou qu'on rouvre l'appli (au plus une fois par minute) ;
+- de même, réenregistrer un frais ne défait plus une refacturation notée sur un autre appareil, et « Marquer refacturé » ne touche qu'aux frais pas encore marqués (et le dit) ;
+- les lots d'un mois passé se déplient sous le total du mois (« Voir les lots du mois ») : on peut les corriger au moment de la facture ;
+- « + Linge » et les fiches ne s'ouvrent plus si le linge ou les frais n'ont pas pu être chargés ;
+- un logement renommé : le nom suit sur les lots de linge, que voit le partenaire ;
+- « Remettre à refacturer » ne perd plus ce qui a été modifié dans la fiche ; date de retour proposée juste au changement d'heure ; message de sauvegarde précis ; `lot-5-verifier.sql` plus strict ; `lot-5-annuler.sql` rappelle de supprimer le compte du partenaire.
+- Laissé tel quel : sur une base sans les ajouts du lot 5, tout compte connecté est pris pour le gérant ; les règles de la base ne lui montrent rien de plus (le compte du partenaire n'existera qu'après les ajouts).
+
+**Essais** sur la page d'essai (fausse base) : 135 vérifications du lot 5 et 60 des corrections (lot périmé, conflit d'étape, lot supprimé entre-temps, panne, relectures, refacturations sur deux appareils, lots du mois, import d'une sauvegarde plus ancienne, logement renommé, changement d'heure), plus les 79 du lot 3, 66 du planning, 98 du récapitulatif et 78 des ajouts rapides : 516 vérifications, aucun échec, aucun piège d'injection déclenché. Affichage vérifié à 320, 390 et 1280 pixels de large, sans débordement, écran du partenaire compris.
+
+**Retour en arrière :** remettre en ligne la page des ajouts rapides (`conciergerie.html` de 32faf1f), puis exécuter `lot-5-annuler.sql` (après un export si des frais ou du linge ont été saisis). Rien à faire dans EmailJS ni dans l'agenda.
+
+**Vraie base, 11 décembre vers 10 h 45 :** avec l'accord du propriétaire et après son export (7 prestataires, 34 logements, 45 missions), `lot-5-ajouts.sql` exécuté (texte identique au fichier essayé, garde-fou passé). `lot-5-verifier.sql` : « oui » partout ; aucun partenaire, aucun frais, aucun lot. Relevé avant et après, en lecture seule : mêmes nombres et mêmes empreintes pour les prestataires, les logements, les missions et les envois connus, donc aucune donnée existante modifiée. Un visiteur anonyme est refusé sur les trois nouvelles tables et les trois fonctions (HTTP 401). La page en ligne n'utilise pas encore ces tables.
