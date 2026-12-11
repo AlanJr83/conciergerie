@@ -2,118 +2,213 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <title>Conciergerie – Gestion des missions</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"/>
 <style>
+/* Couleurs et polices du site de la Conciergerie du Rivage (lot 3) */
+:root{--calcaire:#F5F0E6;--sable:#E7DDCB;--encre:#14313D;--encre-2:#0E2530;--ardoise:#4B6470;--rivage:#7CABD4;--tomette:#944F32;--tomette-clair:#F6E6DD;--vert:#2F6B4F;--blanc:#FFFFFF;--filet:rgba(20,49,61,.14);--filet-fort:rgba(20,49,61,.28);--serif:'Newsreader',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:#0f1117;color:#e8eaf2;font-family:'DM Sans',sans-serif;min-height:100vh;}
-::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-thumb{background:#2a2f45;border-radius:3px;}
-a{text-decoration:none;}
-input,textarea,select{background:#0f1117;border:1px solid #2a2f45;border-radius:8px;padding:10px 14px;color:#e8eaf2;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;width:100%;box-sizing:border-box;transition:border-color .2s;}
-input:focus,textarea:focus,select:focus{border-color:#4f8ef7;}
-textarea{resize:vertical;min-height:80px;}select{cursor:pointer;}select option{background:#1a1d27;}
-label{font-size:12px;color:#8891b0;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:6px;}
-.field{display:flex;flex-direction:column;}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-button{border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s;border:none;}
-button:hover{opacity:.8;}
-.btn-primary{background:#4f8ef7;color:#fff;padding:10px 18px;font-size:14px;}
-.btn-secondary{background:transparent;color:#8891b0;border:1px solid #2a2f45 !important;padding:10px 18px;font-size:14px;}
-.btn-danger{background:transparent;color:#f75f5f;border:1px solid #f75f5f33 !important;padding:6px 12px;font-size:12px;}
-.btn-sm{padding:6px 12px !important;font-size:12px !important;}
-.card{background:#1a1d27;border:1px solid #2a2f45;border-radius:12px;padding:20px;}
-.badge{border-radius:6px;padding:3px 10px;font-size:12px;font-family:'DM Mono',monospace;font-weight:600;}
+[hidden]{display:none !important;}
+html{-webkit-text-size-adjust:100%;}
+body{background:var(--calcaire);color:var(--encre);font-family:var(--sans);font-size:16px;line-height:1.45;min-height:100vh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+a{color:var(--encre);}
+input,textarea,select{background:var(--blanc);border:1px solid var(--filet-fort);border-radius:12px;padding:0 14px;height:48px;color:var(--encre);font-size:16px;font-family:var(--sans);width:100%;transition:border-color .2s;}
+textarea{height:auto;min-height:96px;padding:12px 14px;line-height:1.45;resize:vertical;}
+select{cursor:pointer;}
+input:focus,textarea:focus,select:focus{border-color:var(--encre);outline:none;}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--rivage);outline-offset:2px;}
+label{font-size:14px;font-weight:600;color:var(--encre);display:block;margin-bottom:6px;}
+legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0;}
+fieldset{border:none;}
+.field{display:flex;flex-direction:column;}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;}
+button{border-radius:999px;font-family:var(--sans);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;transition:background-color .15s,border-color .15s;}
+button:disabled{opacity:.55;cursor:default;}
+.btn-primary{background:var(--encre);color:#fff;min-height:44px;padding:0 18px;font-size:15px;}
+.btn-primary:hover:not(:disabled){background:var(--encre-2);}
+.btn-secondary{background:var(--blanc);color:var(--encre);border:1px solid var(--filet-fort);min-height:44px;padding:0 16px;font-size:15px;}
+.btn-secondary:hover:not(:disabled){background:var(--calcaire);}
+.btn-danger{background:transparent;color:var(--tomette);border:1px solid rgba(148,79,50,.45);min-height:44px;padding:0 16px;font-size:15px;}
+.btn-danger:hover:not(:disabled){background:var(--tomette-clair);}
+.btn-danger-plein{background:var(--tomette);color:#fff;min-height:44px;padding:0 18px;font-size:15px;}
+.btn-sm{padding:0 14px;font-size:14px;}
+.btn-icone{width:44px;height:44px;padding:0;background:var(--blanc);color:var(--encre);border:1px solid var(--filet-fort);}
+.card{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:16px;}
+.aide{font-size:14px;color:var(--ardoise);line-height:1.45;font-weight:400;}
+.vide{text-align:center;padding:36px 16px;color:var(--ardoise);display:flex;flex-direction:column;align-items:center;gap:14px;}
+.surtitre{font-size:13px;font-weight:600;color:var(--ardoise);}
+/* Connexion */
 #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
-#login-box{background:#1a1d27;border:1px solid #2a2f45;border-radius:20px;padding:40px;width:100%;max-width:380px;text-align:center;}
-#login-box h1{font-family:'Fraunces',serif;font-size:24px;margin-bottom:6px;}
-#login-box p{color:#8891b0;font-size:14px;margin-bottom:28px;}
+#login-box{background:var(--blanc);border:1px solid var(--filet);border-radius:20px;padding:36px 28px;width:100%;max-width:380px;text-align:center;}
+#login-box h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.15;margin:4px 0 6px;}
+#login-box p{color:var(--ardoise);font-size:15px;margin-bottom:24px;}
 #login-box form{display:flex;flex-direction:column;gap:10px;}
-#login-box input{font-size:16px;}
-#login-err{color:#f75f5f;font-size:13px;display:none;line-height:1.5;}
-#login-info{color:#2dd4a0;font-size:13px;display:none;line-height:1.5;margin-top:12px;}
-.link-btn{background:none;border:none !important;color:#8891b0;font-size:13px;font-weight:500;text-decoration:underline;margin-top:14px;padding:0;}
+#login-err{color:var(--tomette);font-size:14px;display:none;line-height:1.5;}
+#login-info{color:var(--vert);font-size:14px;display:none;line-height:1.5;margin-top:12px;}
+.link-btn{background:none;border:none;color:var(--ardoise);font-size:14px;font-weight:500;text-decoration:underline;margin-top:10px;padding:0 4px;min-height:44px;}
 .spinner-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px;}
-.spinner{width:28px;height:28px;border:3px solid #2a2f45;border-top-color:#4f8ef7;border-radius:50%;animation:spin .8s linear infinite;}
+.spinner{width:28px;height:28px;border:3px solid var(--sable);border-top-color:var(--encre);border-radius:50%;animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
-#header{border-bottom:1px solid #2a2f45;background:#1a1d27;}
-#header-top{max-width:960px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
-#header-top h1{font-family:'Fraunces',serif;font-size:24px;letter-spacing:-.02em;}
-#header-top p{font-size:13px;color:#8891b0;margin-top:2px;}
-#tabs{max-width:960px;margin:0 auto;padding:0 24px;display:flex;gap:4px;flex-wrap:wrap;}
-.tab-btn{background:none;border:none !important;padding:10px 16px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:600;color:#8891b0;border-bottom:2px solid transparent !important;cursor:pointer;border-radius:0;}
-.tab-btn.active{color:#4f8ef7;border-bottom:2px solid #4f8ef7 !important;}
-#main{max-width:960px;margin:0 auto;padding:28px 24px;}
+/* En-tête, menu « ⋯ » et rubriques */
+#header-top{max-width:960px;margin:0 auto;padding:16px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+#header-top h1{font-family:var(--serif);font-weight:600;font-size:clamp(26px,7.5vw,30px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.actions-entete{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.menu-wrap{position:relative;}
+.menu{position:absolute;right:0;top:52px;z-index:900;width:280px;background:var(--blanc);border:1px solid var(--filet);border-radius:16px;box-shadow:0 12px 32px rgba(14,37,48,.18);padding:6px;display:flex;flex-direction:column;}
+.menu-info{font-size:13px;color:var(--ardoise);padding:8px 12px 6px;}
+.menu-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:100%;min-height:52px;padding:6px 12px;margin:0;border-radius:10px;background:none;color:var(--encre);font-size:15px;font-weight:600;text-align:left;cursor:pointer;}
+.menu-item:hover{background:var(--calcaire);}
+.menu-sous{font-size:13px;font-weight:500;color:var(--ardoise);}
+.menu-item.gcal-on .menu-sous{color:var(--vert);}
+.menu-sep{height:1px;background:var(--filet);margin:4px 8px;}
+.menu-item.danger{color:var(--tomette);}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:800;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--blanc);border-top:1px solid var(--filet);padding:4px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));}
+.tab-btn{flex-direction:column;gap:3px;min-height:54px;padding:4px 2px;background:none;border-radius:12px;color:var(--ardoise);font-size:12px;font-weight:600;}
+.tab-btn.active{color:var(--encre);font-weight:700;}
+#main{max-width:960px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-inset-bottom));}
 .tab-panel{display:none;}.tab-panel.active{display:block;}
-.mission-card{display:flex;align-items:flex-start;gap:16px;padding:16px 20px;flex-wrap:wrap;margin-bottom:10px;}
-.mission-date{min-width:52px;text-align:center;flex-shrink:0;}
-.mission-date .dm{font-size:11px;font-family:'DM Mono',monospace;color:#5a6280;text-transform:uppercase;}
-.mission-date .dn{font-size:26px;font-weight:700;line-height:1;}
-.mission-date .dw{font-size:11px;color:#5a6280;}
-.mission-info{flex:1;min-width:180px;}
-.mission-meta{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;}
-.mission-meta span{font-size:12px;color:#5a6280;}
-.mission-meta .cost{color:#f7a94f;font-family:'DM Mono',monospace;font-weight:600;}
-.mission-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
-.prest-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px;}
-.prest-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;}
+@media (min-width:760px){
+  #tabs{position:static;max-width:960px;margin:0 auto;display:flex;gap:4px;padding:0 16px;background:none;border-top:none;border-bottom:1px solid var(--filet);}
+  .tab-btn{flex-direction:row;gap:8px;min-height:48px;padding:0 14px;border-radius:0;border-bottom:2px solid transparent;font-size:15px;}
+  .tab-btn.active{border-bottom-color:var(--encre);}
+  #main{padding:20px 16px 48px;}
+}
+/* Bandeaux des récapitulatifs et des agendas */
+#recap-alerte,#gcal-alerte{display:none;flex-direction:column;align-items:stretch;gap:10px;border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.4;}
+#recap-alerte{background:var(--sable);color:var(--encre);}
+#gcal-alerte{background:var(--tomette-clair);border:1px solid rgba(148,79,50,.3);color:#5E2F1D;}
+.alerte-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.alerte-actions button{flex:1 1 auto;}
+.urgent{color:var(--tomette);}
+@media (min-width:760px){#recap-alerte,#gcal-alerte{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;}.alerte-actions{flex-wrap:nowrap;flex-shrink:0;}.alerte-actions button{flex:0 0 auto;}}
+/* Filtres et missions */
+#filtres{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 8px;scrollbar-width:none;}
+#filtres::-webkit-scrollbar{display:none;}
+.puce-filtre{flex-shrink:0;min-height:44px;padding:0 16px;background:var(--blanc);color:var(--encre);border:1px solid var(--filet-fort);font-size:15px;gap:8px;}
+.puce-filtre[aria-pressed="true"]{background:var(--encre);color:#fff;border-color:var(--encre);}
+#filter-log{flex-shrink:0;width:auto;max-width:170px;text-overflow:ellipsis;height:44px;border-radius:999px;padding:0 34px 0 16px;font-weight:600;font-size:15px;-webkit-appearance:none;appearance:none;background:var(--blanc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2314313D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;}
+#filter-log.actif{border:2px solid var(--encre);}
+.point{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block;}
+.groupe{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.groupe-titre{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px;font-weight:400;}
+.groupe-titre strong{font-family:var(--serif);font-weight:600;font-size:22px;}
+.groupe-titre span{font-size:14px;color:var(--ardoise);}
+.mission-card{display:flex;gap:12px;align-items:flex-start;justify-content:flex-start;width:100%;text-align:left;padding:14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;color:var(--encre);font-weight:400;font-size:16px;line-height:1.3;}
+.mission-card:hover{border-color:var(--filet-fort);}
+.mission-card.passee{background:#FBF8F2;}
+.mc-heure{width:46px;flex-shrink:0;font-weight:700;font-variant-numeric:tabular-nums;}
+.mc-corps{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.mc-nom{font-weight:600;}
+.mc-ligne{font-size:14px;line-height:1.35;color:var(--ardoise);overflow-wrap:anywhere;}
+.mc-puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.puce{min-height:26px;padding:2px 10px;border-radius:13px;background:var(--calcaire);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.puce-annonce{background:var(--sable);}
+.puce-alerte{background:var(--tomette-clair);color:var(--tomette);}
+.puce-discrete{min-height:26px;padding:0 4px;font-size:13px;color:var(--ardoise);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.chevron{flex-shrink:0;margin-top:2px;color:var(--ardoise);transition:transform .15s;}
+.mc-infos{font-size:14px;line-height:1.4;color:var(--encre);margin-top:2px;overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.mc-infos strong{font-weight:700;}
+.recents{display:flex;flex-direction:column;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;overflow:hidden;}
+.ligne-recente{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:8px 14px;background:none;border-radius:0;border-top:1px solid var(--filet);color:var(--ardoise);font-size:15px;font-weight:400;text-align:left;}
+.ligne-recente:first-child{border-top:none;}
+.ligne-recente:hover{background:var(--calcaire);}
+.lr-jour{width:58px;flex-shrink:0;font-weight:600;color:var(--encre);}
+.lr-heure{width:44px;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.lr-texte{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bouton-passees{width:100%;min-height:48px;border:1px dashed rgba(20,49,61,.3);border-radius:14px;background:transparent;color:var(--ardoise);padding:0 14px;justify-content:space-between;font-size:15px;margin:6px 0 16px;}
+.bouton-passees[aria-expanded="true"] .chevron{transform:rotate(90deg);}
+.passees{margin-bottom:22px;padding-bottom:6px;border-bottom:1px solid var(--filet);}
+.statut-badge{border-radius:13px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap;}
+.s-avenir{background:#E3EDF6;color:#24557F;}
+.s-confirmee{background:var(--sable);color:var(--encre);}
+.s-terminee{background:#E2EFE6;color:var(--vert);}
+/* Prestataires et logements */
+.prest-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;}
+.prest-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;color:var(--encre);}
+.prest-infos{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px;}
+.nom-fort{font-weight:600;font-size:16px;}
+.etat-ok{font-size:13px;color:var(--vert);display:inline-flex;align-items:center;gap:4px;}
+.etat-alerte{font-size:13px;color:var(--tomette);}
+.carte-actions{display:flex;gap:8px;flex-wrap:wrap;}
+#cherche-log{margin-bottom:12px;}
 .log-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));}
-.log-code{background:#0f1117;border-radius:6px;padding:6px 10px;font-family:'DM Mono',monospace;font-size:13px;color:#f7a94f;margin-bottom:8px;}
-#modal-overlay{position:fixed;inset:0;background:#00000088;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.log-card{display:flex;flex-direction:column;gap:6px;}
+.log-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.log-code{background:var(--calcaire);border-radius:10px;padding:8px 12px;font-size:14px;overflow-wrap:anywhere;}
+.log-code strong{font-weight:600;}
+.log-notes{font-size:14px;color:var(--ardoise);font-style:italic;}
+.log-card .carte-actions{margin-top:6px;}
+.info-box{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:18px;margin-top:20px;}
+.info-box h4{font-family:var(--serif);font-weight:600;font-size:19px;margin-bottom:8px;}
+.info-box p{font-size:14px;color:var(--ardoise);line-height:1.65;}
+.info-box strong{color:var(--encre);}
+/* Fenêtres (fiche mission, confirmations…) */
+#modal-overlay{position:fixed;inset:0;background:rgba(14,37,48,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
 #modal-overlay.open{display:flex;}
-#modal-box{background:#1a1d27;border:1px solid #2a2f45;border-radius:16px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;}
-#modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-#modal-header h3{font-family:'Fraunces',serif;font-size:20px;}
-#modal-close{background:none;border:none !important;color:#8891b0;font-size:20px;cursor:pointer;padding:0;}
+#modal-box{background:var(--calcaire);border-radius:20px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:0 20px 24px;}
+#modal-header{position:sticky;top:0;z-index:2;background:var(--calcaire);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px;}
+#modal-header h3{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;}
+#modal-close{width:44px;height:44px;flex-shrink:0;padding:0;background:var(--blanc);border:1px solid var(--filet-fort);color:var(--encre);}
 .modal-form{display:flex;flex-direction:column;gap:14px;}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
-.color-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
-.color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border .15s;}
-.color-dot.sel{border-color:white;}
-#toast{position:fixed;top:20px;right:20px;z-index:2000;border-radius:10px;padding:12px 20px;font-weight:600;font-size:14px;display:none;}
-.info-box{background:#1e2d4d;border:1px solid #4f8ef733;border-radius:12px;padding:20px;margin-top:24px;}
-.info-box h4{color:#7aaeff;font-family:'Fraunces',serif;margin-bottom:8px;}
-.info-box p{font-size:13px;color:#8891b0;line-height:1.7;}
-.empty{text-align:center;padding:48px;}.empty-icon{font-size:40px;margin-bottom:12px;}
-#filter-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap;}
-#filter-sel{background:#1a1d27;border:1px solid #2a2f45;border-radius:8px;padding:8px 12px;color:#e8eaf2;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;width:auto;min-width:180px;}
-.statut-badge{border-radius:6px;padding:3px 8px;font-size:11px;font-family:'DM Mono',monospace;font-weight:600;}
-.s-avenir{background:#4f8ef722;color:#4f8ef7;border:1px solid #4f8ef744;}
-.s-confirmee{background:#f7a94f22;color:#f7a94f;border:1px solid #f7a94f44;}
-.s-terminee{background:#2dd4a022;color:#2dd4a0;border:1px solid #2dd4a044;}
-.recap-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:24px;}
-.recap-card{background:#1a1d27;border:1px solid #2a2f45;border-radius:12px;padding:20px;}
-.recap-line{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a2f4533;font-size:13px;}
-.recap-line:last-child{border-bottom:none;}
-.recap-total{font-weight:700;color:#f7a94f;font-family:'DM Mono',monospace;}
-.month-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
-.month-btn{background:#1a1d27;border:1px solid #2a2f45 !important;border-radius:8px;padding:6px 14px;font-size:13px;color:#8891b0;cursor:pointer;}
-.month-btn.active{background:#4f8ef722;color:#4f8ef7;border-color:#4f8ef744 !important;}
-.kpi-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:24px;}
-.kpi-card{background:#1a1d27;border:1px solid #2a2f45;border-radius:12px;padding:16px;text-align:center;}
-.cal-ok{font-size:10px;color:#2dd4a0;font-family:'DM Mono',monospace;}
-.cal-afaire{font-size:10px;color:#f7a94f;font-family:'DM Mono',monospace;font-weight:600;}
-.cal-sans{font-size:10px;color:#5a6280;font-family:'DM Mono',monospace;}
-#btn-gcal.gcal-on{background:#2dd4a022 !important;color:#2dd4a0 !important;border-color:#2dd4a044 !important;}
-#recap-alerte{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#4f8ef714;border:1px solid #4f8ef755;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px;color:#a9c4fb;}
-.cal-mail{font-size:10px;color:#4f8ef7;font-family:'DM Mono',monospace;font-weight:600;}
-.recap-bloc{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #2a2f45;border-radius:10px;}
-.recap-bloc summary{cursor:pointer;font-size:12px;color:#8891b0;}
-.apercu-email{white-space:pre-wrap;font-size:12px;line-height:1.5;color:#b6bdd6;background:#0f1117;border:1px solid #2a2f45;border-radius:8px;padding:10px;margin-top:6px;max-height:260px;overflow:auto;}
-#gcal-alerte{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f7a94f14;border:1px solid #f7a94f55;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#f7c48a;}
-.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#b6bdd6;cursor:pointer;line-height:1.4;text-transform:none;letter-spacing:normal;font-family:'DM Sans',sans-serif;font-weight:400;}
-.check input{width:auto;margin-top:2px;accent-color:#4f8ef7;}
-.btn-danger-plein{background:#f75f5f;color:#fff;padding:10px 18px;font-size:14px;}
-.liste-agenda{display:flex;flex-direction:column;gap:6px;font-size:13px;}
-.liste-agenda div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#0f1117;border:1px solid #2a2f45;border-radius:8px;}
+.modal-sous{font-size:15px;color:var(--ardoise);margin-top:-6px;}
+.bloc{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;}
+.bloc h4{font-family:var(--serif);font-weight:600;font-size:20px;}
+.etat-agenda{display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--filet);font-size:14px;color:var(--ardoise);}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px;}
+.zone-suppression{border-top:1px solid var(--filet);padding-top:16px;margin-top:8px;display:flex;flex-direction:column;gap:8px;}
+.zone-suppression button{width:100%;}
+.zone-suppression p{text-align:center;}
+@media (max-width:600px){
+  #modal-overlay{padding:0;align-items:stretch;}
+  #modal-box{max-width:none;max-height:none;height:100%;border-radius:0;padding:0 16px calc(24px + env(safe-area-inset-bottom));}
+  .modal-actions{flex-direction:column-reverse;}
+  .modal-actions button{width:100%;}
+}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:15px;font-weight:600;color:var(--encre);cursor:pointer;line-height:1.4;margin:0;}
+.check input{width:24px;height:24px;flex-shrink:0;margin:0;padding:0;accent-color:var(--encre);}
+.check .aide{display:block;margin-top:6px;}
+.color-picker{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
+.color-dot{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--blanc);box-shadow:0 0 0 1px var(--filet-fort);}
+.color-dot.sel{box-shadow:0 0 0 3px var(--encre);}
+.recap-bloc{display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;}
+.recap-bloc summary{cursor:pointer;font-size:14px;color:var(--ardoise);padding:6px 0;}
+.apercu-email{white-space:pre-wrap;font-size:13px;line-height:1.5;color:var(--encre);background:var(--calcaire);border:1px solid var(--filet);border-radius:10px;padding:10px;margin-top:6px;max-height:260px;overflow:auto;}
+.liste-agenda{display:flex;flex-direction:column;gap:6px;font-size:14px;}
+.liste-agenda div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--calcaire);border:1px solid var(--filet);border-radius:10px;}
 .liste-agenda button{white-space:nowrap;flex-shrink:0;}
+/* Messages */
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));z-index:2000;pointer-events:none;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;line-height:1.4;display:none;box-shadow:0 10px 28px rgba(14,37,48,.25);}
+#modal-title:focus{outline:none;}
+#toast.ton-ok,#toast.ton-info{background:var(--encre);color:#fff;}
+#toast.ton-alerte{background:var(--tomette-clair);color:#5E2F1D;border:1px solid rgba(148,79,50,.45);}
+#toast.ton-grave{background:var(--tomette);color:#fff;}
+@media (min-width:760px){#toast{left:auto;right:20px;top:20px;max-width:420px;}}
+/* Récapitulatif du mois */
+.month-selector{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding:2px 2px 4px;scrollbar-width:none;}
+.month-selector::-webkit-scrollbar{display:none;}
+.month-btn{flex-shrink:0;min-height:44px;background:var(--blanc);border:1px solid var(--filet-fort);padding:0 16px;font-size:15px;color:var(--encre);}
+.month-btn.active{background:var(--encre);color:#fff;border-color:var(--encre);}
+.kpi-grid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px;}
+.kpi-card{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:14px 8px;text-align:center;}
+.kpi-val{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.1;}
+.kpi-lib{font-size:13px;color:var(--ardoise);margin-top:4px;}
+.titre-section{font-family:var(--serif);font-weight:600;font-size:22px;margin-bottom:12px;}
+.recap-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
+.recap-card{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:16px;}
+.recap-card h4{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:16px;}
+.recap-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--filet);font-size:14px;}
+.recap-line:last-child{border-bottom:none;}
+.recap-total{font-weight:700;font-variant-numeric:tabular-nums;}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}.spinner{animation-duration:2.4s;}}
 </style>
 </head>
 <body>
 
 <div id="login-screen">
   <div id="login-box">
-    <div style="font-size:48px;margin-bottom:16px">🏡</div>
-    <h1>Conciergerie</h1>
+    <div class="surtitre">Conciergerie du Rivage</div>
+    <h1>Planning des ménages</h1>
     <p id="login-intro">Accès privé — connectez-vous</p>
     <form id="login-form" style="display:none">
       <input type="email" id="login-email" placeholder="Adresse e-mail" autocomplete="username" required/>
@@ -131,68 +226,69 @@ button:hover{opacity:.8;}
     <button type="button" class="link-btn" id="forgot-btn" style="display:none">Mot de passe oublié ?</button>
     <div id="login-loading" class="spinner-wrap">
       <div class="spinner"></div>
-      <p style="font-size:13px;color:#8891b0">Chargement des données...</p>
+      <p class="aide">Chargement des données…</p>
     </div>
   </div>
 </div>
 
 <div id="app" style="display:none">
-  <div id="toast"></div>
-  <div id="header">
+  <div id="toast" role="status" aria-live="polite"></div>
+  <header id="header">
     <div id="header-top">
-      <div>
-        <h1>🏡 Conciergerie</h1>
-        <p>Gestion des missions & calendriers prestataires</p>
+      <div style="min-width:0">
+        <div class="surtitre">Conciergerie du Rivage</div>
+        <h1 id="titre-onglet">Missions</h1>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <span id="b-missions" class="badge" style="background:#4f8ef722;color:#4f8ef7;border:1px solid #4f8ef744"></span>
-        <span id="b-prests" class="badge" style="background:#2dd4a022;color:#2dd4a0;border:1px solid #2dd4a044"></span>
-        <button id="btn-gcal" onclick="connectGoogle()" title="Se connecter à Google Agenda" style="background:#1a73e822;color:#4f9ef8;border:1px solid #1a73e844 !important;padding:6px 12px;font-size:12px;font-weight:600;border-radius:8px">🔗 Google Agenda</button>
-        <button class="btn-secondary btn-sm" onclick="exportData()">💾 Exporter</button>
-        <label class="btn-secondary btn-sm" style="cursor:pointer;padding:6px 12px;font-size:12px;border:1px solid #2a2f45;border-radius:8px;color:#8891b0;font-weight:600">📂 Importer<input type="file" accept=".json" style="display:none" onchange="importData(this)"/></label>
-        <button class="btn-secondary btn-sm" onclick="doLogout()" title="Se déconnecter de cet appareil">🚪 Déconnexion</button>
+      <div class="actions-entete">
+        <button type="button" class="btn-primary" id="btn-nouveau" aria-label="Nouvelle mission" onclick="nouvelElement()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="btn-nouveau-txt">Mission</span></button>
+        <div class="menu-wrap">
+          <button type="button" class="btn-icone" id="btn-menu" aria-label="Plus d'actions : agenda, sauvegardes, déconnexion" aria-haspopup="true" aria-expanded="false" aria-controls="menu-plus" onclick="basculerMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          <div class="menu" id="menu-plus" hidden>
+            <div class="menu-info"><span id="b-missions"></span> · <span id="b-prests"></span></div>
+            <button type="button" class="menu-item" id="btn-gcal" onclick="fermerMenu();connectGoogle()" title="Se connecter à Google Agenda">Google Agenda<span class="menu-sous" id="gcal-etat">Se connecter</span></button>
+            <button type="button" class="menu-item" onclick="fermerMenu();exportData()">Exporter une sauvegarde<span class="menu-sous">Fichier à garder en lieu sûr</span></button>
+            <label class="menu-item" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click();}">Importer une sauvegarde<span class="menu-sous">Ajoute ou remplace des éléments</span><input type="file" id="import-fichier" accept=".json" style="display:none" onchange="fermerMenu();importData(this)"/></label>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-item danger" onclick="fermerMenu();doLogout()" title="Se déconnecter de cet appareil">Se déconnecter</button>
+          </div>
+        </div>
       </div>
     </div>
-    <div id="tabs">
-      <button class="tab-btn active" onclick="showTab('missions',this)">📅 Missions</button>
-      <button class="tab-btn" onclick="showTab('prests',this)">👤 Prestataires</button>
-      <button class="tab-btn" onclick="showTab('logs',this)">🏡 Logements</button>
-      <button class="tab-btn" onclick="showTab('recap',this)">💶 Récapitulatif</button>
-    </div>
-  </div>
-  <div id="main">
+  </header>
+  <nav id="tabs" aria-label="Rubriques">
+    <button type="button" class="tab-btn active" aria-current="page" onclick="showTab('missions',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Missions</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('prests',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg><span>Prestataires</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('logs',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Logements</span></button>
+    <button type="button" class="tab-btn" onclick="showTab('recap',this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Récapitulatif</span></button>
+  </nav>
+  <main id="main">
     <div id="recap-alerte" role="status"></div>
     <div id="gcal-alerte" role="status"></div>
     <div id="tab-missions" class="tab-panel active">
-      <div id="filter-bar">
-        <select id="filter-sel" onchange="renderMissions()"><option value="all">Tous les prestataires</option></select>
-        <button class="btn-primary" onclick="openModal('mission')">+ Nouvelle mission</button>
+      <div id="filtres" role="group" aria-label="Filtres">
+        <select id="filter-log" aria-label="Filtrer par logement" onchange="filtreLog=this.value;renderFiltres();renderMissions()"></select>
+        <div id="filter-chips" style="display:contents"></div>
       </div>
       <div id="list-missions"></div>
     </div>
     <div id="tab-prests" class="tab-panel">
-      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
-        <button class="btn-primary" onclick="openModal('prest')">+ Ajouter un prestataire</button>
-      </div>
       <div id="list-prests"></div>
-      <div class="info-box"><h4>💡 Agendas des prestataires</h4><p>1. Renseignez l'<strong style="color:#e8eaf2">ID de l'agenda Google</strong> dans chaque fiche prestataire. L'agenda doit être partagé avec votre compte Google, avec le droit de modifier les événements.<br/>2. Créez une mission : le rendez-vous s'ajoute dans son agenda.<br/>3. La connexion à Google est demandée toute seule quand il le faut : une petite fenêtre Google s'ouvre, puis se referme.<br/>4. Si un agenda n'a pas pu être mis à jour, un bandeau orange l'indique : le bouton « Tout mettre à jour » rattrape tout.<br/>5. Les e-mails aux prestataires partent groupés : un bandeau bleu « Récapitulatifs à envoyer » apparaît, et le bouton « Envoyer les récapitulatifs » envoie un seul e-mail par prestataire, qui regroupe tout.</p></div>
+      <div class="info-box"><h4>Agendas des prestataires</h4><p>1. Renseignez l'<strong>identifiant de l'agenda Google</strong> dans chaque fiche prestataire. L'agenda doit être partagé avec votre compte Google, avec le droit de modifier les événements.<br/>2. Créez une mission : le rendez-vous s'ajoute dans son agenda.<br/>3. La connexion à Google est demandée toute seule quand il le faut : une petite fenêtre Google s'ouvre, puis se referme.<br/>4. Si un agenda n'a pas pu être mis à jour, le bandeau « Agendas des prestataires » l'indique : le bouton « Tout mettre à jour » rattrape tout.<br/>5. Les e-mails aux prestataires partent groupés : le bandeau « Récapitulatifs à envoyer » apparaît, et le bouton « Envoyer les récapitulatifs » envoie un seul e-mail par prestataire, qui regroupe tout.</p></div>
     </div>
     <div id="tab-logs" class="tab-panel">
-      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
-        <button class="btn-primary" onclick="openModal('log')">+ Ajouter un logement</button>
-      </div>
+      <input type="search" id="cherche-log" placeholder="Rechercher un logement (nom, adresse…)" aria-label="Rechercher un logement" autocomplete="off" oninput="renderLogs()"/>
       <div id="list-logs" class="log-grid"></div>
     </div>
     <div id="tab-recap" class="tab-panel">
       <div class="month-selector" id="month-selector"></div>
       <div id="recap-content"></div>
     </div>
-  </div>
+  </main>
 </div>
 
 <div id="modal-overlay" onclick="closeModal()">
-  <div id="modal-box" onclick="event.stopPropagation()">
-    <div id="modal-header"><h3 id="modal-title"></h3><button id="modal-close" onclick="closeModal()">✕</button></div>
+  <div id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="event.stopPropagation()">
+    <div id="modal-header"><h3 id="modal-title" tabindex="-1"></h3><button type="button" id="modal-close" onclick="closeModal()" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="modal-body"></div>
   </div>
 </div>
@@ -207,7 +303,7 @@ button:hover{opacity:.8;}
 // de la connexion (Supabase Auth) et des règles d'accès de la base, pas du secret de la page.
 const SB_URL="https://edwmvbgczwxsdjqoqxlp.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkd212Ymdjend4c2RqcW9xeGxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjA3NDAsImV4cCI6MjA4OTQ5Njc0MH0._-HNYBFqsnNlK_ghqPDLzvGmdrnPm50RTseZx3ygeuU";
-// Modèle EmailJS des récapitulatifs. Celui du lot 2 (template_k8lprcs, un e-mail par mission) reste intact.
+// Modèle EmailJS des récapitulatifs. Celui du lot 2 (template_k8lprcs) ne sert plus : il n'envoie plus qu'à l'adresse de la conciergerie.
 const EMAILJS_SERVICE="service_l8txlj7",EMAILJS_TEMPLATE_RECAP="template_k50njii",EMAILJS_KEY="_tN4-qAXFb2FiEpvT";
 const GCAL_CLIENT_ID="589607226482-3923o1fdtc61utrnre50ieovmuolq1oq.apps.googleusercontent.com";
 const GCAL_SCOPES="https://www.googleapis.com/auth/calendar.events";
@@ -440,9 +536,11 @@ document.getElementById("back-btn").addEventListener("click",cancelRecovery);
 
 // ─── TOAST ────────────────────────────────────────────────────────
 let toastTimer=null;
+// La couleur demandée donne le ton du message : réussite, information, avertissement ou erreur.
+const TONS={"#2dd4a0":"ok","#4f8ef7":"info","#f7a94f":"alerte","#f75f5f":"grave"};
 function showToast(msg,color="#2dd4a0",ms=3500){
   const t=document.getElementById("toast");
-  t.textContent=msg;t.style.background="#1a1d27";t.style.border="1px solid "+color+"88";t.style.color=color;t.style.display="block";t.style.maxWidth="420px";
+  t.textContent=msg;t.className="ton-"+(TONS[color]||"info");t.style.display="block";
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",ms);
 }
 
@@ -458,120 +556,195 @@ document.addEventListener("click",e=>{
     "voir-agenda":()=>openModal("agenda"),"maj-agenda":()=>busyButton(b,toutMettreAJour),
     "oublier":()=>busyButton(b,()=>oublierRetrait(id)),
     "voir-recap":()=>openModal("recap"),"envoyer-recap":()=>busyButton(b,envoyerRecapitulatifs),
-    "retirer-recap":()=>busyButton(b,()=>retirerDuRecap(id)),"tout-taire-recap":()=>busyButton(b,toutTaire)}[b.dataset.act]||(()=>{}))();
+    "retirer-recap":()=>busyButton(b,()=>retirerDuRecap(id)),"tout-taire-recap":()=>busyButton(b,toutTaire),
+    "filtre-prest":()=>{filtrePrest=id;renderFiltres();renderMissions();garderFocus(b);},
+    "passees":()=>{passeesOuvertes=!passeesOuvertes;if(!passeesOuvertes)passeesNb=20;renderMissions();garderFocus(b);},
+    "plus-passees":()=>{passeesNb+=20;renderMissions();garderFocus(b);}}[b.dataset.act]||(()=>{}))();
 },true);
-document.addEventListener("change",e=>{
-  const s=e.target.closest("select[data-act='statut']");if(s)changeStatut(s.dataset.id,s.value);
+// Après un nouveau dessin, le focus revient sur le bouton équivalent (navigation au clavier).
+function boutonEquivalent(b){
+  const act=b?.dataset?.act;if(!act)return null;
+  return document.querySelector(`button[data-act="${CSS.escape(act)}"]`+(b.dataset.id!=null?`[data-id="${CSS.escape(b.dataset.id)}"]`:""));
+}
+function garderFocus(b){
+  if(document.contains(b))return;
+  (boutonEquivalent(b)||document.querySelector('button[data-act="passees"]'))?.focus({preventScroll:true});
+}
+
+// ─── EN-TÊTE, MENU « ⋯ » ET RUBRIQUES ─────────────────────────────
+const ONGLETS={missions:{titre:"Missions",nouveau:"Mission",aide:"Nouvelle mission",modal:"mission"},prests:{titre:"Prestataires",nouveau:"Ajouter",aide:"Ajouter un prestataire",modal:"prest"},
+  logs:{titre:"Logements",nouveau:"Ajouter",aide:"Ajouter un logement",modal:"log"},recap:{titre:"Récapitulatif",nouveau:"",aide:"",modal:""}};
+let ongletActif="missions",filtrePrest="all",filtreLog="all",passeesOuvertes=false,passeesNb=20;
+function nouvelElement(){const o=ONGLETS[ongletActif];if(o&&o.modal)openModal(o.modal);}
+function basculerMenu(){
+  const m=document.getElementById("menu-plus"),ouvrir=m.hidden;
+  m.hidden=!ouvrir;document.getElementById("btn-menu").setAttribute("aria-expanded",String(ouvrir));
+}
+function fermerMenu(){
+  const m=document.getElementById("menu-plus");if(!m||m.hidden)return;
+  m.hidden=true;document.getElementById("btn-menu").setAttribute("aria-expanded","false");
+}
+for(const ev of ["pointerdown","click","focusin"])document.addEventListener(ev,e=>{if(!e.target.closest?.(".menu-wrap"))fermerMenu();});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  fermerMenu();
+  if(document.getElementById("modal-overlay").classList.contains("open"))closeModal();
 });
 
-// ─── TABS ─────────────────────────────────────────────────────────
 function showTab(tab,btn){
+  ongletActif=tab;fermerMenu();
   document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b=>{b.classList.remove("active");b.removeAttribute("aria-current");});
   document.getElementById("tab-"+tab).classList.add("active");
-  btn.classList.add("active");
+  btn.classList.add("active");btn.setAttribute("aria-current","page");
+  const o=ONGLETS[tab];
+  document.getElementById("titre-onglet").textContent=o.titre;
+  const bn=document.getElementById("btn-nouveau");bn.hidden=!o.nouveau;bn.setAttribute("aria-label",o.aide);
+  document.getElementById("btn-nouveau-txt").textContent=o.nouveau;
+  window.scrollTo(0,0);
   if(tab==="recap")renderRecap();else render();
 }
 
 // ─── RENDER ───────────────────────────────────────────────────────
+const ICONE_OK=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>`;
+const CHEVRON=`<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+function majuscule(s){s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1);}
+function sansAccent(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();}
+function logsTries(){return [...S.logs].sort((a,b)=>String(a.nom||"").localeCompare(String(b.nom||""),"fr",{sensitivity:"base"}));}
+
 function render(){
-  document.getElementById("b-missions").textContent=S.missions.length+" missions";
-  document.getElementById("b-prests").textContent=S.prests.length+" prestataires";
-  const fs=document.getElementById("filter-sel"),fv=fs.value;
-  fs.innerHTML='<option value="all">Tous les prestataires</option>'+S.prests.map(p=>`<option value="${esc(p.id)}">${esc(p.nom)}</option>`).join("");
-  fs.value=S.prests.some(p=>p.id===fv)?fv:"all";
-  renderMissions();renderPrests();renderLogs();renderAlerteRecap();renderAlerteAgenda();
+  document.getElementById("b-missions").textContent=pluriel(S.missions.length,"mission","missions");
+  document.getElementById("b-prests").textContent=pluriel(S.prests.length,"prestataire","prestataires");
+  if(filtrePrest!=="all"&&!S.prests.some(p=>p.id===filtrePrest))filtrePrest="all";
+  if(filtreLog!=="all"&&!S.logs.some(l=>l.id===filtreLog))filtreLog="all";
+  renderFiltres();renderMissions();renderPrests();renderLogs();renderAlerteRecap();renderAlerteAgenda();
 }
 
-function statutBadge(m){
-  const s=STATUTS.find(x=>x.key===(m.statut||"a_venir"))||STATUTS[0];
-  return`<span class="statut-badge ${s.cls}">${s.label}</span>`;
+function renderFiltres(){
+  const fl=document.getElementById("filter-log");
+  fl.innerHTML=`<option value="all">Logement</option>`+logsTries().map(l=>`<option value="${esc(l.id)}">${esc(l.nom)}</option>`).join("");
+  fl.value=filtreLog;fl.classList.toggle("actif",filtreLog!=="all");
+  document.getElementById("filter-chips").innerHTML=[{id:"all",nom:"Tous"},...S.prests].map(p=>
+    `<button type="button" class="puce-filtre" data-act="filtre-prest" data-id="${esc(p.id)}" aria-pressed="${filtrePrest===p.id}">${p.id!=="all"?`<span class="point" style="background:${safeColor(p.couleur)}"></span>`:""}${esc(p.nom)}</button>`).join("");
 }
 
+// « Aujourd'hui », « Demain », « Samedi 13 décembre »…
+function libelleJour(date){
+  const d=new Date(date+"T12:00:00"),plus=n=>{const x=new Date();x.setDate(x.getDate()+n);return jourLocal(x);};
+  const annee=d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"";
+  const long=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+annee;
+  if(date===plus(0))return{titre:"Aujourd'hui",sous:long};
+  if(date===plus(1))return{titre:"Demain",sous:long};
+  if(date===plus(-1))return{titre:"Hier",sous:long};
+  return{titre:majuscule(d.toLocaleDateString("fr-FR",{weekday:"long"})),sous:d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+annee};
+}
+// La commune, tirée de l'adresse : « …, 83220 Le Pradet » → « Le Pradet ».
+function communeDe(adr){
+  const a=String(adr||"").trim();if(!a)return"";
+  const cp=a.match(/\b\d{5}\s+([^,\d][^,]*)$/);if(cp)return cp[1].trim();
+  const parts=a.split(",");return parts.length>1?parts[parts.length-1].trim():a;
+}
+function horairesDe(m){
+  const t=[];
+  if(m.heureDepart)t.push("Départ "+m.heureDepart);
+  if(m.dateArrivee){
+    const meme=m.dateArrivee===m.date;
+    const memeMois=String(m.dateArrivee).slice(0,7)===String(m.date).slice(0,7);
+    const jour=meme?"":" "+new Date(m.dateArrivee+"T12:00:00").toLocaleDateString("fr-FR",memeMois?{weekday:"short",day:"numeric"}:{weekday:"short",day:"numeric",month:"short"});
+    t.push("Arrivée"+jour+(m.heureArrivee?(meme?" ":" à ")+m.heureArrivee:(meme?" le jour même":"")));
+  }else if(m.heureArrivee)t.push("Arrivée "+m.heureArrivee);
+  return t.join(" · ");
+}
+function carteMission(m,aEnvoyer,passee){
+  const pr=S.prests.find(p=>p.id===m.prestataireId),lo=S.logs.find(l=>l.id===m.logementId);
+  const ea=etatAgenda(m);
+  const agenda=passee?"":ea==="ok"?`<span class="puce-discrete" title="Le rendez-vous est à jour dans l'agenda du prestataire">${ICONE_OK}Agenda à jour</span>`
+    :ea==="sans"?`<span class="puce-discrete" title="Pas d'agenda Google renseigné pour ce prestataire">Pas d'agenda</span>`
+    :`<span class="puce puce-alerte" title="L'agenda du prestataire n'est pas à jour pour cette mission">Agenda à mettre à jour</span>`;
+  const s=STATUTS.find(x=>x.key===m.statut);
+  const statut=passee?(m.statut==="terminee"?`<span class="statut-badge s-terminee">Terminée</span>`:`<span class="puce">Passée</span>`)
+    :(s&&s.key!=="a_venir"?`<span class="statut-badge ${s.cls}">${s.label}</span>`:"");
+  const commune=communeDe(lo?.adresse),h=horairesDe(m);
+  return`<button type="button" class="mission-card${passee?" passee":""}" data-act="edit-mission" data-id="${esc(m.id)}">
+    <span class="mc-heure">${esc(m.heureMission||"–")}</span>
+    <span class="mc-corps">
+      <span class="mc-nom">${esc(lo?.nom||"Logement inconnu")}</span>
+      ${commune?`<span class="mc-ligne">${esc(commune)}</span>`:""}
+      ${h?`<span class="mc-ligne">${esc(h)}</span>`:""}
+      ${m.cout||m.consignes?`<span class="mc-infos">${m.cout?`<strong>${esc(m.cout)}</strong>`:""}${m.cout&&m.consignes?" · ":""}${esc(m.consignes||"")}</span>`:""}
+      <span class="mc-puces">${pr?`<span class="puce"><span class="point" style="background:${safeColor(pr.couleur)}"></span>${esc(pr.nom)}</span>`:`<span class="puce puce-alerte">Sans prestataire</span>`}${aEnvoyer.has(m.id)?`<span class="puce puce-annonce" title="Changement à annoncer au prestataire dans le prochain récapitulatif d'e-mails">À annoncer</span>`:""}${agenda}${statut}</span>
+    </span>${CHEVRON}
+  </button>`;
+}
+
+// Nombre de jours pendant lesquels une mission passée reste visible en haut de la liste, avant les archives.
+const JOURS_RECENTS=3;
 function renderMissions(){
-  const fv=document.getElementById("filter-sel").value;
-  let ms=[...S.missions].sort((a,b)=>new Date(a.date)-new Date(b.date));
-  if(fv!=="all")ms=ms.filter(m=>m.prestataireId===fv);
   const el=document.getElementById("list-missions");
+  if(!S.missions.length){el.innerHTML=`<div class="vide"><p>Aucune mission pour l'instant.</p><button type="button" class="btn-primary" onclick="openModal('mission')">Créer la première mission</button></div>`;return;}
+  let ms=S.missions;
+  if(filtrePrest!=="all")ms=ms.filter(m=>m.prestataireId===filtrePrest);
+  if(filtreLog!=="all")ms=ms.filter(m=>m.logementId===filtreLog);
+  const auj=jourLocal(),cle=m=>(m.date||"")+" "+(m.heureMission||"99:99")+" "+m.id;
+  const limite=(()=>{const d=new Date();d.setDate(d.getDate()-JOURS_RECENTS);return jourLocal(d);})();
+  const futures=ms.filter(m=>m.date>=auj).sort((a,b)=>cle(a).localeCompare(cle(b)));
+  // Derniers jours : le plus récent d'abord, et dans un même jour par heure.
+  const recentes=ms.filter(m=>m.date>=limite&&m.date<auj).sort((a,b)=>b.date.localeCompare(a.date)||cle(a).localeCompare(cle(b)));
+  const passees=ms.filter(m=>!(m.date>=limite)).sort((a,b)=>cle(b).localeCompare(cle(a)));
   const aEnvoyer=new Set(aPrevenir().flatMap(g=>g.items).filter(i=>i.type!=="annulee").map(i=>i.missionId));
-  if(!ms.length){el.innerHTML=`<div class="card empty"><div class="empty-icon">📅</div><p style="color:#8891b0;margin-bottom:16px">Aucune mission</p><button class="btn-primary" onclick="openModal('mission')">Créer la première mission</button></div>`;return;}
-  el.innerHTML=ms.map(m=>{
-    const pr=S.prests.find(p=>p.id===m.prestataireId),lo=S.logs.find(l=>l.id===m.logementId);
-    const d=new Date(m.date+"T12:00:00");
-    const dm=d.toLocaleDateString("fr-FR",{month:"short"}).toUpperCase();
-    const dn=d.getDate(),dw=d.toLocaleDateString("fr-FR",{weekday:"short"});
-    const pc=pr?safeColor(pr.couleur):"";
-    const badge=pr?`<span class="badge" style="background:${pc}22;color:${pc};border:1px solid ${pc}44">${esc(pr.nom)}</span>`:"";
-    const arrDate=m.dateArrivee?new Date(m.dateArrivee+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
-    const ea=etatAgenda(m);
-    const calBadge=ea==="ok"?`<span class="cal-ok" title="Le rendez-vous est à jour dans l'agenda du prestataire">✓ Agenda</span>`
-      :ea==="sans"?`<span class="cal-sans" title="Pas d'agenda Google renseigné pour ce prestataire">Pas d'agenda</span>`
-      :m.date>=jourLocal()?`<span class="cal-afaire" title="L'agenda du prestataire n'est pas à jour pour cette mission">⚠ Agenda à mettre à jour</span>`
-      :`<span class="cal-sans" title="Mission passée : son agenda n'est plus mis à jour">– Agenda</span>`;
-    return`<div class="card mission-card">
-      <div class="mission-date"><div class="dm">${dm}</div><div class="dn">${dn}</div><div class="dw">${dw}</div></div>
-      <div class="mission-info">
-        <div style="font-weight:600;font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(lo?.nom||"?")} ${badge} ${calBadge}${aEnvoyer.has(m.id)?` <span class="cal-mail" title="Changement à annoncer au prestataire dans le prochain récapitulatif d'e-mails">📨 À envoyer</span>`:""} ${statutBadge(m)}</div>
-        <div style="font-size:13px;color:#8891b0">${esc(lo?.adresse)}</div>
-        <div class="mission-meta">
-          ${m.heureMission?`<span>🧹 Début ${esc(m.heureMission)}</span>`:""}
-          ${m.heureDepart?`<span>🛫 Départ ${esc(m.heureDepart)}</span>`:""}
-          ${m.dateArrivee?`<span>🛬 Arrivée le ${esc(arrDate)}${m.heureArrivee?" à "+esc(m.heureArrivee):""}</span>`:""}
-          ${m.cout?`<span class="cost">💶 ${esc(m.cout)}</span>`:""}
-        </div>
-        ${m.consignes?`<div style="font-size:12px;color:#5a6280;margin-top:4px;font-style:italic">📝 ${esc(m.consignes.substring(0,80))}${m.consignes.length>80?"…":""}</div>`:""}
-      </div>
-      <div class="mission-actions">
-        <select data-act="statut" data-id="${esc(m.id)}" style="width:auto;padding:5px 8px;font-size:12px;border-radius:6px">
-          ${STATUTS.map(s=>`<option value="${s.key}"${(m.statut||"a_venir")===s.key?" selected":""}>${s.label}</option>`).join("")}
-        </select>
-        <div style="display:flex;gap:6px">
-          <button class="btn-secondary btn-sm" data-act="edit-mission" data-id="${esc(m.id)}" title="Modifier">✏️</button>
-          <button class="btn-danger" data-act="del-mission" data-id="${esc(m.id)}" title="Supprimer">✕</button>
-        </div>
-      </div>
-    </div>`;
-  }).join("");
+  const groupes=(liste,passee)=>{
+    const gs=[];let g=null;
+    for(const m of liste){if(!g||g.date!==m.date){g={date:m.date,ms:[]};gs.push(g);}g.ms.push(m);}
+    return gs.map(g=>{const l=g.date?libelleJour(g.date):{titre:"Sans date",sous:""};
+      return`<section class="groupe"><h2 class="groupe-titre"><strong>${esc(l.titre)}</strong> <span>${esc(l.sous)}</span></h2>${g.ms.map(m=>carteMission(m,aEnvoyer,passee)).join("")}</section>`;}).join("");
+  };
+  let html="";
+  if(recentes.length){
+    const hier=(()=>{const d=new Date();d.setDate(d.getDate()-1);return jourLocal(d);})();
+    html+=`<section class="groupe"><h2 class="groupe-titre"><strong>Ces derniers jours</strong></h2><div class="recents">${recentes.map(m=>{
+      const pr=S.prests.find(p=>p.id===m.prestataireId),lo=S.logs.find(l=>l.id===m.logementId);
+      const jour=m.date===hier?"Hier":majuscule(new Date(m.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}));
+      return`<button type="button" class="ligne-recente" data-act="edit-mission" data-id="${esc(m.id)}"><span class="lr-jour">${esc(jour)}</span><span class="lr-heure">${esc(m.heureMission||"–")}</span><span class="lr-texte">${esc(lo?.nom||"Logement inconnu")} · ${esc(pr?.nom||"sans prestataire")}</span>${m.statut==="terminee"?`<span class="statut-badge s-terminee">Terminée</span>`:""}</button>`;
+    }).join("")}</div></section>`;
+  }
+  html+=futures.length?groupes(futures,false):`<div class="vide"><p>${filtrePrest!=="all"||filtreLog!=="all"?"Aucune mission à venir avec ces filtres.":"Aucune mission à venir."}</p></div>`;
+  if(passees.length){
+    html+=`<button type="button" class="bouton-passees" data-act="passees" aria-expanded="${passeesOuvertes}"><span>Archives (${passees.length})</span>${CHEVRON}</button>`;
+    if(passeesOuvertes)html+=`<div class="passees">${groupes(passees.slice(0,passeesNb),true)}${passees.length>passeesNb?`<button type="button" class="btn-secondary" data-act="plus-passees" style="width:100%;margin-bottom:12px">Afficher ${Math.min(20,passees.length-passeesNb)} de plus</button>`:""}</div>`;
+  }
+  el.innerHTML=html;
 }
 
 function renderPrests(){
   const el=document.getElementById("list-prests");
-  if(!S.prests.length){el.innerHTML=`<div class="card empty"><div class="empty-icon">👤</div><p style="color:#8891b0">Aucun prestataire</p></div>`;return;}
+  if(!S.prests.length){el.innerHTML=`<div class="vide"><p>Aucun prestataire pour l'instant.</p></div>`;return;}
   el.innerHTML=S.prests.map(p=>{
     const c=S.missions.filter(m=>m.prestataireId===p.id).length;
-    const calOk=p.calendarId?`<span style="font-size:11px;color:#2dd4a0">✓ Calendrier configuré</span>`:`<span style="font-size:11px;color:#f7a94f">⚠ Pas de calendrier</span>`;
+    const cal=p.calendarId?`<span class="etat-ok">${ICONE_OK}Agenda Google configuré</span>`:`<span class="etat-alerte">Pas d'agenda Google</span>`;
     const pc=safeColor(p.couleur);
     return`<div class="card prest-card">
-      <div class="prest-avatar" style="background:${pc}33;border:2px solid ${pc};color:${pc}">${esc((p.nom||"?").charAt(0).toUpperCase())}</div>
-      <div style="flex:1;min-width:120px">
-        <div style="font-weight:600;font-size:15px">${esc(p.nom)}</div>
-        <div style="font-size:13px;color:#8891b0">${esc(p.email)}</div>
-        ${calOk}
-      </div>
-      <span class="badge" style="background:#4f8ef722;color:#4f8ef7;border:1px solid #4f8ef744">${c} mission${c!==1?"s":""}</span>
-      <div style="display:flex;gap:6px">
-        <button class="btn-secondary btn-sm" data-act="edit-prest" data-id="${esc(p.id)}" title="Modifier">✏️</button>
-        <button class="btn-danger" data-act="del-prest" data-id="${esc(p.id)}" title="Supprimer">✕</button>
-      </div>
+      <div class="prest-avatar" style="background:${pc}2e;border:2px solid ${pc}">${esc((p.nom||"?").charAt(0).toUpperCase())}</div>
+      <div class="prest-infos"><span class="nom-fort">${esc(p.nom)}</span><span class="mc-ligne">${esc(p.email||"Pas d'adresse e-mail")}</span>${cal}</div>
+      <span class="puce">${pluriel(c,"mission","missions")}</span>
+      <div class="carte-actions"><button type="button" class="btn-secondary btn-sm" data-act="edit-prest" data-id="${esc(p.id)}">Modifier</button><button type="button" class="btn-danger btn-sm" data-act="del-prest" data-id="${esc(p.id)}">Supprimer</button></div>
     </div>`;
   }).join("");
 }
 
 function renderLogs(){
   const el=document.getElementById("list-logs");
-  if(!S.logs.length){el.innerHTML=`<div class="card empty"><div class="empty-icon">🏡</div><p style="color:#8891b0">Aucun logement</p></div>`;return;}
-  el.innerHTML=S.logs.map(l=>{
+  if(!S.logs.length){el.innerHTML=`<div class="vide"><p>Aucun logement pour l'instant.</p></div>`;return;}
+  const q=sansAccent((document.getElementById("cherche-log")?.value||"").trim());
+  const ls=logsTries().filter(l=>!q||sansAccent(l.nom+" "+l.adresse).includes(q));
+  if(!ls.length){el.innerHTML=`<div class="vide"><p>Aucun logement ne correspond à cette recherche.</p></div>`;return;}
+  el.innerHTML=ls.map(l=>{
     const c=S.missions.filter(m=>m.logementId===l.id).length;
-    return`<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span style="font-size:28px">🏡</span><span class="badge" style="background:#f7a94f22;color:#f7a94f;border:1px solid #f7a94f44">${c} mission${c!==1?"s":""}</span></div>
-      <div style="font-weight:700;font-size:16px;margin-bottom:4px">${esc(l.nom)}</div>
-      <div style="font-size:13px;color:#8891b0;margin-bottom:8px">📍 ${esc(l.adresse)}</div>
-      ${l.codeAcces?`<div class="log-code">🔑 ${esc(l.codeAcces)}</div>`:""}
-      ${l.notes?`<div style="font-size:12px;color:#5a6280;font-style:italic;margin-bottom:8px">${esc(l.notes)}</div>`:""}
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button class="btn-secondary btn-sm" data-act="edit-log" data-id="${esc(l.id)}">✏️ Modifier</button>
-        <button class="btn-danger" data-act="del-log" data-id="${esc(l.id)}" title="Supprimer">✕</button>
-      </div>
+    return`<div class="card log-card">
+      <div class="log-tete"><span class="nom-fort">${esc(l.nom)}</span><span class="puce">${pluriel(c,"mission","missions")}</span></div>
+      ${l.adresse?`<div class="mc-ligne">${esc(l.adresse)}</div>`:""}
+      ${l.codeAcces?`<div class="log-code"><strong>Accès :</strong> ${esc(l.codeAcces)}</div>`:""}
+      ${l.notes?`<div class="log-notes">${esc(l.notes)}</div>`:""}
+      <div class="carte-actions"><button type="button" class="btn-secondary btn-sm" data-act="edit-log" data-id="${esc(l.id)}">Modifier</button><button type="button" class="btn-danger btn-sm" data-act="del-log" data-id="${esc(l.id)}">Supprimer</button></div>
     </div>`;
   }).join("");
 }
@@ -585,6 +758,8 @@ function renderRecap(){
     const label=new Date(y,mo-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
     return`<button class="month-btn${m===selectedMonth?" active":""}" onclick="selectMonth('${m}',this)">${label}</button>`;
   }).join("");
+  // Le mois en cours, à droite, reste visible sur téléphone.
+  const sel=document.getElementById("month-selector");sel.scrollLeft=sel.scrollWidth;
   renderRecapContent();
 }
 
@@ -604,7 +779,7 @@ function parseCout(cout){
 function renderRecapContent(){
   const el=document.getElementById("recap-content");
   const ms=S.missions.filter(m=>m.date&&m.date.startsWith(selectedMonth));
-  if(!ms.length){el.innerHTML=`<div class="card empty"><div class="empty-icon">💶</div><p style="color:#8891b0">Aucune mission ce mois-ci</p></div>`;return;}
+  if(!ms.length){el.innerHTML=`<div class="vide"><p>Aucune mission ce mois-ci.</p></div>`;return;}
   const totalGlobal=ms.reduce((acc,m)=>acc+parseCout(m.cout),0);
   const byPrest={};
   ms.forEach(m=>{
@@ -612,20 +787,19 @@ function renderRecapContent(){
     byPrest[m.prestataireId].missions.push(m);
     byPrest[m.prestataireId].total+=parseCout(m.cout);
   });
+  const terminees=ms.filter(m=>m.statut==="terminee").length;
   el.innerHTML=`
     <div class="kpi-grid">
-      <div class="kpi-card"><div style="font-size:24px;margin-bottom:6px">📅</div><div style="font-size:26px;font-weight:700;font-family:'Fraunces',serif">${ms.length}</div><div style="font-size:12px;color:#8891b0;margin-top:4px">missions</div></div>
-      <div class="kpi-card"><div style="font-size:24px;margin-bottom:6px">💶</div><div style="font-size:26px;font-weight:700;font-family:'Fraunces',serif;color:#f7a94f">${totalGlobal.toFixed(0)}€</div><div style="font-size:12px;color:#8891b0;margin-top:4px">total</div></div>
-      <div class="kpi-card"><div style="font-size:24px;margin-bottom:6px">✅</div><div style="font-size:26px;font-weight:700;font-family:'Fraunces',serif;color:#2dd4a0">${ms.filter(m=>m.statut==="terminee").length}</div><div style="font-size:12px;color:#8891b0;margin-top:4px">terminées</div></div>
+      <div class="kpi-card"><div class="kpi-val">${ms.length}</div><div class="kpi-lib">${ms.length>1?"missions":"mission"}</div></div>
+      <div class="kpi-card"><div class="kpi-val">${totalGlobal.toFixed(0)} €</div><div class="kpi-lib">total</div></div>
+      <div class="kpi-card"><div class="kpi-val">${terminees}</div><div class="kpi-lib">${terminees>1?"terminées":"terminée"}</div></div>
     </div>
-    <h3 style="font-family:'Fraunces',serif;font-size:18px;margin-bottom:16px">Détail par prestataire</h3>
+    <h2 class="titre-section">Détail par prestataire</h2>
     <div class="recap-grid">
       ${Object.entries(byPrest).map(([pId,data])=>{
         const pr=S.prests.find(p=>p.id===pId);if(!pr)return"";
         return`<div class="recap-card">
-          <h4 style="font-family:'Fraunces',serif;display:flex;align-items:center;gap:8px;margin-bottom:12px">
-            <span style="width:10px;height:10px;border-radius:50%;background:${safeColor(pr.couleur)};display:inline-block;flex-shrink:0"></span>${esc(pr.nom)}
-          </h4>
+          <h4><span class="point" style="background:${safeColor(pr.couleur)}"></span>${esc(pr.nom)}</h4>
           ${data.missions.map(m=>{
             const lo=S.logs.find(l=>l.id===m.logementId);
             const d=new Date(m.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
@@ -633,26 +807,17 @@ function renderRecapContent(){
             return`<div class="recap-line">
               <span style="flex:1">${esc(d)} — ${esc(lo?.nom||"?")}</span>
               <span style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-                <span class="statut-badge ${s.cls}" style="font-size:10px">${s.label}</span>
+                <span class="statut-badge ${s.cls}">${s.label}</span>
                 <span class="recap-total">${esc(m.cout||"—")}</span>
               </span>
             </div>`;
           }).join("")}
-          <div class="recap-line" style="margin-top:8px;padding-top:8px;border-top:1px solid #2a2f45">
-            <span style="font-weight:600">Total</span><span class="recap-total">${data.total.toFixed(0)}€</span>
+          <div class="recap-line" style="margin-top:4px;padding-top:10px;border-top:1px solid var(--filet)">
+            <span style="font-weight:600">Total</span><span class="recap-total">${data.total.toFixed(0)} €</span>
           </div>
         </div>`;
       }).join("")}
     </div>`;
-}
-
-// ─── STATUT ───────────────────────────────────────────────────────
-async function changeStatut(id,statut){
-  const s=STATUTS.find(x=>x.key===statut);if(!s)return;
-  const ok=await dbWrite(sb.from("missions").update({statut}).eq("id",id).select("id"),"Changement de statut",true);
-  if(ok)S.missions=S.missions.map(m=>m.id===id?{...m,statut}:m);
-  renderMissions();
-  if(ok)showToast("Statut : "+s.label+" ✓");
 }
 
 // ─── DELETE ───────────────────────────────────────────────────────
@@ -740,45 +905,69 @@ function openModal(type,id=null){
     const m=id?S.missions.find(x=>x.id===id):null;
     title.textContent=m?"Modifier la mission":"Nouvelle mission";
     const today=jourLocal();
+    const lo=m?S.logs.find(l=>l.id===m.logementId):null;
+    const ea=m?etatAgenda(m):"";
+    const etatAg=!m?"":ea==="ok"?`${ICONE_OK}Agenda du prestataire : à jour`:ea==="sans"?"Pas d'agenda Google pour ce prestataire"
+      :m.date>=today?"Agenda du prestataire : à mettre à jour":"Mission passée : son agenda n'est plus mis à jour";
     body.innerHTML=`<div class="modal-form">
-      <div class="field"><label>Prestataire</label><select id="f-prest">${S.prests.map(p=>`<option value="${esc(p.id)}"${m?.prestataireId===p.id?" selected":""}>${esc(p.nom)}</option>`).join("")}</select></div>
-      <div class="field"><label>Logement</label><select id="f-log">${S.logs.map(l=>`<option value="${esc(l.id)}"${m?.logementId===l.id?" selected":""}>${esc(l.nom)}</option>`).join("")}</select></div>
-      <div class="field"><label>Date de la mission</label><input type="date" id="f-date" value="${esc(m?.date||today)}"/></div>
-      <div class="grid2">
-        <div class="field"><label>Heure début ménage</label><input type="time" id="f-heure" value="${esc(m?m.heureMission:"09:00")}"/></div>
-        <div class="field"><label>Départ locataires</label><input type="time" id="f-dep" value="${esc(m?.heureDepart)}"/></div>
-      </div>
-      <div class="grid2">
-        <div class="field"><label>Date arrivée prochains locataires</label><input type="date" id="f-datearr" value="${esc(m?.dateArrivee)}"/></div>
-        <div class="field"><label>Heure d'arrivée</label><input type="time" id="f-hearr" value="${esc(m?.heureArrivee)}"/></div>
-      </div>
-      <div class="field"><label>Coût de la prestation</label><input type="text" id="f-cout" placeholder="ex : 75€ forfait / 3h × 20€" value="${esc(m?.cout)}"/></div>
-      <div class="field"><label>Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea></div>
-      <label class="check"><input type="checkbox" id="f-prevenir" checked/><span>Prévenir le prestataire dans le prochain récapitulatif d'e-mails${m?" (seulement si quelque chose change pour lui ; s'il change de prestataire, l'ancien est prévenu de l'annulation)":""}. Décochée : ce changement-ci ne sera pas annoncé (une mission encore jamais annoncée le sera quand même, dans sa version finale).</span></label>
-      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="busyButton(this,saveMission)">${m?"Mettre à jour":"Créer la mission"}</button></div>
+      ${m?`<p class="modal-sous">${esc(majuscule(frDate(m.date)))} · ${esc(lo?.nom||"logement inconnu")}</p>`:""}
+      <section class="bloc"><h4>Qui et où</h4>
+        <div class="field"><label for="f-prest">Prestataire</label><select id="f-prest">${m&&!S.prests.some(p=>p.id===m.prestataireId)?`<option value="" selected>— À choisir —</option>`:""}${S.prests.map(p=>`<option value="${esc(p.id)}"${m?.prestataireId===p.id?" selected":""}>${esc(p.nom)}</option>`).join("")}</select></div>
+        <div class="field"><label for="f-log">Logement</label>
+          <input type="search" id="f-log-cherche" placeholder="Chercher un logement…" aria-label="Rechercher un logement" autocomplete="off" oninput="filtrerLogementsForm(this.value)" style="margin-bottom:8px"/>
+          <select id="f-log" onchange="this.dataset.choix=this.value;filtrerLogementsForm(document.getElementById('f-log-cherche').value)">${optionsLogements(m?(m.logementId||""):null,"")}</select>
+          <div class="aide" id="f-log-aide" aria-live="polite" style="margin-top:6px"></div>
+        </div>
+      </section>
+      <section class="bloc"><h4>Quand</h4>
+        <div class="field"><label for="f-date">Date du ménage</label><input type="date" id="f-date" value="${esc(m?.date||today)}"/></div>
+        <div class="grid2">
+          <div class="field"><label for="f-heure">Début du ménage</label><input type="time" id="f-heure" value="${esc(m?m.heureMission:"09:00")}"/></div>
+          <div class="field"><label for="f-dep">Départ des locataires</label><input type="time" id="f-dep" value="${esc(m?.heureDepart)}"/></div>
+        </div>
+        <fieldset><legend>Arrivée des prochains locataires</legend>
+          <div class="grid2"><input type="date" id="f-datearr" aria-label="Date d'arrivée des prochains locataires" value="${esc(m?.dateArrivee)}"/><input type="time" id="f-hearr" aria-label="Heure d'arrivée des prochains locataires" value="${esc(m?.heureArrivee)}"/></div>
+        </fieldset>
+      </section>
+      <section class="bloc"><h4>Prix et consignes</h4>
+        <div class="field"><label for="f-cout">Coût de la prestation</label><input type="text" id="f-cout" placeholder="ex : 75€ forfait / 3h × 20€" value="${esc(m?.cout)}"/></div>
+        <div class="field"><label for="f-consignes">Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea></div>
+        ${m?`<div class="field"><label for="f-statut">Statut</label><select id="f-statut">${STATUTS.some(s=>s.key===(m.statut||"a_venir"))?"":`<option value="${esc(m.statut)}" selected>${esc(m.statut)}</option>`}${STATUTS.map(s=>`<option value="${s.key}"${(m.statut||"a_venir")===s.key?" selected":""}>${s.label}</option>`).join("")}</select></div>`:""}
+      </section>
+      <section class="bloc">
+        <label class="check"><input type="checkbox" id="f-prevenir" checked/><span>Prévenir le prestataire dans le prochain récapitulatif d'e-mails${m?" (seulement si quelque chose change pour lui ; s'il change de prestataire, l'ancien est prévenu de l'annulation)":""}<span class="aide">Décochée : ce changement-ci ne sera pas annoncé (une mission encore jamais annoncée le sera quand même, dans sa version finale).</span></span></label>
+        ${m?`<div class="etat-agenda">${etatAg}</div>`:""}
+      </section>
+      <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,saveMission)">${m?"Enregistrer":"Créer la mission"}</button></div>
+      ${m?`<div class="zone-suppression"><button type="button" class="btn-danger" data-act="del-mission" data-id="${esc(m.id)}">Supprimer cette mission</button><p class="aide">Une confirmation vous sera demandée, avec le choix de prévenir le prestataire.</p></div>`:""}
     </div>`;
+    const fl=document.getElementById("f-log");fl.dataset.choix=fl.value;
   }
   if(type==="prest"){
     const p=id?S.prests.find(x=>x.id===id):null;
     selCol=p?.couleur||"#4f8ef7";
     title.textContent=p?"Modifier le prestataire":"Nouveau prestataire";
     body.innerHTML=`<div class="modal-form">
-      <div class="field"><label>Nom complet</label><input type="text" id="f-nom" placeholder="Marie Dupont" value="${esc(p?.nom)}"/></div>
-      <div class="field"><label>Email</label><input type="email" id="f-email" placeholder="marie@example.com" value="${esc(p?.email)}"/></div>
-      <div class="field"><label>ID Calendrier Google</label><input type="text" id="f-calid" placeholder="xxxxxx@group.calendar.google.com" value="${esc(p?.calendarId)}"/><span style="font-size:11px;color:#5a6280;margin-top:4px">Paramètres Google Calendar → Intégrer l'agenda → ID de l'agenda</span></div>
-      <div class="field"><label>Couleur</label><div class="color-picker">${COLS.map(c=>`<div class="color-dot${c===selCol?" sel":""}" style="background:${c}" onclick="pickCol('${c}',this)"></div>`).join("")}</div></div>
-      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="busyButton(this,savePrest)">${p?"Mettre à jour":"Ajouter"}</button></div>
+      <section class="bloc">
+        <div class="field"><label for="f-nom">Nom complet</label><input type="text" id="f-nom" placeholder="Marie Dupont" value="${esc(p?.nom)}"/></div>
+        <div class="field"><label for="f-email">Adresse e-mail</label><input type="email" id="f-email" placeholder="marie@example.com" value="${esc(p?.email)}"/></div>
+        <div class="field"><label for="f-calid">Identifiant de l'agenda Google</label><input type="text" id="f-calid" placeholder="xxxxxx@group.calendar.google.com" value="${esc(p?.calendarId)}"/><span class="aide" style="margin-top:6px">Paramètres de Google Agenda → Intégrer l'agenda → ID de l'agenda</span></div>
+        <div class="field"><span class="aide" style="font-weight:600;color:var(--encre);margin-bottom:6px" id="f-couleur-lib">Couleur</span><div class="color-picker" role="group" aria-labelledby="f-couleur-lib">${COLS.map((c,i)=>`<button type="button" class="color-dot${c===selCol?" sel":""}" style="background:${c}" aria-label="Couleur ${i+1}" aria-pressed="${c===selCol}" onclick="pickCol('${c}',this)"></button>`).join("")}</div></div>
+      </section>
+      <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,savePrest)">${p?"Enregistrer":"Ajouter"}</button></div>
     </div>`;
   }
   if(type==="log"){
     const l=id?S.logs.find(x=>x.id===id):null;
     title.textContent=l?"Modifier le logement":"Nouveau logement";
     body.innerHTML=`<div class="modal-form">
-      <div class="field"><label>Nom du logement</label><input type="text" id="f-nom" placeholder="Villa Les Pins" value="${esc(l?.nom)}"/></div>
-      <div class="field"><label>Adresse complète</label><input type="text" id="f-adr" placeholder="12 Rue des Mimosas, 06600 Antibes" value="${esc(l?.adresse)}"/></div>
-      <div class="field"><label>Code d'accès / clés</label><input type="text" id="f-code" placeholder="A1234# — boîte à clés sous le porche" value="${esc(l?.codeAcces)}"/></div>
-      <div class="field"><label>Notes permanentes</label><textarea id="f-notes" placeholder="Consignes générales valables à chaque passage...">${esc(l?.notes)}</textarea></div>
-      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="busyButton(this,saveLog)">${l?"Mettre à jour":"Ajouter"}</button></div>
+      <section class="bloc">
+        <div class="field"><label for="f-nom">Nom du logement</label><input type="text" id="f-nom" placeholder="Villa Les Pins" value="${esc(l?.nom)}"/></div>
+        <div class="field"><label for="f-adr">Adresse complète</label><input type="text" id="f-adr" placeholder="12 Rue des Mimosas, 83320 Carqueiranne" value="${esc(l?.adresse)}"/></div>
+        <div class="field"><label for="f-code">Code d'accès / clés</label><input type="text" id="f-code" placeholder="A1234# — boîte à clés sous le porche" value="${esc(l?.codeAcces)}"/></div>
+        <div class="field"><label for="f-notes">Notes permanentes</label><textarea id="f-notes" placeholder="Consignes générales valables à chaque passage...">${esc(l?.notes)}</textarea></div>
+      </section>
+      <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,saveLog)">${l?"Enregistrer":"Ajouter"}</button></div>
     </div>`;
   }
   if(type==="del-mission"){
@@ -789,21 +978,21 @@ function openModal(type,id=null){
     title.textContent="Supprimer la mission ?";
     body.innerHTML=`<div class="modal-form">
       <p style="font-size:14px;line-height:1.6">Mission du <strong>${esc(frDate(m.date))}</strong> — ${esc(lo?.nom||"logement inconnu")}${pr?" ("+esc(pr.nom)+")":""}.<br/>Cette suppression est définitive.</p>
-      ${m.gcalEventId?`<p style="font-size:13px;color:#8891b0">Le rendez-vous sera aussi retiré de l'agenda du prestataire.</p>`:""}
+      ${m.gcalEventId?`<p class="aide">Le rendez-vous sera aussi retiré de l'agenda du prestataire.</p>`:""}
       ${connus.length?`<label class="check"><input type="checkbox" id="f-prevenir" checked/><span>Prévenir ${esc(connus.map(p=>p.nom).join(" et "))} de l'annulation, dans le prochain récapitulatif d'e-mails</span></label>`
-        :pr?`<p style="font-size:13px;color:#8891b0">${pr.email?"Aucun e-mail n'avait encore annoncé cette mission à "+esc(pr.nom)+" : rien ne partira.":esc(pr.nom)+" n'a pas d'adresse e-mail : rien ne partira."}</p>`:""}
+        :pr?`<p class="aide">${pr.email?"Aucun e-mail n'avait encore annoncé cette mission à "+esc(pr.nom)+" : rien ne partira.":esc(pr.nom)+" n'a pas d'adresse e-mail : rien ne partira."}</p>`:""}
       <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-danger-plein" data-act="confirm-del-mission" data-id="${esc(m.id)}">Supprimer la mission</button></div>
     </div>`;
   }
   if(type==="recap"){
     const gs=aPrevenir();
     title.textContent="Récapitulatifs à envoyer";
-    const icone={nouvelle:"🆕",modifiee:"✏️",annulee:"❌"},mot={nouvelle:"Nouvelle",modifiee:"Modifiée",annulee:"Annulée"};
+    const mot={nouvelle:"Nouvelle",modifiee:"Modifiée",annulee:"Annulée"};
     body.innerHTML=`<div class="modal-form">
-      ${gs.length?`<p style="font-size:13px;color:#8891b0">Un seul e-mail par prestataire, qui regroupe tout. « Ne pas envoyer » retire un changement : le prestataire n'en sera pas prévenu.</p>`:`<p style="font-size:14px">Rien à envoyer ✓</p>`}
+      ${gs.length?`<p class="aide">Un seul e-mail par prestataire, qui regroupe tout. « Ne pas envoyer » retire un changement : le prestataire n'en sera pas prévenu.</p>`:`<p style="font-size:14px">Rien à envoyer ✓</p>`}
       ${gs.map(g=>`<div class="recap-bloc">
-        <div style="font-weight:600">${esc(g.pr.nom)} <span style="font-weight:400;color:#8891b0;font-size:12px">${esc(g.pr.email)}</span></div>
-        <div class="liste-agenda">${g.items.map(i=>`<div><span>${icone[i.type]} ${mot[i.type]} : ${esc(frDate(i.infos.date))} – ${esc(i.infos.logementNom||"logement à préciser")}${i.type==="modifiee"?` <span style="color:#5a6280">(${esc(i.champs.join(", "))})</span>`:""}</span><button class="btn-secondary btn-sm" data-act="retirer-recap" data-id="${esc(i.cle)}"${envoiEnCours?" disabled":""}>Ne pas envoyer</button></div>`).join("")}</div>
+        <div style="font-weight:600">${esc(g.pr.nom)} <span style="font-weight:400;color:var(--ardoise);font-size:12px">${esc(g.pr.email)}</span></div>
+        <div class="liste-agenda">${g.items.map(i=>`<div><span>${mot[i.type]} : ${esc(frDate(i.infos.date))} – ${esc(i.infos.logementNom||"logement à préciser")}${i.type==="modifiee"?` <span style="color:var(--ardoise)">(${esc(i.champs.join(", "))})</span>`:""}</span><button class="btn-secondary btn-sm" data-act="retirer-recap" data-id="${esc(i.cle)}"${envoiEnCours?" disabled":""}>Ne pas envoyer</button></div>`).join("")}</div>
         <details><summary>Voir l'e-mail</summary><div class="apercu-email">${esc(apercuEmail(g))}</div></details>
       </div>`).join("")}
       <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Fermer</button>${gs.length?`<button class="btn-secondary" data-act="tout-taire-recap"${envoiEnCours?" disabled":""}>Ne rien envoyer</button><button class="btn-primary" data-act="envoyer-recap"${envoiEnCours?" disabled":""}>${envoiEnCours?"Envoi en cours…":"Envoyer "+(gs.length>1?"les "+gs.length+" récapitulatifs":"le récapitulatif")}</button>`:""}</div>
@@ -814,36 +1003,83 @@ function openModal(type,id=null){
     title.textContent="Agendas des prestataires";
     const nomCal=c=>S.prests.find(p=>p.calendarId===c)?.nom||"agenda d'un ancien prestataire";
     body.innerHTML=`<div class="modal-form">
-      ${ms.length?`<p style="font-size:13px;color:#8891b0">Missions à venir dont le rendez-vous n'est pas à jour dans l'agenda du prestataire :</p>
+      ${ms.length?`<p class="aide">Missions à venir dont le rendez-vous n'est pas à jour dans l'agenda du prestataire :</p>
       <div class="liste-agenda">${ms.map(m=>`<div><span>${esc(libelleMission(m))}</span></div>`).join("")}</div>`:""}
-      ${S.aSupprimer.length?`<p style="font-size:13px;color:#8891b0">Anciens rendez-vous à retirer d'un agenda :</p>
-      <div class="liste-agenda">${S.aSupprimer.map(n=>`<div><span>${esc(n.libelle||"Rendez-vous")} <span style="color:#5a6280">(${esc(nomCal(n.calendarId))})</span></span><button class="btn-secondary btn-sm" data-act="oublier" data-id="${esc(n.id)}" title="Ne plus essayer de le retirer">Oublier</button></div>`).join("")}</div>`:""}
+      ${S.aSupprimer.length?`<p class="aide">Anciens rendez-vous à retirer d'un agenda :</p>
+      <div class="liste-agenda">${S.aSupprimer.map(n=>`<div><span>${esc(n.libelle||"Rendez-vous")} <span style="color:var(--ardoise)">(${esc(nomCal(n.calendarId))})</span></span><button class="btn-secondary btn-sm" data-act="oublier" data-id="${esc(n.id)}" title="Ne plus essayer de le retirer">Oublier</button></div>`).join("")}</div>`:""}
       ${!ms.length&&!S.aSupprimer.length?`<p style="font-size:14px">Tout est à jour ✓</p>`:""}
       <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Fermer</button>${ms.length||S.aSupprimer.length?`<button class="btn-primary" data-act="maj-agenda"${majEnCours?" disabled":""}>${majEnCours?"Mise à jour en cours…":"Tout mettre à jour"}</button>`:""}</div>
     </div>`;
   }
-  document.getElementById("modal-overlay").classList.add("open");
+  const ov=document.getElementById("modal-overlay");
+  if(!ov.classList.contains("open")){
+    document.getElementById("modal-box").scrollTop=0;
+    retourFocus=document.activeElement;
+    ov.classList.add("open");
+    title.focus({preventScroll:true});
+  }else if(!document.getElementById("modal-box").contains(document.activeElement))title.focus({preventScroll:true});
 }
+let retourFocus=null;
 function closeModalIf(form){if(document.getElementById("modal-body").firstElementChild===form)closeModal();}
-function closeModal(){document.getElementById("modal-overlay").classList.remove("open");}
-function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(d=>d.classList.remove("sel"));el.classList.add("sel");}
+function closeModal(){
+  const ov=document.getElementById("modal-overlay"),el=retourFocus;
+  ov.classList.remove("open");retourFocus=null;
+  if(!el||el===document.body)return;
+  // Après le nouveau dessin de la liste : la carte d'origine, ou celle qui l'a remplacée.
+  setTimeout(()=>{if(!ov.classList.contains("open"))(document.contains(el)?el:boutonEquivalent(el))?.focus({preventScroll:true});},0);
+}
+function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(d=>{d.classList.remove("sel");d.setAttribute("aria-pressed","false");});el.classList.add("sel");el.setAttribute("aria-pressed","true");}
+// Logements de la fiche mission : triés, et filtrés par la recherche.
+// choisi : null pour une nouvelle mission ; "" ou un logement disparu → « À choisir ».
+function logementsTrouves(q){const r=sansAccent(q);return logsTries().filter(l=>!r||sansAccent(l.nom+" "+l.adresse).includes(r));}
+function optionsLogements(choisi,q){
+  const vide=choisi!=null&&!S.logs.some(l=>l.id===choisi)?`<option value="" selected>— À choisir —</option>`:"";
+  return vide+logementsTrouves(q).map(l=>`<option value="${esc(l.id)}"${l.id===choisi?" selected":""}>${esc(l.nom)}</option>`).join("");
+}
+function filtrerLogementsForm(q){
+  const sel=document.getElementById("f-log"),aide=document.getElementById("f-log-aide");if(!sel)return;
+  q=String(q||"").trim();
+  const ref=sel.dataset.choix??sel.value,n=q?logementsTrouves(q).length:0;
+  if(!q||!n){sel.innerHTML=optionsLogements(ref,"");aide.textContent=q?"Aucun logement ne correspond : la liste complète reste affichée.":"";return;}
+  sel.innerHTML=optionsLogements(ref,q);
+  aide.textContent=pluriel(n,"logement trouvé","logements trouvés")+(sel.value&&sel.value!==ref?" · choisi : "+sel.options[sel.selectedIndex].text:"");
+}
 
 // ─── SAVE ─────────────────────────────────────────────────────────
+const CHAMPS_FICHE=["prestataireId","logementId","date","heureMission","heureDepart","dateArrivee","heureArrivee","cout","consignes"];
 async function saveMission(){
   const pId=document.getElementById("f-prest")?.value,lId=document.getElementById("f-log")?.value,date=document.getElementById("f-date")?.value;
-  if(!pId||!lId||!date)return;
   const form=document.getElementById("modal-body").firstElementChild;
   const editId=eId,isNew=!editId;
   const oldMission=editId?S.missions.find(x=>x.id===editId):null;
   if(editId&&!oldMission){showToast("⚠ Cette mission n'existe plus (supprimée entre-temps ?). Rechargez la page.","#f75f5f",8000);return;}
   if(envoiOccupe())return;
   const prevenir=!!document.getElementById("f-prevenir")?.checked;
+  const stChoisi=document.getElementById("f-statut")?.value;
+  const m={id:editId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:STATUTS.some(s=>s.key===stChoisi)?stChoisi:(oldMission?.statut||"a_venir")};
+  // Seul le statut change : on n'écrit que lui, comme avant le lot 3 (ni agenda, ni récapitulatif).
+  // « À choisir » laissé tel quel pour un prestataire ou un logement disparu compte comme inchangé.
+  const inchange=k=>String(m[k]??"")===String(oldMission[k]??"")
+    ||(k==="prestataireId"&&!m[k]&&!S.prests.some(p=>p.id===oldMission[k]))
+    ||(k==="logementId"&&!m[k]&&!S.logs.some(l=>l.id===oldMission[k]));
+  if(oldMission&&m.statut!==oldMission.statut&&CHAMPS_FICHE.every(inchange)){
+    const fin=debutEcriture();let ok;
+    try{ok=await dbWrite(sb.from("missions").update({statut:m.statut}).eq("id",m.id).select("id"),"Changement de statut",true);}finally{fin();}
+    if(!ok)return;
+    S.missions=S.missions.map(x=>x.id===m.id?{...x,statut:m.statut}:x);
+    closeModalIf(form);render();
+    showToast("Statut : "+STATUTS.find(s=>s.key===m.statut).label+" ✓");
+    return;
+  }
+  const manque=!pId?(S.prests.length?"Choisissez un prestataire.":"Ajoutez d'abord un prestataire, dans l'onglet Prestataires.")
+    :!lId?(S.logs.length?"Choisissez un logement.":"Ajoutez d'abord un logement, dans l'onglet Logements.")
+    :!date?"Indiquez la date du ménage.":"";
+  if(manque){showToast(manque,"#f7a94f",5000);return;}
   // Où se trouve aujourd'hui le rendez-vous de la mission (pour pouvoir le déplacer ou le retirer).
   const ancienCal=oldMission?.gcalEventId?(oldMission.gcalCalendarId||calDe(oldMission)||null):null;
   const nouveauCal=S.prests.find(p=>p.id===pId)?.calendarId||"";
   // Connexion Google demandée tout de suite, pendant le clic (sinon le navigateur bloque la fenêtre Google).
   const google=(nouveauCal||ancienCal)?demanderGoogle():null;
-  const m={id:editId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:oldMission?.statut||"a_venir"};
   // « a_faire » d'abord : si la mise à jour de l'agenda échoue, la mission le dira.
   // L'emplacement du rendez-vous (gcal_event_id, gcal_calendar_id) n'est écrit que par la mise à jour
   // de l'agenda, sauf pour noter l'agenda d'un ancien rendez-vous qui ne l'était pas encore.
@@ -872,7 +1108,7 @@ async function saveMission(){
     syncEnAttente.add(m.id);
     try{
       const r=await enFile(()=>synchroniser(m.id));
-      if(r==="attente")return{alerte:true,texte:"⚠ agenda à jour, mais l'ancien rendez-vous n'a pas pu être retiré (voir le bandeau orange)"};
+      if(r==="attente")return{alerte:true,texte:"⚠ agenda à jour, mais l'ancien rendez-vous n'a pas pu être retiré (voir le bandeau des agendas)"};
       if(r==="absente")return{alerte:true,texte:"⚠ la mission a été supprimée entre-temps"};
       if(r==="suivie")return{alerte:false,texte:"agenda : la modification suivante est en cours d'envoi"};
       return{alerte:false,texte:"agenda à jour ✓"};
@@ -939,7 +1175,7 @@ async function saveLog(){
 // ─── EXPORT / IMPORT ──────────────────────────────────────────────
 function exportData(){
   // « missionsConnues » : pour archive. L'import ne les reprend pas : ce que les prestataires ont reçu
-  // ne dépend pas de la sauvegarde. Après un import, le bandeau bleu montre ce qui diffère, à envoyer ou non.
+  // ne dépend pas de la sauvegarde. Après un import, le bandeau des récapitulatifs montre ce qui diffère, à envoyer ou non.
   const data={prests:S.prests,logs:S.logs,missions:S.missions,missionsConnues:S.connues,exportDate:new Date().toISOString()};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");
@@ -1035,7 +1271,7 @@ function renderAlerteAgenda(){
   const parts=[];
   if(n)parts.push(`${n} mission${n>1?"s":""} à mettre à jour`);
   if(r)parts.push(`${r} ancien${r>1?"s":""} rendez-vous à retirer`);
-  el.innerHTML=`<span>⚠ Agendas des prestataires : ${parts.join(" et ")}.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-secondary btn-sm" data-act="voir-agenda">Voir le détail</button><button class="btn-primary btn-sm" data-act="maj-agenda"${majEnCours?" disabled":""}>${majEnCours?"Mise à jour en cours…":"Tout mettre à jour"}</button></span>`;
+  el.innerHTML=`<span><strong>Agendas des prestataires</strong> : ${parts.join(" et ")}.</span><span class="alerte-actions"><button class="btn-secondary btn-sm" data-act="voir-agenda">Voir le détail</button><button class="btn-primary btn-sm" data-act="maj-agenda"${majEnCours?" disabled":""}>${majEnCours?"Mise à jour en cours…":"Tout mettre à jour"}</button></span>`;
   el.style.display="flex";
 }
 
@@ -1047,7 +1283,7 @@ function googleOk(){return !!(gTok&&gapiReady&&Date.now()<gExp-60000);}
 function majBoutonGoogle(){
   const b=document.getElementById("btn-gcal");if(!b)return;
   const ok=googleOk();
-  b.textContent=ok?"✅ Google Agenda":"🔗 Google Agenda";
+  const s=document.getElementById("gcal-etat");if(s)s.textContent=ok?"Connecté":"Se connecter";
   b.title=ok?"Connecté à Google Agenda":"Se connecter à Google Agenda";
   b.classList.toggle("gcal-on",ok);
 }
@@ -1308,7 +1544,7 @@ async function toutMettreAJour(){
   }
   // Une mission modifiée pendant ce temps, dont la mise à jour attend dans la file, n'est pas comptée.
   const reste=aMettreAJour().filter(m=>!syncEnAttente.has(m.id)).length+S.aSupprimer.length;
-  if(reste)showToast(`⚠ ${faits} mise${faits>1?"s":""} à jour faite${faits>1?"s":""}, ${reste} reste${reste>1?"nt":""} à faire (${erreur||"voir le bandeau orange"})`,"#f7a94f",12000);
+  if(reste)showToast(`⚠ ${faits} mise${faits>1?"s":""} à jour faite${faits>1?"s":""}, ${reste} reste${reste>1?"nt":""} à faire (${erreur||"voir le bandeau des agendas"})`,"#f7a94f",12000);
   else showToast(`✅ Agendas à jour (${faits} rendez-vous)`);
 }
 async function oublierRetrait(id){
@@ -1640,7 +1876,7 @@ function renderAlerteRecap(){
   // Ce qui concerne aujourd'hui, demain ou après-demain est signalé : à envoyer sans attendre.
   const d=new Date();d.setDate(d.getDate()+2);const limite=jourLocal(d);
   const urgents=gs.reduce((a,g)=>a+g.items.filter(i=>String(i.infos.date||"")<=limite).length,0);
-  el.innerHTML=`<span>📨 Récapitulatifs à envoyer : ${pluriel(n,"changement","changements")} pour ${pluriel(gs.length,"prestataire","prestataires")}.${urgents?` <strong style="color:#f7a94f">Dont ${urgents} pour les 2 prochains jours.</strong>`:""}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-secondary btn-sm" data-act="voir-recap">Voir le détail</button><button class="btn-primary btn-sm" data-act="envoyer-recap"${envoiEnCours?" disabled":""}>${envoiEnCours?"En cours…":"Envoyer les récapitulatifs"}</button></span>`;
+  el.innerHTML=`<span><strong>Récapitulatifs à envoyer</strong> : ${pluriel(n,"changement","changements")} pour ${pluriel(gs.length,"prestataire","prestataires")}.${urgents?` <strong class="urgent">Dont ${urgents} pour les 2 prochains jours.</strong>`:""}</span><span class="alerte-actions"><button class="btn-secondary btn-sm" data-act="voir-recap">Voir le détail</button><button class="btn-primary btn-sm" data-act="envoyer-recap"${envoiEnCours?" disabled":""}>${envoiEnCours?"En cours…":"Envoyer les récapitulatifs"}</button></span>`;
   el.style.display="flex";
 }
 function rafraichirModalRecap(){if(mType==="recap"&&document.getElementById("modal-overlay").classList.contains("open"))openModal("recap");}
