@@ -118,3 +118,60 @@ Chaque écriture sur la vraie base ou sur la page en ligne est faite avec l'acco
 **À suivre :**
 - Restreindre EmailJS à l'adresse de l'application : le texte des e-mails est entièrement composé par la page.
 - Changer les codes des boîtes à clés (décision du propriétaire).
+
+## 11 décembre 2026 : EmailJS, puis lot 3 (nouveau look)
+
+**EmailJS (suite du lot 2 bis) :**
+- La restriction d'EmailJS aux adresses de l'application (Account › Security › Domains) est réservée aux abonnements payants. Elle n'a pas été faite.
+- À la place, l'ancien modèle principal du lot 2 (`template_k8lprcs`) est neutralisé : son destinataire `{{email_prestataire}}` est remplacé par l'adresse de contact de la Conciergerie. Objet et contenu inchangés, vérifiés après rechargement. Ce modèle n'écrit donc plus qu'à la Conciergerie, même depuis une page restée sur une ancienne version.
+- Le modèle des récapitulatifs (`template_k50njii`) n'est pas touché.
+- **Retour au lot 2 :** remettre `{{email_prestataire}}` comme destinataire de `template_k8lprcs`.
+- Codes des boîtes à clés : le propriétaire a décidé de ne pas les changer.
+
+**Lot 3 : nouveau look.** Aucun changement de la base, de l'agenda ni des récapitulatifs ; pas d'export nécessaire.
+- Couleurs et polices du site de la Conciergerie.
+- En-tête réduit :
+  - un bouton d'ajout selon l'onglet ;
+  - un menu « ⋯ » pour Google Agenda, les sauvegardes et la déconnexion.
+- Rubriques dans une barre en bas sur téléphone, en onglets sur ordinateur.
+- Missions :
+  - rangées par jour (« Aujourd'hui », « Demain »…) ;
+  - la carte entière ouvre la fiche ; elle montre aussi le prix et les consignes (demande du propriétaire) ;
+  - filtres par prestataire et par logement.
+- Missions passées, rangées automatiquement selon la date, sans rien écrire dans la base (choix du propriétaire) :
+  - celles des 3 derniers jours restent en haut de la liste, en une ligne chacune ;
+  - les plus anciennes vont dans « Archives », en bas de la liste, où on les retrouve 20 par 20.
+- Fiche mission en trois blocs, avec la recherche du logement.
+- Le statut se choisit dans la fiche.
+- La suppression se fait en bas de fiche, avec la même confirmation qu'avant.
+- Logements triés, avec une recherche.
+- Boutons d'au moins 44 px.
+
+**Relecture indépendante :** rien de bloquant. Deux points importants, corrigés :
+- Changer seulement le statut relançait tout l'enregistrement et la mise à jour de l'agenda. Désormais, comme avant le lot 3, seul le statut est écrit : ni agenda, ni récapitulatif.
+- Une mission dont le prestataire ou le logement a été supprimé était rattachée en silence au premier de la liste. La fiche affiche maintenant « — À choisir — », et l'enregistrement demande de choisir.
+
+Six points mineurs, corrigés aussi :
+- vider la recherche de logement remet le logement d'origine ;
+- focus clavier gardé ;
+- le message en haut d'écran laisse passer les touchers ;
+- bords d'écran des iPhone à encoche ;
+- un statut inconnu venu d'un import est gardé ;
+- le menu « ⋯ » se ferme au toucher, et « Importer » est accessible au clavier.
+
+**Seconde relecture**, sur les corrections : elles sont justes, rien de bloquant. Trois défauts mineurs relevés, corrigés et contre-essayés :
+- une mission dont le prestataire ou le logement a disparu peut quand même changer de statut seule ;
+- le menu se ferme aussi au clavier ;
+- le focus revient sur la carte redessinée.
+
+« Importer » garde l'étiquette d'origine, sûre sur iPhone.
+
+**Essais** sur la page d'essai (fausse base) : 79 vérifications automatiques réussies.
+- Création, modification annoncée ou tue, statut seul, statut avec un autre champ, changement de prestataire, suppression depuis la fiche, envois groupés.
+- Prix et consignes sur les cartes, derniers jours, archives, filtres, recherches, logement ou prestataire disparu, statut inconnu, menu, touche Échap, focus.
+- Aucun piège d'injection déclenché.
+- Parcours refaits à la main par les boutons : nouvelle mission, modification, confirmation de suppression.
+
+**Mise en ligne :** demande de fusion n° 6, en fusion ordinaire, avec l'accord du propriétaire. La vérification de la page servie sera notée avec le lot suivant.
+
+**Retour en arrière :** remettre en ligne la page du lot 2 bis (`conciergerie.html` de 622b157). Rien à faire dans la base ni dans EmailJS.

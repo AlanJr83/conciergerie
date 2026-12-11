@@ -107,7 +107,16 @@ button:disabled{opacity:.55;cursor:default;}
 .puce-alerte{background:var(--tomette-clair);color:var(--tomette);}
 .puce-discrete{min-height:26px;padding:0 4px;font-size:13px;color:var(--ardoise);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
 .chevron{flex-shrink:0;margin-top:2px;color:var(--ardoise);transition:transform .15s;}
-.bouton-passees{width:100%;min-height:48px;border:1px dashed rgba(20,49,61,.3);border-radius:14px;background:transparent;color:var(--ardoise);padding:0 14px;justify-content:space-between;font-size:15px;margin-bottom:16px;}
+.mc-infos{font-size:14px;line-height:1.4;color:var(--encre);margin-top:2px;overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.mc-infos strong{font-weight:700;}
+.recents{display:flex;flex-direction:column;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;overflow:hidden;}
+.ligne-recente{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:8px 14px;background:none;border-radius:0;border-top:1px solid var(--filet);color:var(--ardoise);font-size:15px;font-weight:400;text-align:left;}
+.ligne-recente:first-child{border-top:none;}
+.ligne-recente:hover{background:var(--calcaire);}
+.lr-jour{width:58px;flex-shrink:0;font-weight:600;color:var(--encre);}
+.lr-heure{width:44px;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.lr-texte{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bouton-passees{width:100%;min-height:48px;border:1px dashed rgba(20,49,61,.3);border-radius:14px;background:transparent;color:var(--ardoise);padding:0 14px;justify-content:space-between;font-size:15px;margin:6px 0 16px;}
 .bouton-passees[aria-expanded="true"] .chevron{transform:rotate(90deg);}
 .passees{margin-bottom:22px;padding-bottom:6px;border-bottom:1px solid var(--filet);}
 .statut-badge{border-radius:13px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap;}
@@ -662,11 +671,14 @@ function carteMission(m,aEnvoyer,passee){
       <span class="mc-nom">${esc(lo?.nom||"Logement inconnu")}</span>
       ${commune?`<span class="mc-ligne">${esc(commune)}</span>`:""}
       ${h?`<span class="mc-ligne">${esc(h)}</span>`:""}
+      ${m.cout||m.consignes?`<span class="mc-infos">${m.cout?`<strong>${esc(m.cout)}</strong>`:""}${m.cout&&m.consignes?" · ":""}${esc(m.consignes||"")}</span>`:""}
       <span class="mc-puces">${pr?`<span class="puce"><span class="point" style="background:${safeColor(pr.couleur)}"></span>${esc(pr.nom)}</span>`:`<span class="puce puce-alerte">Sans prestataire</span>`}${aEnvoyer.has(m.id)?`<span class="puce puce-annonce" title="Changement à annoncer au prestataire dans le prochain récapitulatif d'e-mails">À annoncer</span>`:""}${agenda}${statut}</span>
     </span>${CHEVRON}
   </button>`;
 }
 
+// Nombre de jours pendant lesquels une mission passée reste visible en haut de la liste, avant les archives.
+const JOURS_RECENTS=3;
 function renderMissions(){
   const el=document.getElementById("list-missions");
   if(!S.missions.length){el.innerHTML=`<div class="vide"><p>Aucune mission pour l'instant.</p><button type="button" class="btn-primary" onclick="openModal('mission')">Créer la première mission</button></div>`;return;}
@@ -674,8 +686,11 @@ function renderMissions(){
   if(filtrePrest!=="all")ms=ms.filter(m=>m.prestataireId===filtrePrest);
   if(filtreLog!=="all")ms=ms.filter(m=>m.logementId===filtreLog);
   const auj=jourLocal(),cle=m=>(m.date||"")+" "+(m.heureMission||"99:99")+" "+m.id;
+  const limite=(()=>{const d=new Date();d.setDate(d.getDate()-JOURS_RECENTS);return jourLocal(d);})();
   const futures=ms.filter(m=>m.date>=auj).sort((a,b)=>cle(a).localeCompare(cle(b)));
-  const passees=ms.filter(m=>!(m.date>=auj)).sort((a,b)=>cle(b).localeCompare(cle(a)));
+  // Derniers jours : le plus récent d'abord, et dans un même jour par heure.
+  const recentes=ms.filter(m=>m.date>=limite&&m.date<auj).sort((a,b)=>b.date.localeCompare(a.date)||cle(a).localeCompare(cle(b)));
+  const passees=ms.filter(m=>!(m.date>=limite)).sort((a,b)=>cle(b).localeCompare(cle(a)));
   const aEnvoyer=new Set(aPrevenir().flatMap(g=>g.items).filter(i=>i.type!=="annulee").map(i=>i.missionId));
   const groupes=(liste,passee)=>{
     const gs=[];let g=null;
@@ -684,11 +699,19 @@ function renderMissions(){
       return`<section class="groupe"><h2 class="groupe-titre"><strong>${esc(l.titre)}</strong> <span>${esc(l.sous)}</span></h2>${g.ms.map(m=>carteMission(m,aEnvoyer,passee)).join("")}</section>`;}).join("");
   };
   let html="";
-  if(passees.length){
-    html+=`<button type="button" class="bouton-passees" data-act="passees" aria-expanded="${passeesOuvertes}"><span>Missions passées (${passees.length})</span>${CHEVRON}</button>`;
-    if(passeesOuvertes)html+=`<div class="passees">${groupes(passees.slice(0,passeesNb),true)}${passees.length>passeesNb?`<button type="button" class="btn-secondary" data-act="plus-passees" style="width:100%;margin-bottom:12px">Afficher ${Math.min(20,passees.length-passeesNb)} de plus</button>`:""}</div>`;
+  if(recentes.length){
+    const hier=(()=>{const d=new Date();d.setDate(d.getDate()-1);return jourLocal(d);})();
+    html+=`<section class="groupe"><h2 class="groupe-titre"><strong>Ces derniers jours</strong></h2><div class="recents">${recentes.map(m=>{
+      const pr=S.prests.find(p=>p.id===m.prestataireId),lo=S.logs.find(l=>l.id===m.logementId);
+      const jour=m.date===hier?"Hier":majuscule(new Date(m.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}));
+      return`<button type="button" class="ligne-recente" data-act="edit-mission" data-id="${esc(m.id)}"><span class="lr-jour">${esc(jour)}</span><span class="lr-heure">${esc(m.heureMission||"–")}</span><span class="lr-texte">${esc(lo?.nom||"Logement inconnu")} · ${esc(pr?.nom||"sans prestataire")}</span>${m.statut==="terminee"?`<span class="statut-badge s-terminee">Terminée</span>`:""}</button>`;
+    }).join("")}</div></section>`;
   }
   html+=futures.length?groupes(futures,false):`<div class="vide"><p>${filtrePrest!=="all"||filtreLog!=="all"?"Aucune mission à venir avec ces filtres.":"Aucune mission à venir."}</p></div>`;
+  if(passees.length){
+    html+=`<button type="button" class="bouton-passees" data-act="passees" aria-expanded="${passeesOuvertes}"><span>Archives (${passees.length})</span>${CHEVRON}</button>`;
+    if(passeesOuvertes)html+=`<div class="passees">${groupes(passees.slice(0,passeesNb),true)}${passees.length>passeesNb?`<button type="button" class="btn-secondary" data-act="plus-passees" style="width:100%;margin-bottom:12px">Afficher ${Math.min(20,passees.length-passeesNb)} de plus</button>`:""}</div>`;
+  }
   el.innerHTML=html;
 }
 
