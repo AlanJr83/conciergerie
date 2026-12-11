@@ -347,3 +347,21 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 **Retour en arrière :** remettre en ligne la page des ajouts rapides (`conciergerie.html` de 32faf1f), puis exécuter `lot-5-annuler.sql` (après un export si des frais ou du linge ont été saisis). Rien à faire dans EmailJS ni dans l'agenda.
 
 **Vraie base, 11 décembre vers 10 h 45 :** avec l'accord du propriétaire et après son export (7 prestataires, 34 logements, 45 missions), `lot-5-ajouts.sql` exécuté (texte identique au fichier essayé, garde-fou passé). `lot-5-verifier.sql` : « oui » partout ; aucun partenaire, aucun frais, aucun lot. Relevé avant et après, en lecture seule : mêmes nombres et mêmes empreintes pour les prestataires, les logements, les missions et les envois connus, donc aucune donnée existante modifiée. Un visiteur anonyme est refusé sur les trois nouvelles tables et les trois fonctions (HTTP 401). La page en ligne n'utilise pas encore ces tables.
+
+**Mise en ligne :** demande de fusion n° 10, en fusion ordinaire (b34ffb0), avec l'accord du propriétaire. La page servie est identique, octet pour octet, à la version essayée (empreinte be748097…). Ouverte avec la session du gérant, sans rien enregistrer : reconnue comme gérant par la base, barre Missions · Linge · Frais · Récap, Linge et Frais chargés (vides), 7 prestataires, 34 logements et 45 missions, aucune erreur. Reste à faire, quand le propriétaire le voudra : inviter le partenaire blanchisserie et lui ouvrir l'accès.
+
+## 11 décembre 2026 : logo de la conciergerie, icône d'application, onglet Linge
+
+**Demande du propriétaire :** un lit au lieu du t-shirt sur l'onglet Linge ; le logo de la conciergerie dans l'appli et comme icône, pour la mettre en raccourci sur l'iPhone.
+
+**Fait (page seulement, rien dans la base) :**
+- onglet Linge : un lit dessiné au trait, du même style que les trois autres icônes de la barre du bas ;
+- écran de connexion : le logo horizontal du site remplace la ligne « Conciergerie du Rivage » ;
+- en-tête : la pastille ronde du logo à gauche du titre. Elle se masque sur les écrans de moins de 360 pixels de large, et sur téléphone dans Prestataires et Logements, dont les titres longs se couperaient sinon ;
+- trois images à côté de la page, reprises du thème du site : `logo-pastille.png` (192 pixels, aussi l'icône de l'onglet du navigateur), `logo-rivage.png` (520 pixels), et `apple-touch-icon.png` (180 pixels, la pastille sur fond blanc, sans transparence, pour l'écran d'accueil de l'iPhone). Nom sous l'icône : « Rivage ».
+
+**Essais :** syntaxe vérifiée, aucun caractère invisible. Titres entiers et pas de débordement à 320, 375, 390 et 768 pixels, sur les six écrans du gérant et sur l'écran du partenaire. Les six séries d'essais repassent : 135, 60, 79, 66, 98 et 78, soit 516 sur 516.
+
+**Stockage relevé dans Supabase, en lecture seule :** base de 27 Mo sur les 500 Mo de l'offre gratuite, dont 328 ko pour les huit tables de l'appli ; le reste appartient à Supabase. L'offre gratuite ne fait aucune sauvegarde de la base : les seules sauvegardes sont les exports JSON du propriétaire.
+
+**Retour en arrière :** remettre en ligne `conciergerie.html` de b34ffb0 ; les trois images peuvent rester.
