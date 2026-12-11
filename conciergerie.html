@@ -248,21 +248,99 @@ button:disabled{opacity:.55;cursor:default;}
 #toast.ton-grave{background:var(--tomette);color:#fff;}
 @media (min-width:760px){#toast{left:auto;right:20px;top:20px;max-width:420px;}}
 /* Récapitulatif du mois */
-.month-selector{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding:2px 2px 4px;scrollbar-width:none;}
-.month-selector::-webkit-scrollbar{display:none;}
-.month-btn{flex-shrink:0;min-height:44px;background:var(--blanc);border:1px solid var(--filet-fort);padding:0 16px;font-size:15px;color:var(--encre);}
-.month-btn.active{background:var(--encre);color:#fff;border-color:var(--encre);}
-.kpi-grid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px;}
-.kpi-card{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:14px 8px;text-align:center;}
-.kpi-val{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.1;}
-.kpi-lib{font-size:13px;color:var(--ardoise);margin-top:4px;}
 .titre-section{font-family:var(--serif);font-weight:600;font-size:22px;margin-bottom:12px;}
-.recap-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
-.recap-card{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:16px;}
-.recap-card h4{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:16px;}
-.recap-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--filet);font-size:14px;}
-.recap-line:last-child{border-bottom:none;}
-.recap-total{font-weight:700;font-variant-numeric:tabular-nums;}
+/* Récapitulatif financier */
+.recap-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
+.recap-nav .rond{width:44px;height:44px;flex-shrink:0;padding:0;border:1px solid var(--filet-fort);background:var(--blanc);color:var(--encre);}
+.recap-nav .rond[aria-disabled="true"]{color:rgba(20,49,61,.35);cursor:default;}
+.recap-titre{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;}
+.recap-titre h2{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;}
+.recap-titre h2:focus{outline:none;}
+.recap-titre > span{font-size:14px;color:var(--ardoise);}
+.rc-alerte{display:flex;gap:10px;padding:14px;margin-bottom:14px;background:var(--tomette-clair);border:1px solid rgba(148,79,50,.35);border-radius:14px;}
+.rc-alerte > svg{flex-shrink:0;margin-top:1px;color:var(--tomette);}
+.rc-alerte-corps{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4;}
+.rc-verif{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:44px;padding:6px 12px;border-radius:10px;background:var(--blanc);color:var(--encre);font-size:14px;font-weight:400;text-align:left;}
+.rc-verif b{flex-shrink:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tomette);font-weight:700;}
+.rc-verif span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3;}
+.rc-verif svg{flex-shrink:0;}
+.rc-a-verifier{color:var(--tomette);font-weight:600;}
+.rc-kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px;}
+.rc-total{grid-column:1/-1;padding:16px;background:var(--encre);color:#fff;border-radius:16px;display:flex;flex-direction:column;gap:4px;}
+.rc-total .lib{font-size:14px;font-weight:600;opacity:.85;}
+.rc-total .nb{font-size:14px;opacity:.85;}
+.rc-total .val{font-family:var(--serif);font-weight:600;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums;}
+.rc-barre{display:block;margin-top:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;}
+.rc-barre span{display:block;height:100%;background:#fff;}
+.rc-kpi{padding:14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.rc-kpi .lib{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ardoise);}
+.rc-kpi .val{font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;}
+.rc-kpi .nb{font-size:13px;color:var(--ardoise);}
+.pastille-fait,.pastille-avenir{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block;}
+.pastille-fait{background:var(--encre);}
+.pastille-avenir{background:var(--blanc);box-shadow:inset 0 0 0 2px var(--encre);}
+.rc-export{width:100%;min-height:48px;margin-bottom:14px;}
+.rc-bascule{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;background:var(--sable);border-radius:24px;}
+.rc-bascule button{min-height:40px;border-radius:20px;background:none;color:var(--encre);font-size:15px;font-weight:600;}
+.rc-bascule button[aria-pressed="true"]{background:var(--blanc);font-weight:700;box-shadow:0 1px 3px rgba(14,37,48,.12);}
+.rc-cartes{display:flex;flex-direction:column;gap:8px;}
+.rc-carte{padding:14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;display:flex;flex-direction:column;gap:4px;}
+.rc-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.rc-tete h3{display:flex;align-items:center;gap:8px;min-width:0;font-size:17px;font-weight:700;}
+.rc-tete h3 > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rc-montant{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rc-detail{font-size:14px;color:var(--ardoise);}
+.rc-ouvrir{align-self:flex-start;min-height:44px;padding:0;border-radius:0;background:none;color:var(--encre);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.rc-ouvrir[aria-expanded="true"] svg{transform:rotate(180deg);}
+.rc-ligne{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:44px;padding:0;border-radius:0;background:none;border-top:1px solid rgba(20,49,61,.12);color:var(--encre);font-size:15px;font-weight:400;text-align:left;}
+.rc-jour{width:58px;flex-shrink:0;color:var(--ardoise);}
+.rc-log{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rc-prix{flex-shrink:0;min-width:64px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
+.etiquette-avenir{height:22px;flex-shrink:0;padding:0 8px;border-radius:11px;background:var(--calcaire);border:1px solid var(--filet-fort);font-size:12px;font-weight:600;display:inline-flex;align-items:center;}
+.rc-logs{padding:4px 14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;}
+.rc-log-ligne{min-height:56px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(20,49,61,.12);}
+.rc-log-ligne > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.rc-log-ligne strong{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rc-log-ligne small{font-size:13px;color:var(--ardoise);}
+.rc-log-total{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;}
+.recap-ordi{display:none;}
+.rc-tables{display:flex;flex-direction:column;gap:20px;margin-bottom:20px;}
+.rc-detail-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.rc-detail-tete span{font-size:14px;color:var(--ardoise);margin-bottom:12px;}
+.rt-zone{overflow-x:auto;}
+.rt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;font-size:15px;}
+.rt th,.rt td{padding:11px 14px;border-bottom:1px solid rgba(20,49,61,.12);text-align:left;font-weight:400;vertical-align:middle;}
+.rt thead th{font-size:13px;font-weight:600;color:var(--ardoise);background:#FBF8F2;}
+.rt tbody tr:last-child th,.rt tbody tr:last-child td{border-bottom:none;}
+.rt tfoot th,.rt tfoot td{border-top:1px solid var(--filet-fort);border-bottom:none;font-weight:700;}
+.rt .nombre{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rt-nom{display:flex;align-items:center;gap:8px;}
+.rt-nom.fort{font-weight:600;}
+.rt small{display:block;font-size:13px;}
+.rt-lien{min-height:32px;padding:0;border-radius:0;background:none;color:var(--encre);font-size:15px;font-weight:600;text-align:left;justify-content:flex-start;}
+.rt-lien:hover{text-decoration:underline;}
+.etat-fait,.etat-avenir{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap;}
+.etat-fait{background:var(--sable);}
+.etat-avenir{background:var(--blanc);box-shadow:inset 0 0 0 1px var(--filet-fort);}
+@media (min-width:760px){
+  .recap-tel{display:none;}
+  .recap-ordi{display:block;}
+  .rc-haut{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;}
+  .rc-haut .recap-nav{margin-bottom:0;flex:0 1 auto;}
+  .rc-haut .recap-titre{min-width:200px;}
+  .rc-haut .rc-export{width:auto;margin-bottom:0;}
+  .rc-kpis{grid-template-columns:1.3fr 1fr 1fr;gap:12px;}
+  .rc-total{grid-column:auto;}
+  .rc-kpi .val{font-size:30px;}
+}
+@media (min-width:1000px){.rc-tables{display:grid;grid-template-columns:3fr 2fr;align-items:start;}}
+/* Prix dans la fiche */
+.champ-prix{position:relative;display:flex;align-items:center;}
+.champ-prix input{padding-right:40px;}
+.champ-prix span{position:absolute;right:14px;font-weight:600;color:var(--ardoise);pointer-events:none;}
+.champ-prix input[aria-invalid="true"]{border:2px solid var(--tomette);}
+.aide-champ{font-size:14px;line-height:1.4;color:var(--ardoise);margin-top:6px;}
+.aide-champ.erreur{color:var(--tomette);font-weight:600;}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;}.spinner{animation-duration:2.4s;}}
 </style>
 </head>
@@ -345,7 +423,6 @@ button:disabled{opacity:.55;cursor:default;}
       <div id="list-logs" class="log-grid"></div>
     </div>
     <div id="tab-recap" class="tab-panel">
-      <div class="month-selector" id="month-selector"></div>
       <div id="recap-content"></div>
     </div>
   </main>
@@ -626,7 +703,11 @@ document.addEventListener("click",e=>{
     "passees":()=>{passeesOuvertes=!passeesOuvertes;if(!passeesOuvertes)passeesNb=20;renderMissions();garderFocus(b);},
     "plus-passees":()=>{passeesNb+=20;renderMissions();garderFocus(b);},
     "vue":()=>{vueMissions=id==="semaine"?"semaine":"liste";try{localStorage.setItem("vue-missions",vueMissions);}catch(e){}renderMissions();garderFocus(b);},
-    "semaine":()=>{semaineDecalage=id==="0"?0:semaineDecalage+(id==="-1"?-1:1);renderMissions();if(id==="0")document.querySelector(".semaine-titre h2")?.focus({preventScroll:true});else garderFocus(b);}}[b.dataset.act]||(()=>{}))();
+    "semaine":()=>{semaineDecalage=id==="0"?0:semaineDecalage+(id==="-1"?-1:1);renderMissions();if(id==="0")document.querySelector(".semaine-titre h2")?.focus({preventScroll:true});else garderFocus(b);},
+    "mois":()=>{if(b.getAttribute("aria-disabled")==="true")return;selectedMonth=id==="0"?jourLocal().slice(0,7):moisDecale(selectedMonth,id==="-1"?-1:1);renderRecap();if(id==="0")titreDeRepli()?.focus({preventScroll:true});else garderFocus(b);},
+    "recap-vue":()=>{recapVue=id==="log"?"log":"prest";renderRecap();garderFocus(b);},
+    "recap-ouvrir":()=>{if(recapOuverts.has(id))recapOuverts.delete(id);else recapOuverts.add(id);renderRecap();garderFocus(b);},
+    "export-mois":()=>exporterMoisTableur()}[b.dataset.act]||(()=>{}))();
 },true);
 // Après un nouveau dessin, le focus revient sur le bouton équivalent (navigation au clavier).
 function boutonEquivalent(b){
@@ -686,6 +767,7 @@ function render(){
   if(filtrePrest!=="all"&&!S.prests.some(p=>p.id===filtrePrest))filtrePrest="all";
   if(filtreLog!=="all"&&!S.logs.some(l=>l.id===filtreLog))filtreLog="all";
   renderFiltres();renderMissions();renderPrests();renderLogs();renderAlerteRecap();renderAlerteAgenda();
+  if(ongletActif==="recap")renderRecap();
 }
 
 function renderFiltres(){
@@ -739,7 +821,7 @@ function carteMission(m,aEnvoyer,passee){
       <span class="mc-nom">${esc(lo?.nom||"Logement inconnu")}</span>
       ${commune?`<span class="mc-ligne">${esc(commune)}</span>`:""}
       ${h?`<span class="mc-ligne">${esc(h)}</span>`:""}
-      ${m.cout||m.consignes?`<span class="mc-infos">${m.cout?`<strong>${esc(m.cout)}</strong>`:""}${m.cout&&m.consignes?" · ":""}${esc(m.consignes||"")}</span>`:""}
+      ${m.cout||m.consignes?`<span class="mc-infos">${m.cout?`<strong>${esc(prixAffiche(m.cout))}</strong>`:""}${m.cout&&m.consignes?" · ":""}${esc(m.consignes||"")}</span>`:""}
       <span class="mc-puces">${pr?`<span class="puce"><span class="point" style="background:${safeColor(pr.couleur)}"></span>${esc(pr.nom)}</span>`:`<span class="puce puce-alerte">Sans prestataire</span>`}${aEnvoyer.has(m.id)?`<span class="puce puce-annonce" title="Changement à annoncer au prestataire dans le prochain récapitulatif d'e-mails">À annoncer</span>`:""}${agenda}${statut}</span>
     </span>${CHEVRON}
   </button>`;
@@ -887,75 +969,150 @@ function renderLogs(){
 }
 
 // ─── RÉCAPITULATIF ────────────────────────────────────────────────
+// Un prix est un montant en euros : « 75 », « 75,50 », « 75 € », « 1 200 ». Les calculs se font en centimes.
+// Tout autre texte (« 3h × 20€ ») est « à vérifier » : il n'entre pas dans les totaux.
+const RE_PRIX=/^(\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3}){1,2}|\d{1,7})(?:[.,](\d{0,2}))?\s*(?:€|eur|euros?)?$/i;
+const AIDE_PRIX="Un montant en euros, par exemple 75 ou 75,50.";
+const ERREUR_PRIX="Indiquez un montant en euros, par exemple 60. Le détail du calcul peut aller dans les consignes.";
+function centimes(t){
+  const r=RE_PRIX.exec(String(t??"").trim());if(!r)return null;
+  return Number(r[1].replace(/[ \u00a0\u2009\u202f]/g,""))*100+Number((r[2]||"0").padEnd(2,"0"));
+}
+function prixValide(t){return!String(t??"").trim()||centimes(t)!==null;}
+function euros(c){
+  const e=String(Math.floor(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0"),r=c%100;
+  return e+(r?","+String(r).padStart(2,"0"):"")+"\u00a0€";
+}
+function prixAffiche(t){const c=centimes(t);return c===null?String(t??""):euros(c);}
+// Prix enregistré : « 75 » ou « 75,50 ». Un ancien texte (déjà enregistré, puis déjà annoncé au prestataire)
+// qui donne le même montant est gardé : rien de faux n'est annoncé.
+function prixEnregistre(t,...anciens){
+  const s=String(t??"").trim(),c=centimes(s);
+  if(!s||c===null)return s;
+  for(const a of anciens)if(a!=null&&String(a).trim()&&centimes(a)===c)return a;
+  return String(Math.floor(c/100))+(c%100?","+String(c%100).padStart(2,"0"):"");
+}
+// Le message d'erreur n'apparaît qu'à l'enregistrement, puis disparaît dès que le prix est bon.
+function verifierPrix(inp,montrer){
+  const ok=prixValide(inp.value),aide=document.getElementById("f-cout-aide");
+  if(ok){inp.removeAttribute("aria-invalid");if(aide){aide.textContent=AIDE_PRIX;aide.classList.remove("erreur");}}
+  else if(montrer||inp.getAttribute("aria-invalid")==="true"){inp.setAttribute("aria-invalid","true");if(aide){aide.textContent=ERREUR_PRIX;aide.classList.add("erreur");}}
+  return ok;
+}
+
+let recapVue="prest";
+const recapOuverts=new Set();
+function moisDecale(cle,n){const [a,m]=cle.split("-").map(Number);const d=new Date(a,m-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function ecartMois(a,b){const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number);return(y2-y1)*12+(m2-m1);}
+const DATE_VALIDE=/^\d{4}-\d{2}-\d{2}$/;
+// Du premier au dernier mois qui a des missions, mois en cours compris.
+function bornesMois(){
+  const cour=jourLocal().slice(0,7);let min=cour,max=cour;
+  for(const m of S.missions){if(!DATE_VALIDE.test(m.date||""))continue;const k=m.date.slice(0,7);if(k<min)min=k;if(k>max)max=k;}
+  return{min,max,cour};
+}
+function libelleMois(cle){const [a,m]=cle.split("-").map(Number);return majuscule(new Date(a,m-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}));}
+function sousMois(n){return n===0?"Mois en cours":n===-1?"Mois dernier":n===1?"Mois prochain":n>1?`Dans ${n} mois`:`Il y a ${-n} mois`;}
+function jourCourt(d){return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"});}
+// Les ménages du mois. « Fait » = jour passé ; « À venir » = aujourd'hui et après (d'après la date, pas le statut).
+function lignesDuMois(cle){
+  const auj=jourLocal(),cleT=m=>m.date+" "+(m.heureMission||"99:99")+" "+m.id;
+  return S.missions.filter(m=>DATE_VALIDE.test(m.date||"")&&m.date.slice(0,7)===cle)
+    .sort((a,b)=>cleT(a).localeCompare(cleT(b)))
+    .map(m=>{const pr=S.prests.find(p=>p.id===m.prestataireId),lo=S.logs.find(l=>l.id===m.logementId);
+      return{m,c:centimes(m.cout),vide:!String(m.cout??"").trim(),avenir:m.date>=auj,pr,
+        prCle:pr?pr.id:"",prNom:pr?pr.nom:"Sans prestataire",logCle:lo?lo.id:"",logNom:lo?lo.nom:"Logement inconnu"};});
+}
+function sommeC(l){return l.reduce((t,x)=>t+(x.c||0),0);}
+function grouper(lignes,cle,nom){
+  const g=new Map();
+  for(const x of lignes){const k=x[cle];if(!g.has(k))g.set(k,{cle:k,nom:x[nom],pr:x.pr,lignes:[]});g.get(k).lignes.push(x);}
+  return[...g.values()].map(v=>({...v,total:sommeC(v.lignes),fait:sommeC(v.lignes.filter(x=>!x.avenir)),avenir:sommeC(v.lignes.filter(x=>x.avenir)),
+    aVerifier:v.lignes.filter(x=>x.c===null).length}))
+    .sort((a,b)=>b.total-a.total||a.nom.localeCompare(b.nom,"fr"));
+}
+function titreDeRepli(){
+  if(ongletActif==="recap")return[...document.querySelectorAll(".recap-mois")].find(x=>x.offsetParent!==null)||null;
+  if(ongletActif==="missions"&&vueMissions==="semaine")return document.querySelector(".semaine-titre h2");
+  return null;
+}
+const ICONE_ALERTE=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>`;
+const ICONE_TELECHARGER=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>`;
+const ICONE_BAS=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+
 function renderRecap(){
-  const months=[];
-  for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i);months.push(d.toISOString().slice(0,7));}
-  document.getElementById("month-selector").innerHTML=months.map(m=>{
-    const [y,mo]=m.split("-");
-    const label=new Date(y,mo-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-    return`<button class="month-btn${m===selectedMonth?" active":""}" onclick="selectMonth('${m}',this)">${label}</button>`;
-  }).join("");
-  // Le mois en cours, à droite, reste visible sur téléphone.
-  const sel=document.getElementById("month-selector");sel.scrollLeft=sel.scrollWidth;
-  renderRecapContent();
-}
-
-function selectMonth(m,btn){
-  selectedMonth=m;
-  document.querySelectorAll(".month-btn").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  renderRecapContent();
-}
-
-function parseCout(cout){
-  if(!cout)return 0;
-  const match=cout.match(/(\d+[\.,]?\d*)/);
-  return match?parseFloat(match[1].replace(",",".")):0;
-}
-
-function renderRecapContent(){
   const el=document.getElementById("recap-content");
-  const ms=S.missions.filter(m=>m.date&&m.date.startsWith(selectedMonth));
-  if(!ms.length){el.innerHTML=`<div class="vide"><p>Aucune mission ce mois-ci.</p></div>`;return;}
-  const totalGlobal=ms.reduce((acc,m)=>acc+parseCout(m.cout),0);
-  const byPrest={};
-  ms.forEach(m=>{
-    if(!byPrest[m.prestataireId])byPrest[m.prestataireId]={missions:[],total:0};
-    byPrest[m.prestataireId].missions.push(m);
-    byPrest[m.prestataireId].total+=parseCout(m.cout);
-  });
-  const terminees=ms.filter(m=>m.statut==="terminee").length;
-  el.innerHTML=`
-    <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-val">${ms.length}</div><div class="kpi-lib">${ms.length>1?"missions":"mission"}</div></div>
-      <div class="kpi-card"><div class="kpi-val">${totalGlobal.toFixed(0)} €</div><div class="kpi-lib">total</div></div>
-      <div class="kpi-card"><div class="kpi-val">${terminees}</div><div class="kpi-lib">${terminees>1?"terminées":"terminée"}</div></div>
-    </div>
-    <h2 class="titre-section">Détail par prestataire</h2>
-    <div class="recap-grid">
-      ${Object.entries(byPrest).map(([pId,data])=>{
-        const pr=S.prests.find(p=>p.id===pId);if(!pr)return"";
-        return`<div class="recap-card">
-          <h4><span class="point" style="background:${safeColor(pr.couleur)}"></span>${esc(pr.nom)}</h4>
-          ${data.missions.map(m=>{
-            const lo=S.logs.find(l=>l.id===m.logementId);
-            const d=new Date(m.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
-            const s=STATUTS.find(x=>x.key===(m.statut||"a_venir"))||STATUTS[0];
-            return`<div class="recap-line">
-              <span style="flex:1">${esc(d)} — ${esc(lo?.nom||"?")}</span>
-              <span style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-                <span class="statut-badge ${s.cls}">${s.label}</span>
-                <span class="recap-total">${esc(m.cout||"—")}</span>
-              </span>
-            </div>`;
-          }).join("")}
-          <div class="recap-line" style="margin-top:4px;padding-top:10px;border-top:1px solid var(--filet)">
-            <span style="font-weight:600">Total</span><span class="recap-total">${data.total.toFixed(0)} €</span>
-          </div>
-        </div>`;
-      }).join("")}
-    </div>`;
+  // Le focus clavier reste au même endroit quand le récapitulatif est redessiné.
+  const avant=document.activeElement,dedans=avant!==el&&el.contains(avant),surTitre=dedans&&avant.classList.contains("recap-mois");
+  const {min,max,cour}=bornesMois();
+  if(!/^\d{4}-\d{2}$/.test(selectedMonth))selectedMonth=cour;
+  if(selectedMonth<min)selectedMonth=min;
+  if(selectedMonth>max)selectedMonth=max;
+  const n=ecartMois(cour,selectedMonth);
+  const L=lignesDuMois(selectedMonth);
+  const fait=L.filter(x=>!x.avenir),avenir=L.filter(x=>x.avenir),douteux=L.filter(x=>x.c===null);
+  const total=sommeC(L);
+  const prests=grouper(L,"prCle","prNom"),logs=grouper(L,"logCle","logNom");
+  const menages=k=>pluriel(k,"ménage","ménages");
+  const aVerif=k=>k>1?k+" prix à vérifier":"1 prix à vérifier";
+  const point=pr=>pr?`<span class="point" style="background:${safeColor(pr.couleur)}"></span>`:"";
+  const prix=x=>x.c===null?`<span class="rc-a-verifier">${x.vide?"sans prix":"à vérifier"}</span>`:euros(x.c);
+  const totalGroupe=g=>g.lignes.every(x=>x.c===null)?`<span class="rc-a-verifier">${g.lignes.every(x=>x.vide)?"sans prix":"à vérifier"}</span>`:euros(g.total);
+  const nav=`<div class="recap-nav"><button type="button" class="rond" data-act="mois" data-id="-1" aria-label="Mois précédent" aria-disabled="${selectedMonth<=min}">${CHEVRON.replace('d="m9 6 6 6-6 6"','d="m15 6-6 6 6 6"')}</button>
+    <div class="recap-titre"><h2 class="recap-mois" tabindex="-1">${esc(libelleMois(selectedMonth))}</h2><span>${esc(sousMois(n))}</span>${n!==0?`<button type="button" class="lien-semaine" data-act="mois" data-id="0">Revenir au mois en cours</button>`:""}</div>
+    <button type="button" class="rond" data-act="mois" data-id="1" aria-label="Mois suivant" aria-disabled="${selectedMonth>=max}">${CHEVRON}</button></div>`;
+  const alerte=ordi=>douteux.length?`<div class="rc-alerte">${ICONE_ALERTE}<div class="rc-alerte-corps"><p><strong>${aVerif(douteux.length)}</strong>, non compté${douteux.length>1?"s":""} dans le total. ${ordi?"Cliquez dessus":"Touchez-"+(douteux.length>1?"les":"le")} pour corriger.</p>
+    ${douteux.map(x=>`<button type="button" class="rc-verif" data-act="edit-mission" data-id="${esc(x.m.id)}"><b>${x.vide?"Sans prix":"« "+esc(x.m.cout)+" »"}</b><span>${esc(x.logNom)}, ${esc(jourCourt(x.m.date))}</span>${CHEVRON}</button>`).join("")}</div></div>`:"";
+  const kpis=ordi=>{const part=total?Math.round(sommeC(fait)/total*100):0;
+    return`<div class="rc-kpis"><div class="rc-total"><span class="lib">Total du mois</span><span class="val">${euros(total)}</span><span class="nb">${menages(L.length)}</span><span class="rc-barre" aria-hidden="true"><span style="width:${part}%"></span></span></div>
+    <div class="rc-kpi"><span class="lib"><span class="pastille-fait"></span>Fait</span><span class="val">${euros(sommeC(fait))}</span><span class="nb">${menages(fait.length)}${ordi?" · jours passés":""}</span></div>
+    <div class="rc-kpi"><span class="lib"><span class="pastille-avenir"></span>À venir</span><span class="val">${euros(sommeC(avenir))}</span><span class="nb">${menages(avenir.length)}${ordi?" · aujourd'hui et après":""}</span></div></div>`;};
+  const exporter=`<button type="button" class="btn-secondary rc-export" data-act="export-mois">${ICONE_TELECHARGER}Exporter le mois pour un tableur</button>`;
+  const vide=`<div class="vide"><p>Aucun ménage ce mois-ci.</p></div>`;
+  // Téléphone : cartes par prestataire (dépliables) ou liste par logement.
+  const cartes=prests.map(g=>{const ouvert=recapOuverts.has(g.cle),k=g.lignes.length;
+    return`<section class="rc-carte" aria-label="${esc(g.nom)}"><div class="rc-tete"><h3>${point(g.pr)}<span>${esc(g.nom)}</span></h3><span class="rc-montant">${totalGroupe(g)}</span></div>
+      <div class="rc-detail">Fait ${euros(g.fait)} · À venir ${euros(g.avenir)}${g.aVerifier?` · <span class="rc-a-verifier">${aVerif(g.aVerifier)}</span>`:""}</div>
+      <button type="button" class="rc-ouvrir" data-act="recap-ouvrir" data-id="${esc(g.cle)}" aria-expanded="${ouvert}">${k===1?(ouvert?"Masquer le ménage":"Voir le ménage"):(ouvert?"Masquer":"Voir")+" les "+k+" ménages"}${ICONE_BAS}</button>
+      ${ouvert?g.lignes.map(x=>`<button type="button" class="rc-ligne" data-act="edit-mission" data-id="${esc(x.m.id)}"><span class="rc-jour">${esc(jourCourt(x.m.date))}</span><span class="rc-log">${esc(x.logNom)}</span>${x.avenir?`<span class="etiquette-avenir">À venir</span>`:""}<span class="rc-prix">${prix(x)}</span></button>`).join(""):""}</section>`;}).join("");
+  const listeLogs=`<div class="rc-logs">${logs.map(g=>`<div class="rc-log-ligne"><div><strong>${esc(g.nom)}</strong><small>${menages(g.lignes.length)}${g.aVerifier?` · <span class="rc-a-verifier">${aVerif(g.aVerifier)}</span>`:""}</small></div><span class="rc-montant">${totalGroupe(g)}</span></div>`).join("")}
+    <div class="rc-log-total"><span>Total</span><span class="rc-montant">${euros(total)}</span></div></div>`;
+  const bascule=`<div class="rc-bascule" role="group" aria-label="Regrouper les totaux"><button type="button" data-act="recap-vue" data-id="prest" aria-pressed="${recapVue==="prest"}">Par prestataire</button><button type="button" data-act="recap-vue" data-id="log" aria-pressed="${recapVue==="log"}">Par logement</button></div>`;
+  // Ordinateur : deux tableaux de totaux, puis le détail (les mêmes lignes que le fichier pour tableur).
+  const tPrest=`<table class="rt"><thead><tr><th scope="col" style="width:34%">Prestataire</th><th scope="col" class="nombre" style="width:15%">Ménages</th><th scope="col" class="nombre" style="width:17%">Fait</th><th scope="col" class="nombre" style="width:17%">À venir</th><th scope="col" class="nombre" style="width:17%">Total</th></tr></thead>
+    <tbody>${prests.map(g=>`<tr><th scope="row"><span class="rt-nom fort">${point(g.pr)}${esc(g.nom)}</span>${g.aVerifier?`<small class="rc-a-verifier">${aVerif(g.aVerifier)}</small>`:""}</th><td class="nombre">${g.lignes.length}</td><td class="nombre">${euros(g.fait)}</td><td class="nombre">${euros(g.avenir)}</td><td class="nombre"><strong>${totalGroupe(g)}</strong></td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Total</th><td class="nombre">${L.length}</td><td class="nombre">${euros(sommeC(fait))}</td><td class="nombre">${euros(sommeC(avenir))}</td><td class="nombre">${euros(total)}</td></tr></tfoot></table>`;
+  const tLog=`<table class="rt"><thead><tr><th scope="col" style="width:56%">Logement</th><th scope="col" class="nombre" style="width:20%">Ménages</th><th scope="col" class="nombre" style="width:24%">Total</th></tr></thead>
+    <tbody>${logs.map(g=>`<tr><th scope="row"><span class="rt-nom fort">${esc(g.nom)}</span>${g.aVerifier?`<small class="rc-a-verifier">${aVerif(g.aVerifier)}</small>`:""}</th><td class="nombre">${g.lignes.length}</td><td class="nombre"><strong>${totalGroupe(g)}</strong></td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Total</th><td class="nombre">${L.length}</td><td class="nombre">${euros(total)}</td></tr></tfoot></table>`;
+  const tDetail=`<table class="rt"><thead><tr><th scope="col" style="width:14%">Date</th><th scope="col" style="width:32%">Logement</th><th scope="col" style="width:22%">Prestataire</th><th scope="col" style="width:16%">État</th><th scope="col" class="nombre" style="width:16%">Prix</th></tr></thead>
+    <tbody>${L.map(x=>`<tr><td>${esc(jourCourt(x.m.date))}</td><th scope="row"><button type="button" class="rt-lien" data-act="edit-mission" data-id="${esc(x.m.id)}">${esc(x.logNom)}</button></th><td><span class="rt-nom">${point(x.pr)}${esc(x.prNom)}</span></td><td><span class="${x.avenir?"etat-avenir":"etat-fait"}">${x.avenir?"À venir":"Fait"}</span></td><td class="nombre"><strong>${prix(x)}</strong></td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Total</th><td>${menages(L.length)}</td><td><br></td><td><br></td><td class="nombre">${euros(total)}</td></tr></tfoot></table>`;
+  el.innerHTML=`<div class="recap-tel">${nav}${alerte(false)}${L.length?kpis(false)+exporter+bascule+(recapVue==="log"?listeLogs:`<div class="rc-cartes">${cartes}</div>`):vide}</div>
+    <div class="recap-ordi"><div class="rc-haut">${nav}${L.length?exporter:""}</div>${alerte(true)}${L.length?kpis(true)+`<div class="rc-tables"><section><h2 class="titre-section">Par prestataire</h2><div class="rt-zone">${tPrest}</div></section><section><h2 class="titre-section">Par logement</h2><div class="rt-zone">${tLog}</div></section></div>
+      <section><div class="rc-detail-tete"><h2 class="titre-section">Détail des ménages</h2><span>Le fichier pour tableur contient ces lignes.</span></div><div class="rt-zone">${tDetail}</div></section>`:vide}</div>`;
+  if(dedans)(surTitre?titreDeRepli():boutonEquivalent(avant))?.focus({preventScroll:true});
 }
+
+// Fichier du mois pour un tableur (Excel, Numbers) : point-virgule, UTF-8 avec BOM, une ligne par ménage.
+// Ni adresse ni code d'accès. Un texte qui commencerait par = + - @, une tabulation ou un retour est neutralisé (pas de formule exécutée).
+function exporterMoisTableur(){
+  const L=lignesDuMois(selectedMonth);if(!L.length)return;
+  const texte=v=>{let s=String(v??"");if(/^(\s*[=+\-@]|[\t\r])/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"';};
+  const nombre=c=>c===null?"":(c/100).toFixed(2).replace(".",",");
+  const dateFr=d=>d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4);
+  const lignes=[["Date","Jour","Logement","Prestataire","État","Prix (€)","Remarque"].map(texte).join(";")];
+  for(const x of L)lignes.push([dateFr(x.m.date),texte(majuscule(new Date(x.m.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long"}))),
+    texte(x.logNom),texte(x.prNom),texte(x.avenir?"À venir":"Fait"),nombre(x.c),texte(x.c===null?(x.vide?"Sans prix":"Prix à vérifier : "+x.m.cout):"")].join(";"));
+  const douteux=L.filter(x=>x.c===null).length;
+  lignes.push("");
+  lignes.push([texte("Total du mois"),"","","","",nombre(sommeC(L)),texte(douteux?pluriel(douteux,"prix à vérifier, non compté","prix à vérifier, non comptés"):"")].join(";"));
+  const url=URL.createObjectURL(new Blob(["\ufeff"+lignes.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=`menages-${selectedMonth}.csv`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  showToast("Fichier du mois téléchargé ✓");
+}
+
 
 // ─── DELETE ───────────────────────────────────────────────────────
 function frDate(d){return d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):"";}
@@ -1067,7 +1224,7 @@ function openModal(type,id=null){
         </fieldset>
       </section>
       <section class="bloc"><h4>Prix et consignes</h4>
-        <div class="field"><label for="f-cout">Coût de la prestation</label><input type="text" id="f-cout" placeholder="ex : 75€ forfait / 3h × 20€" value="${esc(m?.cout)}"/></div>
+        <div class="field"><label for="f-cout">Prix du ménage</label><div class="champ-prix"><input type="text" id="f-cout" inputmode="decimal" autocomplete="off" placeholder="ex : 75" value="${esc(m?.cout)}" aria-describedby="f-cout-aide"${prixValide(m?.cout)?"":' aria-invalid="true"'} oninput="verifierPrix(this)"/><span aria-hidden="true">€</span></div><div class="aide-champ${prixValide(m?.cout)?"":" erreur"}" id="f-cout-aide">${prixValide(m?.cout)?AIDE_PRIX:ERREUR_PRIX}</div></div>
         <div class="field"><label for="f-consignes">Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea></div>
         ${m?`<div class="field"><label for="f-statut">Statut</label><select id="f-statut">${STATUTS.some(s=>s.key===(m.statut||"a_venir"))?"":`<option value="${esc(m.statut)}" selected>${esc(m.statut)}</option>`}${STATUTS.map(s=>`<option value="${s.key}"${(m.statut||"a_venir")===s.key?" selected":""}>${s.label}</option>`).join("")}</select></div>`:""}
       </section>
@@ -1164,7 +1321,7 @@ function closeModal(){
   if(!el||el===document.body)return;
   // Après le nouveau dessin de la liste : la carte d'origine, ou celle qui l'a remplacée.
   setTimeout(()=>{if(ov.classList.contains("open"))return;
-    const cible=document.contains(el)?el:boutonEquivalent(el)||(vueMissions==="semaine"&&ongletActif==="missions"?document.querySelector(".semaine-titre h2"):null);
+    const cible=document.contains(el)?el:boutonEquivalent(el)||titreDeRepli();
     cible?.focus({preventScroll:true});},0);
 }
 function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(d=>{d.classList.remove("sel");d.setAttribute("aria-pressed","false");});el.classList.add("sel");el.setAttribute("aria-pressed","true");}
@@ -1196,6 +1353,7 @@ async function saveMission(){
   const prevenir=!!document.getElementById("f-prevenir")?.checked;
   const stChoisi=document.getElementById("f-statut")?.value;
   const m={id:editId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:STATUTS.some(s=>s.key===stChoisi)?stChoisi:(oldMission?.statut||"a_venir")};
+  if(prixValide(m.cout))m.cout=prixEnregistre(m.cout,oldMission?.cout,S.connues.find(c=>c.id===cleConnue(m.id,m.prestataireId))?.infos?.cout);
   // Seul le statut change : on n'écrit que lui, comme avant le lot 3 (ni agenda, ni récapitulatif).
   // « À choisir » laissé tel quel pour un prestataire ou un logement disparu compte comme inchangé.
   const inchange=k=>String(m[k]??"")===String(oldMission[k]??"")
@@ -1214,6 +1372,10 @@ async function saveMission(){
     :!lId?(S.logs.length?"Choisissez un logement.":"Ajoutez d'abord un logement, dans l'onglet Logements.")
     :!date?"Indiquez la date du ménage.":"";
   if(manque){showToast(manque,"#f7a94f",5000);return;}
+  if(!prixValide(m.cout)){
+    const inp=document.getElementById("f-cout");if(inp){verifierPrix(inp,true);inp.focus();}
+    showToast("Indiquez un prix en euros, par exemple 75 ou 75,50.","#f7a94f",6000);return;
+  }
   // Où se trouve aujourd'hui le rendez-vous de la mission (pour pouvoir le déplacer ou le retirer).
   const ancienCal=oldMission?.gcalEventId?(oldMission.gcalCalendarId||calDe(oldMission)||null):null;
   const nouveauCal=S.prests.find(p=>p.id===pId)?.calendarId||"";

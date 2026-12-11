@@ -208,3 +208,47 @@ Les essais ont montré un sixième point, corrigé aussi : le focus se perdait q
 - Aucun piège d'injection déclenché.
 
 **Retour en arrière :** remettre en ligne la page du lot 3 (`conciergerie.html` de 38cb206). Rien à faire dans la base ni dans EmailJS.
+
+**Vérification du planning en ligne :** le 11 décembre vers 7 h 45, la page servie par GitHub Pages est bien celle de la fusion n° 7. Contrôle en lecture seule avec la session du gérant : 45 missions, 7 prestataires, 34 logements ; la semaine du 7 au 13 décembre montre le ménage prévu ; aucune erreur.
+
+## 11 décembre 2026 : récapitulatif financier (lot 4, points 1 à 4)
+
+Validé par le propriétaire sur maquette, puis codé. Aucun changement dans la base, dans EmailJS ni dans l'agenda : le prix reste un texte dans la colonne `cout`. Le suivi « payé » (point 5) est remis à plus tard, car il demande une colonne de plus.
+
+Avant le codage, lecture seule des vraies données : les 45 prix sont des montants simples (un seul écrit « 70€ »), tous les statuts sont « À venir », aucun ménage orphelin.
+
+**Ce qui change dans l'onglet Récapitulatif :**
+- Flèches ‹ › pour changer de mois, du premier au dernier mois qui a des ménages, mois en cours compris, et « Revenir au mois en cours ». Les mois à venir sont accessibles (janvier 2027 était invisible). Plus de calcul de date en heure universelle.
+- Les totaux sont calculés en centimes. Un prix qui n'est pas un montant n'est plus compté au hasard : il est signalé « à vérifier », hors total, dans un encadré qui ouvre la fiche. Un prix vide est signalé « sans prix ».
+- « Fait » et « À venir » d'après la date : un jour passé est fait ; aujourd'hui et après, à venir. Le statut n'entre pas en compte.
+- Un ménage dont le prestataire a disparu est compté sous « Sans prestataire » : le total du mois est toujours la somme des cartes.
+- Totaux par prestataire (cartes dépliables sur téléphone) et par logement. Sur ordinateur, deux tableaux et le détail des ménages.
+- Bouton « Exporter le mois pour un tableur » : un fichier `menages-AAAA-MM.csv` (point-virgule, UTF-8, virgule décimale) avec date, jour, logement, prestataire, état, prix et remarque, puis le total. Ni adresse, ni code d'accès, ni e-mail. Un texte qui commencerait par = + - @, une tabulation ou un retour est neutralisé.
+
+**Ce qui change dans la fiche mission :**
+- Le champ devient « Prix du ménage », avec un clavier numérique et le signe €. Il n'accepte qu'un montant (75, 75,50, 75 €, 1 200) ou rien. Sinon : « Indiquez un montant en euros, par exemple 60. Le détail du calcul peut aller dans les consignes. »
+- Un simple changement de statut reste possible sans corriger le prix.
+- Le prix est enregistré sous la forme « 75 » ou « 75,50 ». S'il donne le même montant que l'ancien (« 70 » au lieu de « 70€ »), l'ancien texte est gardé : aucun faux changement n'est annoncé au prestataire.
+- Les cartes affichent « 110 € » au lieu de « 110 ».
+
+Les e-mails et la description des rendez-vous de l'agenda ne changent pas.
+
+**Relecture indépendante :** rien de bloquant ; totaux, centimes, mois, protection contre l'injection et fichier pour tableur jugés justes. Quatre défauts mineurs, corrigés et contre-essayés :
+- un prix modifié puis remis à sa valeur déjà annoncée (« 70€ » → « 75 » → « 70 ») aurait annoncé un faux changement « 70€ → 70 » : le texte déjà annoncé au prestataire est maintenant repris ;
+- un changement de statut avec le même montant retapé autrement réécrivait toute la mission : seul le statut est écrit ;
+- « 1 200 » avec une espace fine, et « 75, », étaient refusés : acceptés ;
+- l'encadré disait « Touchez » aussi sur ordinateur (« Cliquez dessus ») ; un groupe dont aucun ménage n'a de prix affiche « sans prix ».
+
+Remarque gardée pour plus tard : les e-mails et l'agenda montrent le prix tel qu'il est enregistré, sans le signe € (« 60 »), comme c'est déjà le cas pour presque tous les prix actuels.
+
+**Essais** sur la page d'essai (fausse base) : 98 vérifications automatiques du récapitulatif réussies, et les 79 du lot 3 et 66 du planning rejouées sans échec.
+- Lecture des prix, arrondis, séparateurs de milliers, textes refusés.
+- Mois suivant et précédent, changement d'année, fin de mois (31 mars → février), mois hors limites, « Revenir au mois en cours ».
+- Fait et à venir selon la date, aujourd'hui compté à venir, barre d'avancement.
+- Total égal à la somme des cartes, ménage sans prestataire, logement au seul prix douteux.
+- Fichier pour tableur : en-tête, lignes, total, BOM, fins de ligne, aucune adresse ni code, formules neutralisées.
+- Fiche : prix refusé sans rien écrire, message, focus, statut seul, même montant gardé sans annonce, nouveau montant annoncé, prix vide.
+- Focus clavier gardé à chaque nouveau dessin ; aucun piège d'injection déclenché ; affichage vérifié à 320, 390, 800 et 1280 pixels de large.
+- Deux essais du lot 3 adaptés à la nouvelle règle : la carte affiche « 75 € » ; la fiche au prix piégé n'enregistre plus qu'un changement de statut.
+
+**Retour en arrière :** remettre en ligne la page du planning (`conciergerie.html` de 4eb3251). Rien à faire dans la base ni dans EmailJS. Les prix enregistrés entre-temps (« 75 » ou « 75,50 ») restent lisibles par l'ancienne page.
