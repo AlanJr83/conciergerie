@@ -401,3 +401,5 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 **Limite :** les téléphones qui ont encore l'ancienne page en copie ne profitent de ce mécanisme qu'après l'avoir chargé une fois, donc au plus 10 minutes après cette mise en ligne.
 
 **Retour en arrière :** remettre en ligne `conciergerie.html` de 8239fe2.
+
+**Mise en ligne :** demande de fusion n° 13, en fusion ordinaire (04d467f), avec l'accord du propriétaire ; elle contient aussi la note du journal sur la mise en ligne des couleurs. La page servie est identique, octet pour octet, à la version essayée (empreinte 88a07c61…). Ouverte avec la session du gérant, sans rien enregistrer : la vérification tourne, la date de la page est la même qu'en ligne, donc ni rechargement ni bandeau ; 16 couleurs, données chargées, aucune erreur.
