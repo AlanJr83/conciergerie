@@ -11,7 +11,7 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 [hidden]{display:none !important;}
 html{-webkit-text-size-adjust:100%;}
-body{background:var(--calcaire);color:var(--encre);font-family:var(--sans);font-size:16px;line-height:1.45;min-height:100vh;}
+body{background:var(--calcaire);color:var(--encre);font-family:var(--sans);font-size:16px;line-height:1.45;min-height:100vh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
 a{color:var(--encre);}
 input,textarea,select{background:var(--blanc);border:1px solid var(--filet-fort);border-radius:12px;padding:0 14px;height:48px;color:var(--encre);font-size:16px;font-family:var(--sans);width:100%;transition:border-color .2s;}
 textarea{height:auto;min-height:96px;padding:12px 14px;line-height:1.45;resize:vertical;}
@@ -63,7 +63,7 @@ button:disabled{opacity:.55;cursor:default;}
 .menu-item.gcal-on .menu-sous{color:var(--vert);}
 .menu-sep{height:1px;background:var(--filet);margin:4px 8px;}
 .menu-item.danger{color:var(--tomette);}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:800;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--blanc);border-top:1px solid var(--filet);padding:4px 4px calc(6px + env(safe-area-inset-bottom));}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:800;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--blanc);border-top:1px solid var(--filet);padding:4px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));}
 .tab-btn{flex-direction:column;gap:3px;min-height:54px;padding:4px 2px;background:none;border-radius:12px;color:var(--ardoise);font-size:12px;font-weight:600;}
 .tab-btn.active{color:var(--encre);font-weight:700;}
 #main{max-width:960px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-inset-bottom));}
@@ -81,7 +81,7 @@ button:disabled{opacity:.55;cursor:default;}
 .alerte-actions{display:flex;gap:8px;flex-wrap:wrap;}
 .alerte-actions button{flex:1 1 auto;}
 .urgent{color:var(--tomette);}
-@media (min-width:760px){#recap-alerte,#gcal-alerte{flex-direction:row;align-items:center;justify-content:space-between;}.alerte-actions button{flex:0 0 auto;}}
+@media (min-width:760px){#recap-alerte,#gcal-alerte{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;}.alerte-actions{flex-wrap:nowrap;flex-shrink:0;}.alerte-actions button{flex:0 0 auto;}}
 /* Filtres et missions */
 #filtres{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 8px;scrollbar-width:none;}
 #filtres::-webkit-scrollbar{display:none;}
@@ -169,7 +169,8 @@ button:disabled{opacity:.55;cursor:default;}
 .liste-agenda div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--calcaire);border:1px solid var(--filet);border-radius:10px;}
 .liste-agenda button{white-space:nowrap;flex-shrink:0;}
 /* Messages */
-#toast{position:fixed;top:12px;left:12px;right:12px;z-index:2000;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;line-height:1.4;display:none;box-shadow:0 10px 28px rgba(14,37,48,.25);}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));z-index:2000;pointer-events:none;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;line-height:1.4;display:none;box-shadow:0 10px 28px rgba(14,37,48,.25);}
+#modal-title:focus{outline:none;}
 #toast.ton-ok,#toast.ton-info{background:var(--encre);color:#fff;}
 #toast.ton-alerte{background:var(--tomette-clair);color:#5E2F1D;border:1px solid rgba(148,79,50,.45);}
 #toast.ton-grave{background:var(--tomette);color:#fff;}
@@ -237,7 +238,7 @@ button:disabled{opacity:.55;cursor:default;}
             <div class="menu-info"><span id="b-missions"></span> · <span id="b-prests"></span></div>
             <button type="button" class="menu-item" id="btn-gcal" onclick="fermerMenu();connectGoogle()" title="Se connecter à Google Agenda">Google Agenda<span class="menu-sous" id="gcal-etat">Se connecter</span></button>
             <button type="button" class="menu-item" onclick="fermerMenu();exportData()">Exporter une sauvegarde<span class="menu-sous">Fichier à garder en lieu sûr</span></button>
-            <label class="menu-item">Importer une sauvegarde<span class="menu-sous">Ajoute ou remplace des éléments</span><input type="file" accept=".json" style="display:none" onchange="fermerMenu();importData(this)"/></label>
+            <label class="menu-item" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click();}">Importer une sauvegarde<span class="menu-sous">Ajoute ou remplace des éléments</span><input type="file" id="import-fichier" accept=".json" style="display:none" onchange="fermerMenu();importData(this)"/></label>
             <div class="menu-sep"></div>
             <button type="button" class="menu-item danger" onclick="fermerMenu();doLogout()" title="Se déconnecter de cet appareil">Se déconnecter</button>
           </div>
@@ -278,7 +279,7 @@ button:disabled{opacity:.55;cursor:default;}
 
 <div id="modal-overlay" onclick="closeModal()">
   <div id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="event.stopPropagation()">
-    <div id="modal-header"><h3 id="modal-title"></h3><button type="button" id="modal-close" onclick="closeModal()" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="modal-header"><h3 id="modal-title" tabindex="-1"></h3><button type="button" id="modal-close" onclick="closeModal()" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="modal-body"></div>
   </div>
 </div>
@@ -547,10 +548,19 @@ document.addEventListener("click",e=>{
     "oublier":()=>busyButton(b,()=>oublierRetrait(id)),
     "voir-recap":()=>openModal("recap"),"envoyer-recap":()=>busyButton(b,envoyerRecapitulatifs),
     "retirer-recap":()=>busyButton(b,()=>retirerDuRecap(id)),"tout-taire-recap":()=>busyButton(b,toutTaire),
-    "filtre-prest":()=>{filtrePrest=id;renderFiltres();renderMissions();},
-    "passees":()=>{passeesOuvertes=!passeesOuvertes;if(!passeesOuvertes)passeesNb=20;renderMissions();},
-    "plus-passees":()=>{passeesNb+=20;renderMissions();}}[b.dataset.act]||(()=>{}))();
+    "filtre-prest":()=>{filtrePrest=id;renderFiltres();renderMissions();garderFocus(b);},
+    "passees":()=>{passeesOuvertes=!passeesOuvertes;if(!passeesOuvertes)passeesNb=20;renderMissions();garderFocus(b);},
+    "plus-passees":()=>{passeesNb+=20;renderMissions();garderFocus(b);}}[b.dataset.act]||(()=>{}))();
 },true);
+// Après un nouveau dessin, le focus revient sur le bouton équivalent (navigation au clavier).
+function boutonEquivalent(b){
+  const act=b?.dataset?.act;if(!act)return null;
+  return document.querySelector(`button[data-act="${CSS.escape(act)}"]`+(b.dataset.id!=null?`[data-id="${CSS.escape(b.dataset.id)}"]`:""));
+}
+function garderFocus(b){
+  if(document.contains(b))return;
+  (boutonEquivalent(b)||document.querySelector('button[data-act="passees"]'))?.focus({preventScroll:true});
+}
 
 // ─── EN-TÊTE, MENU « ⋯ » ET RUBRIQUES ─────────────────────────────
 const ONGLETS={missions:{titre:"Missions",nouveau:"Mission",aide:"Nouvelle mission",modal:"mission"},prests:{titre:"Prestataires",nouveau:"Ajouter",aide:"Ajouter un prestataire",modal:"prest"},
@@ -565,7 +575,7 @@ function fermerMenu(){
   const m=document.getElementById("menu-plus");if(!m||m.hidden)return;
   m.hidden=true;document.getElementById("btn-menu").setAttribute("aria-expanded","false");
 }
-document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))fermerMenu();});
+for(const ev of ["pointerdown","click","focusin"])document.addEventListener(ev,e=>{if(!e.target.closest?.(".menu-wrap"))fermerMenu();});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
   fermerMenu();
@@ -879,10 +889,10 @@ function openModal(type,id=null){
     body.innerHTML=`<div class="modal-form">
       ${m?`<p class="modal-sous">${esc(majuscule(frDate(m.date)))} · ${esc(lo?.nom||"logement inconnu")}</p>`:""}
       <section class="bloc"><h4>Qui et où</h4>
-        <div class="field"><label for="f-prest">Prestataire</label><select id="f-prest">${S.prests.map(p=>`<option value="${esc(p.id)}"${m?.prestataireId===p.id?" selected":""}>${esc(p.nom)}</option>`).join("")}</select></div>
+        <div class="field"><label for="f-prest">Prestataire</label><select id="f-prest">${m&&!S.prests.some(p=>p.id===m.prestataireId)?`<option value="" selected>— À choisir —</option>`:""}${S.prests.map(p=>`<option value="${esc(p.id)}"${m?.prestataireId===p.id?" selected":""}>${esc(p.nom)}</option>`).join("")}</select></div>
         <div class="field"><label for="f-log">Logement</label>
           <input type="search" id="f-log-cherche" placeholder="Chercher un logement…" aria-label="Rechercher un logement" autocomplete="off" oninput="filtrerLogementsForm(this.value)" style="margin-bottom:8px"/>
-          <select id="f-log">${optionsLogements(m?.logementId,"")}</select>
+          <select id="f-log" onchange="this.dataset.choix=this.value;filtrerLogementsForm(document.getElementById('f-log-cherche').value)">${optionsLogements(m?(m.logementId||""):null,"")}</select>
           <div class="aide" id="f-log-aide" aria-live="polite" style="margin-top:6px"></div>
         </div>
       </section>
@@ -899,7 +909,7 @@ function openModal(type,id=null){
       <section class="bloc"><h4>Prix et consignes</h4>
         <div class="field"><label for="f-cout">Coût de la prestation</label><input type="text" id="f-cout" placeholder="ex : 75€ forfait / 3h × 20€" value="${esc(m?.cout)}"/></div>
         <div class="field"><label for="f-consignes">Consignes spécifiques</label><textarea id="f-consignes" placeholder="Changer les draps ch.1 et 2, inventaire cuisine...">${esc(m?.consignes)}</textarea></div>
-        ${m?`<div class="field"><label for="f-statut">Statut</label><select id="f-statut">${STATUTS.map(s=>`<option value="${s.key}"${(m.statut||"a_venir")===s.key?" selected":""}>${s.label}</option>`).join("")}</select></div>`:""}
+        ${m?`<div class="field"><label for="f-statut">Statut</label><select id="f-statut">${STATUTS.some(s=>s.key===(m.statut||"a_venir"))?"":`<option value="${esc(m.statut)}" selected>${esc(m.statut)}</option>`}${STATUTS.map(s=>`<option value="${s.key}"${(m.statut||"a_venir")===s.key?" selected":""}>${s.label}</option>`).join("")}</select></div>`:""}
       </section>
       <section class="bloc">
         <label class="check"><input type="checkbox" id="f-prevenir" checked/><span>Prévenir le prestataire dans le prochain récapitulatif d'e-mails${m?" (seulement si quelque chose change pour lui ; s'il change de prestataire, l'ancien est prévenu de l'annulation)":""}<span class="aide">Décochée : ce changement-ci ne sera pas annoncé (une mission encore jamais annoncée le sera quand même, dans sa version finale).</span></span></label>
@@ -908,6 +918,7 @@ function openModal(type,id=null){
       <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,saveMission)">${m?"Enregistrer":"Créer la mission"}</button></div>
       ${m?`<div class="zone-suppression"><button type="button" class="btn-danger" data-act="del-mission" data-id="${esc(m.id)}">Supprimer cette mission</button><p class="aide">Une confirmation vous sera demandée, avec le choix de prévenir le prestataire.</p></div>`:""}
     </div>`;
+    const fl=document.getElementById("f-log");fl.dataset.choix=fl.value;
   }
   if(type==="prest"){
     const p=id?S.prests.find(x=>x.id===id):null;
@@ -978,43 +989,74 @@ function openModal(type,id=null){
     </div>`;
   }
   const ov=document.getElementById("modal-overlay");
-  if(!ov.classList.contains("open"))document.getElementById("modal-box").scrollTop=0;
-  ov.classList.add("open");
+  if(!ov.classList.contains("open")){
+    document.getElementById("modal-box").scrollTop=0;
+    retourFocus=document.activeElement;
+    ov.classList.add("open");
+    title.focus({preventScroll:true});
+  }else if(!document.getElementById("modal-box").contains(document.activeElement))title.focus({preventScroll:true});
 }
+let retourFocus=null;
 function closeModalIf(form){if(document.getElementById("modal-body").firstElementChild===form)closeModal();}
-function closeModal(){document.getElementById("modal-overlay").classList.remove("open");}
+function closeModal(){
+  const ov=document.getElementById("modal-overlay"),el=retourFocus;
+  ov.classList.remove("open");retourFocus=null;
+  if(!el||el===document.body)return;
+  // Après le nouveau dessin de la liste : la carte d'origine, ou celle qui l'a remplacée.
+  setTimeout(()=>{if(!ov.classList.contains("open"))(document.contains(el)?el:boutonEquivalent(el))?.focus({preventScroll:true});},0);
+}
 function pickCol(c,el){selCol=c;document.querySelectorAll(".color-dot").forEach(d=>{d.classList.remove("sel");d.setAttribute("aria-pressed","false");});el.classList.add("sel");el.setAttribute("aria-pressed","true");}
 // Logements de la fiche mission : triés, et filtrés par la recherche.
+// choisi : null pour une nouvelle mission ; "" ou un logement disparu → « À choisir ».
+function logementsTrouves(q){const r=sansAccent(q);return logsTries().filter(l=>!r||sansAccent(l.nom+" "+l.adresse).includes(r));}
 function optionsLogements(choisi,q){
-  const r=sansAccent(q);
-  return logsTries().filter(l=>!r||sansAccent(l.nom+" "+l.adresse).includes(r)).map(l=>`<option value="${esc(l.id)}"${l.id===choisi?" selected":""}>${esc(l.nom)}</option>`).join("");
+  const vide=choisi!=null&&!S.logs.some(l=>l.id===choisi)?`<option value="" selected>— À choisir —</option>`:"";
+  return vide+logementsTrouves(q).map(l=>`<option value="${esc(l.id)}"${l.id===choisi?" selected":""}>${esc(l.nom)}</option>`).join("");
 }
 function filtrerLogementsForm(q){
   const sel=document.getElementById("f-log"),aide=document.getElementById("f-log-aide");if(!sel)return;
   q=String(q||"").trim();
-  const avant=sel.value,html=optionsLogements(avant,q);
-  if(!html){sel.innerHTML=optionsLogements(avant,"");sel.value=avant;aide.textContent="Aucun logement ne correspond : la liste complète reste affichée.";return;}
-  sel.innerHTML=html;
-  aide.textContent=q?pluriel(sel.options.length,"logement trouvé","logements trouvés")+(sel.value!==avant?" · choisi : "+sel.options[sel.selectedIndex].text:""):"";
+  const ref=sel.dataset.choix??sel.value,n=q?logementsTrouves(q).length:0;
+  if(!q||!n){sel.innerHTML=optionsLogements(ref,"");aide.textContent=q?"Aucun logement ne correspond : la liste complète reste affichée.":"";return;}
+  sel.innerHTML=optionsLogements(ref,q);
+  aide.textContent=pluriel(n,"logement trouvé","logements trouvés")+(sel.value&&sel.value!==ref?" · choisi : "+sel.options[sel.selectedIndex].text:"");
 }
 
 // ─── SAVE ─────────────────────────────────────────────────────────
+const CHAMPS_FICHE=["prestataireId","logementId","date","heureMission","heureDepart","dateArrivee","heureArrivee","cout","consignes"];
 async function saveMission(){
   const pId=document.getElementById("f-prest")?.value,lId=document.getElementById("f-log")?.value,date=document.getElementById("f-date")?.value;
-  if(!pId||!lId||!date)return;
   const form=document.getElementById("modal-body").firstElementChild;
   const editId=eId,isNew=!editId;
   const oldMission=editId?S.missions.find(x=>x.id===editId):null;
   if(editId&&!oldMission){showToast("⚠ Cette mission n'existe plus (supprimée entre-temps ?). Rechargez la page.","#f75f5f",8000);return;}
   if(envoiOccupe())return;
   const prevenir=!!document.getElementById("f-prevenir")?.checked;
+  const stChoisi=document.getElementById("f-statut")?.value;
+  const m={id:editId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:STATUTS.some(s=>s.key===stChoisi)?stChoisi:(oldMission?.statut||"a_venir")};
+  // Seul le statut change : on n'écrit que lui, comme avant le lot 3 (ni agenda, ni récapitulatif).
+  // « À choisir » laissé tel quel pour un prestataire ou un logement disparu compte comme inchangé.
+  const inchange=k=>String(m[k]??"")===String(oldMission[k]??"")
+    ||(k==="prestataireId"&&!m[k]&&!S.prests.some(p=>p.id===oldMission[k]))
+    ||(k==="logementId"&&!m[k]&&!S.logs.some(l=>l.id===oldMission[k]));
+  if(oldMission&&m.statut!==oldMission.statut&&CHAMPS_FICHE.every(inchange)){
+    const fin=debutEcriture();let ok;
+    try{ok=await dbWrite(sb.from("missions").update({statut:m.statut}).eq("id",m.id).select("id"),"Changement de statut",true);}finally{fin();}
+    if(!ok)return;
+    S.missions=S.missions.map(x=>x.id===m.id?{...x,statut:m.statut}:x);
+    closeModalIf(form);render();
+    showToast("Statut : "+STATUTS.find(s=>s.key===m.statut).label+" ✓");
+    return;
+  }
+  const manque=!pId?(S.prests.length?"Choisissez un prestataire.":"Ajoutez d'abord un prestataire, dans l'onglet Prestataires.")
+    :!lId?(S.logs.length?"Choisissez un logement.":"Ajoutez d'abord un logement, dans l'onglet Logements.")
+    :!date?"Indiquez la date du ménage.":"";
+  if(manque){showToast(manque,"#f7a94f",5000);return;}
   // Où se trouve aujourd'hui le rendez-vous de la mission (pour pouvoir le déplacer ou le retirer).
   const ancienCal=oldMission?.gcalEventId?(oldMission.gcalCalendarId||calDe(oldMission)||null):null;
   const nouveauCal=S.prests.find(p=>p.id===pId)?.calendarId||"";
   // Connexion Google demandée tout de suite, pendant le clic (sinon le navigateur bloque la fenêtre Google).
   const google=(nouveauCal||ancienCal)?demanderGoogle():null;
-  const stChoisi=document.getElementById("f-statut")?.value;
-  const m={id:editId||"m"+Date.now(),prestataireId:pId,logementId:lId,date,heureMission:document.getElementById("f-heure")?.value||"",heureDepart:document.getElementById("f-dep")?.value||"",dateArrivee:document.getElementById("f-datearr")?.value||"",heureArrivee:document.getElementById("f-hearr")?.value||"",cout:document.getElementById("f-cout")?.value||"",consignes:document.getElementById("f-consignes")?.value||"",statut:STATUTS.some(s=>s.key===stChoisi)?stChoisi:(oldMission?.statut||"a_venir")};
   // « a_faire » d'abord : si la mise à jour de l'agenda échoue, la mission le dira.
   // L'emplacement du rendez-vous (gcal_event_id, gcal_calendar_id) n'est écrit que par la mise à jour
   // de l'agenda, sauf pour noter l'agenda d'un ancien rendez-vous qui ne l'était pas encore.
