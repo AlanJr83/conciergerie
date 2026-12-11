@@ -381,3 +381,23 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 **Essais :** syntaxe vérifiée, aucun caractère invisible. Nouvelle série `essais-couleurs.js` : 33 sur 33 (palette, couleur libre cochée, couleurs prises, enregistrement, modification, couleur partagée, 16 prises, aucun prestataire, aucun code injecté par un nom). Les six autres séries repassent : 135, 60, 79, 66, 98 et 78. Total : 549 sur 549. Pas de débordement à 320 pixels.
 
 **Retour en arrière :** remettre en ligne `conciergerie.html` de be10489. Les couleurs déjà choisies restent valables, car la page accepte toute couleur.
+
+**Mise en ligne :** demande de fusion n° 12, en fusion ordinaire (8239fe2), avec l'accord du propriétaire ; elle contient aussi la note du journal sur la mise en ligne du logo. La page servie est identique, octet pour octet, à la version essayée (empreinte 19f89db2…). Ouverte avec la session du gérant, sans rien enregistrer : 16 couleurs, et une fiche « nouveau prestataire » ouverte puis fermée, avec une couleur libre cochée (vert sapin) et les couleurs prises en pâle. Aucune erreur. Six prestataires à ce moment, chacun avec sa propre couleur.
+
+## 11 décembre 2026 : mise à jour automatique de l'appli
+
+**Pourquoi :** après la mise en ligne des couleurs, le raccourci de l'iPhone montrait encore l'ancienne page. GitHub laisse le téléphone garder la page 10 minutes, et le raccourci n'a pas de bouton « Recharger ».
+
+**Fait (page seulement, rien dans la base) :**
+- l'appli lit la date de la page en ligne (requête légère, sans copie gardée) et la compare à la date de la page affichée ;
+- à l'ouverture, si une version plus récente existe, elle se recharge d'elle-même. Une seule tentative par version, pour ne jamais boucler ;
+- au retour sur l'appli (au plus une vérification par minute), elle affiche plutôt un bandeau « Nouvelle version de l'appli » avec un bouton « Mettre à jour ». Sur l'écran de connexion, si rien n'est tapé, elle se recharge directement ;
+- jamais de rechargement automatique avec une fiche ouverte, un enregistrement, un envoi d'e-mails ou une mise à jour des agendas en cours, ni depuis un lien d'invitation ou de mot de passe. Le bouton attend aussi la fin d'un enregistrement ;
+- pour recharger, l'appli remplace la copie gardée puis ouvre la page avec un paramètre `maj`, qu'elle retire aussitôt de l'adresse ;
+- pas de réseau, date absente ou page introuvable : rien ne se passe, sans message.
+
+**Essais :** syntaxe vérifiée, aucun caractère invisible. Nouvelle série `essais-maj.js` : 30 sur 30. Les sept autres séries repassent : couleurs 33, puis 135, 60, 79, 66, 98 et 78, soit 579 sur 579. De bout en bout sur la page d'essai, avec une nouvelle version simulée : le bandeau apparaît, le bouton recharge la page à jour, l'adresse est nettoyée ; à l'ouverture, le rechargement se fait seul, une fois. Sur le vrai site, la date de la page et celle lue en ligne sont identiques : aucune fausse alerte.
+
+**Limite :** les téléphones qui ont encore l'ancienne page en copie ne profitent de ce mécanisme qu'après l'avoir chargé une fois, donc au plus 10 minutes après cette mise en ligne.
+
+**Retour en arrière :** remettre en ligne `conciergerie.html` de 8239fe2.
