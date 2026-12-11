@@ -381,3 +381,5 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 **Essais :** syntaxe vérifiée, aucun caractère invisible. Nouvelle série `essais-couleurs.js` : 33 sur 33 (palette, couleur libre cochée, couleurs prises, enregistrement, modification, couleur partagée, 16 prises, aucun prestataire, aucun code injecté par un nom). Les six autres séries repassent : 135, 60, 79, 66, 98 et 78. Total : 549 sur 549. Pas de débordement à 320 pixels.
 
 **Retour en arrière :** remettre en ligne `conciergerie.html` de be10489. Les couleurs déjà choisies restent valables, car la page accepte toute couleur.
+
+**Mise en ligne :** demande de fusion n° 12, en fusion ordinaire (8239fe2), avec l'accord du propriétaire ; elle contient aussi la note du journal sur la mise en ligne du logo. La page servie est identique, octet pour octet, à la version essayée (empreinte 19f89db2…). Ouverte avec la session du gérant, sans rien enregistrer : 16 couleurs, et une fiche « nouveau prestataire » ouverte puis fermée, avec une couleur libre cochée (vert sapin) et les couleurs prises en pâle. Aucune erreur. Six prestataires à ce moment, chacun avec sa propre couleur.
