@@ -73,3 +73,48 @@ Chaque écriture sur la vraie base ou sur la page en ligne est faite avec l'acco
 **Tâche de réveil** (`.github/workflows/reveil-supabase.yml`) : ajoutée par une demande de fusion à part, parce que l'envoi demandait un droit GitHub de plus (« workflow »).
 
 **Retour en arrière :** `lot-2-annuler.sql`. Désactiver d'abord la tâche de réveil dans GitHub.
+
+## 11 décembre 2026 : lot 2 bis (e-mails groupés en récapitulatifs, envoyés d'un clic)
+
+**Principe :** les e-mails ne partent plus à chaque enregistrement.
+- Un bandeau bleu compte les changements à annoncer.
+- Un clic sur « Envoyer les récapitulatifs » envoie un seul e-mail par prestataire : nouvelles missions, missions modifiées (avec « Ce qui change ») et missions annulées.
+- La nouvelle table `missions_connues` retient ce que chaque prestataire sait de ses missions.
+
+**Relectures :** deux relectures indépendantes ont été faites, la seconde sur les corrections. Tous les défauts trouvés sont corrigés, puis contre-essayés sur la page d'essai et sur la base d'essai. Sur la base d'essai, le garde-fou a refusé un identifiant de gérant erroné.
+
+**Export préalable** du propriétaire : 7 prestataires, 34 logements, 45 missions.
+
+**État relevé juste avant :** quatre règles « gerant seulement », un seul compte, pas de table des récapitulatifs.
+
+**Ajouts** (`lot-2b-ajouts.sql`, avec l'identifiant du compte du gérant) : succès, garde-fous compris.
+
+**Vérification** (`lot-2b-verifier.sql`, qui s'annule d'elle-même) :
+- visiteur anonyme : refusé ;
+- autre compte : 0 ligne vue, écriture refusée ;
+- gérant : ajout, modification et suppression acceptés ; il voit 26 lignes sur 26 ;
+- 26 missions à venir avec prestataire, 26 déjà connues, 0 écart.
+
+**Essai de l'extérieur** avec la seule clé publique : HTTP 401 en lecture, en ajout et en suppression sur la nouvelle table, et en lecture sur les missions et les prestataires.
+
+**Mise en ligne :** demande de fusion n° 4, en fusion ordinaire (ea755a6). La page servie est identique, octet pour octet, à la version essayée. Avec la session du gérant, elle affiche 45 missions, aucune erreur et aucun changement en attente.
+
+**EmailJS :**
+- Le modèle « Mission annulée » (`template_k50njii`) porte désormais le récapitulatif : objet « 🧹 {{titre}} », contenu {{intro}} et {{contenu}}.
+- Une copie de son ancien texte a été gardée, pour un retour en arrière.
+- Le modèle principal du lot 2 (`template_k8lprcs`) n'a pas été touché.
+
+**Essai guidé en ligne**, avec le prestataire « Essai » :
+- Deux missions ont été créées depuis un onglet resté sur l'ancienne page : deux e-mails immédiats sont partis, au format du lot 2. GitHub Pages laisse les navigateurs garder la page 10 minutes : après une mise en ligne, il faut forcer le rechargement (Cmd + Maj + R) sur chaque appareil.
+- Après rechargement, la nouvelle page comptait ces deux missions comme à annoncer. Un seul récapitulatif est parti (« 2 nouvelles missions ») et la base l'a noté.
+- Suppression des deux missions, case cochée : rendez-vous retirés de l'agenda, puis un seul récapitulatif reçu (« 2 missions annulées »).
+- État final : 45 missions, 26 connues, rien en attente.
+
+**Retour en arrière :**
+1. Remettre en ligne la page du lot 2.
+2. Remettre dans EmailJS l'ancien texte du modèle « Mission annulée ».
+3. Lancer `lot-2b-annuler.sql`.
+
+**À suivre :**
+- Restreindre EmailJS à l'adresse de l'application : le texte des e-mails est entièrement composé par la page.
+- Changer les codes des boîtes à clés (décision du propriétaire).
