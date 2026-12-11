@@ -365,3 +365,5 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 **Stockage relevé dans Supabase, en lecture seule :** base de 27 Mo sur les 500 Mo de l'offre gratuite, dont 328 ko pour les huit tables de l'appli ; le reste appartient à Supabase. L'offre gratuite ne fait aucune sauvegarde de la base : les seules sauvegardes sont les exports JSON du propriétaire.
 
 **Retour en arrière :** remettre en ligne `conciergerie.html` de b34ffb0 ; les trois images peuvent rester.
+
+**Mise en ligne :** demande de fusion n° 11, en fusion ordinaire (be10489), avec l'accord du propriétaire ; elle contient aussi la note du journal sur la mise en ligne du lot 5. La page servie est identique, octet pour octet, à la version essayée (empreinte e0410af1…), et les trois images aussi. Ouverte avec la session du gérant, sans rien enregistrer : logo et pastille chargés, lit sur l'onglet Linge, icônes déclarées, 7 prestataires, 34 logements et 45 missions, aucune erreur, pas de débordement à 390 pixels.
