@@ -86,11 +86,13 @@ button:disabled{opacity:.55;cursor:default;}
 /* Bandeaux des récapitulatifs et des agendas */
 #recap-alerte,#gcal-alerte{display:none;flex-direction:column;align-items:stretch;gap:10px;border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.4;}
 #recap-alerte{background:var(--sable);color:var(--encre);}
+#maj-alerte{display:flex;flex-direction:column;align-items:stretch;gap:10px;border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.4;background:var(--sable);color:var(--encre);}
+#maj-alerte[hidden]{display:none;}
 #gcal-alerte{background:var(--tomette-clair);border:1px solid rgba(148,79,50,.3);color:#5E2F1D;}
 .alerte-actions{display:flex;gap:8px;flex-wrap:wrap;}
 .alerte-actions button{flex:1 1 auto;}
 .urgent{color:var(--tomette);}
-@media (min-width:760px){#recap-alerte,#gcal-alerte{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;}.alerte-actions{flex-wrap:nowrap;flex-shrink:0;}.alerte-actions button{flex:0 0 auto;}}
+@media (min-width:760px){#maj-alerte,#recap-alerte,#gcal-alerte{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;}.alerte-actions{flex-wrap:nowrap;flex-shrink:0;}.alerte-actions button{flex:0 0 auto;}}
 /* Filtres et missions */
 #filtres{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 8px;scrollbar-width:none;}
 #filtres::-webkit-scrollbar{display:none;}
@@ -542,6 +544,7 @@ article.lot .lot-sous{font-size:15px;color:var(--encre);}
     <button type="button" class="tab-btn" data-tab="recap" onclick="showTab('recap')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Récap</span></button>
   </nav>
   <main id="main">
+    <div id="maj-alerte" role="status" hidden></div>
     <div id="recap-alerte" role="status"></div>
     <div id="gcal-alerte" role="status"></div>
     <div id="tab-missions" class="tab-panel active">
@@ -626,6 +629,7 @@ function safeColor(c){return /^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#4f8ef7";}
 // Mode « nouveau mot de passe » : arrivée par le lien de l'e-mail, ou rechargement de la page
 // avant d'avoir enregistré le nouveau mot de passe (mémorisé pour l'onglet en cours).
 // Invitation (compte créé par la conciergerie, lien « type=invite ») : le même formulaire, avec un mot d'accueil.
+const ouvertParLien=!!location.hash;
 let recoveryMode=/type=(recovery|invite)/.test(location.hash)||["1","invite"].includes(sessionStorage.getItem("recup_mdp"));
 let bienvenue=/type=invite/.test(location.hash)||sessionStorage.getItem("recup_mdp")==="invite";
 let appStarted=false;
@@ -3299,7 +3303,7 @@ function renderAlerteRecap(){
 function rafraichirModalRecap(){if(mType==="recap"&&document.getElementById("modal-overlay").classList.contains("open"))openModal("recap");}
 // Fermer la page avec des changements pas encore envoyés : le navigateur demande confirmation.
 window.addEventListener("beforeunload",e=>{
-  if(!appStarted)return;
+  if(!appStarted||rechargeEnCours)return;
   if(envoiEnCours||aPrevenirCompte()>0){e.preventDefault();e.returnValue="";}
 });
 
@@ -3327,6 +3331,65 @@ function gisLoaded(){
     error_callback:(err)=>{console.warn("Google :",err?.type||err);finGoogle(false);}
   });
 }
+
+// ─── MISE À JOUR DE L'APPLI ───────────────────────────────────────
+// GitHub laisse le téléphone garder la page jusqu'à 10 minutes, et le raccourci de l'iPhone
+// n'a pas de bouton « Recharger ». L'appli compare donc la date de sa page avec celle de la
+// page en ligne, lue sans copie gardée : à l'ouverture, elle se recharge d'elle-même ; au
+// retour sur l'appli, elle affiche un bandeau, pour ne rien interrompre.
+let majVerifiee=0,rechargeEnCours=false;
+function datePageCourante(){
+  const m=/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d):(\d\d)$/.exec(document.lastModified||"");
+  return m?new Date(+m[3],m[1]-1,+m[2],+m[4],+m[5],+m[6]).getTime():NaN;
+}
+async function dateEnLigne(){
+  try{
+    const r=await fetch(location.pathname+"?verif="+Date.now(),{method:"HEAD",cache:"no-store"});
+    return r.ok?Date.parse(r.headers.get("last-modified")||""):NaN;
+  }catch(e){return NaN;}
+}
+// Rien en cours d'enregistrement, d'envoi ni de mise à jour des agendas : on peut recharger sans rien perdre.
+function rechargementSur(){return!envoiEnCours&&!majEnCours&&ecrituresEnCours===0&&requetesEnVol===0;}
+async function verifierVersion(quand){
+  if(!/^https?:$/.test(location.protocol))return false;
+  if(quand!=="ouverture"&&Date.now()-majVerifiee<60000)return false;
+  majVerifiee=Date.now();
+  const ici=datePageCourante(),enLigne=await dateEnLigne();
+  if(!(enLigne-ici>1000))return false;
+  const fiche=document.getElementById("modal-overlay")?.classList.contains("open");
+  const saisie=[...document.querySelectorAll("#login-screen input")].some(i=>i.value);
+  const dejaTente=sessionStorage.getItem("maj_tentee")===String(enLigne);
+  if((quand==="ouverture"||!appStarted)&&!fiche&&!saisie&&!dejaTente&&!ouvertParLien&&!recoveryMode&&rechargementSur()){
+    sessionStorage.setItem("maj_tentee",String(enLigne));
+    rechargerVersion();return true;
+  }
+  if(appStarted)montrerMaj();
+  return true;
+}
+function montrerMaj(){
+  const el=document.getElementById("maj-alerte");
+  if(!el||!el.hidden)return;
+  el.innerHTML=`<span><strong>Nouvelle version de l'appli</strong> : touchez « Mettre à jour » pour l'avoir.</span><span class="alerte-actions"><button type="button" class="btn-primary" onclick="majAppli()">Mettre à jour</button></span>`;
+  el.hidden=false;
+}
+function majAppli(){
+  if(!rechargementSur()){showToast("Un enregistrement est en cours : réessayez dans un instant.","#f7a94f",5000);return;}
+  rechargerVersion();
+}
+async function rechargerVersion(){
+  rechargeEnCours=true;
+  // Remplace d'abord la copie gardée par le téléphone, puis ouvre la page à jour.
+  try{await fetch(location.pathname,{cache:"reload"});}catch(e){}
+  const u=new URL(location.href);u.searchParams.set("maj",String(Date.now()));u.hash="";
+  location.replace(u.toString());
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")verifierVersion("retour");});
+// Après une mise à jour, l'adresse est nettoyée.
+if(new URLSearchParams(location.search).has("maj")){
+  const u=new URL(location.href);u.searchParams.delete("maj");
+  history.replaceState(null,"",u.pathname+u.search+u.hash);
+}
+verifierVersion("ouverture");
 
 // ─── INIT ─────────────────────────────────────────────────────────
 localStorage.removeItem("conc_auth"); // ancien témoin de l'ancien mot de passe, inutile
