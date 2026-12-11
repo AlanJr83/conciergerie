@@ -243,6 +243,8 @@ button:disabled{opacity:.55;cursor:default;}
 .color-picker{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
 .color-dot{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--blanc);box-shadow:0 0 0 1px var(--filet-fort);}
 .color-dot.sel{box-shadow:0 0 0 3px var(--encre);}
+.color-dot.prise{opacity:.35;}
+.color-dot.prise.sel{opacity:1;}
 .recap-bloc{display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;}
 .recap-bloc summary{cursor:pointer;font-size:14px;color:var(--ardoise);padding:6px 0;}
 .apercu-email{white-space:pre-wrap;font-size:13px;line-height:1.5;color:var(--encre);background:var(--calcaire);border:1px solid var(--filet);border-radius:10px;padding:10px;margin-top:6px;max-height:260px;overflow:auto;}
@@ -595,7 +597,15 @@ const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const EMAILJS_SERVICE="service_l8txlj7",EMAILJS_TEMPLATE_RECAP="template_k50njii",EMAILJS_KEY="_tN4-qAXFb2FiEpvT";
 const GCAL_CLIENT_ID="589607226482-3923o1fdtc61utrnre50ieovmuolq1oq.apps.googleusercontent.com";
 const GCAL_SCOPES="https://www.googleapis.com/auth/calendar.events";
-const COLS=["#4f8ef7","#2dd4a0","#f7a94f","#f75f9f","#a78bfa","#f75f5f"];
+const COULEURS=[["#4f8ef7","Bleu"],["#2dd4a0","Menthe"],["#f7a94f","Orange"],["#f75f9f","Rose"],["#a78bfa","Lavande"],["#f75f5f","Rouge"],
+  ["#2f855a","Vert sapin"],["#1e3a8a","Bleu marine"],["#0e9aa7","Turquoise"],["#d6b600","Jaune"],["#8b5a2b","Marron"],["#6b7280","Gris"],
+  ["#7cb518","Vert pomme"],["#9b1d3a","Bordeaux"],["#6d28d9","Violet"],["#c026d3","Fuchsia"]];
+const COLS=COULEURS.map(c=>c[0]);
+// Couleur proposée pour un nouveau prestataire : la première que personne n'a ; sinon la moins utilisée.
+function couleurLibre(){
+  const n={};S.prests.forEach(p=>{n[p.couleur]=(n[p.couleur]||0)+1;});
+  return COLS.reduce((m,c)=>(n[c]||0)<(n[m]||0)?c:m,COLS[0]);
+}
 const STATUTS=[{key:"a_venir",label:"À venir",cls:"s-avenir"},{key:"confirmee",label:"Confirmée",cls:"s-confirmee"},{key:"terminee",label:"Terminée",cls:"s-terminee"}];
 
 // ─── STATE ────────────────────────────────────────────────────────
@@ -2136,14 +2146,17 @@ function openModal(type,id=null){
   }
   if(type==="prest"){
     const p=id?S.prests.find(x=>x.id===id):null;
-    selCol=p?.couleur||"#4f8ef7";
+    selCol=p?(p.couleur||COLS[0]):couleurLibre();
+    // Couleurs déjà prises par un AUTRE prestataire : affichées en pâle, toujours choisissables.
+    const prisesPar={};S.prests.forEach(x=>{if(x.id!==p?.id)(prisesPar[x.couleur]=prisesPar[x.couleur]||[]).push(x.nom||"sans nom");});
+    const unePrise=COLS.some(c=>prisesPar[c]);
     title.textContent=p?"Modifier le prestataire":"Nouveau prestataire";
     body.innerHTML=`<div class="modal-form">
       <section class="bloc">
         <div class="field"><label for="f-nom">Nom complet</label><input type="text" id="f-nom" placeholder="Marie Dupont" value="${esc(p?.nom)}"/></div>
         <div class="field"><label for="f-email">Adresse e-mail</label><input type="email" id="f-email" placeholder="marie@example.com" value="${esc(p?.email)}"/></div>
         <div class="field"><label for="f-calid">Identifiant de l'agenda Google</label><input type="text" id="f-calid" placeholder="xxxxxx@group.calendar.google.com" value="${esc(p?.calendarId)}"/><span class="aide" style="margin-top:6px">Paramètres de Google Agenda → Intégrer l'agenda → ID de l'agenda</span></div>
-        <div class="field"><span class="aide" style="font-weight:600;color:var(--encre);margin-bottom:6px" id="f-couleur-lib">Couleur</span><div class="color-picker" role="group" aria-labelledby="f-couleur-lib">${COLS.map((c,i)=>`<button type="button" class="color-dot${c===selCol?" sel":""}" style="background:${c}" aria-label="Couleur ${i+1}" aria-pressed="${c===selCol}" onclick="pickCol('${c}',this)"></button>`).join("")}</div></div>
+        <div class="field"><span class="aide" style="font-weight:600;color:var(--encre);margin-bottom:6px" id="f-couleur-lib">Couleur</span><div class="color-picker" role="group" aria-labelledby="f-couleur-lib">${COULEURS.map(([c,nom])=>{const pr=prisesPar[c];const lib=nom+(pr?", déjà prise par "+pr.join(", "):"");return`<button type="button" class="color-dot${c===selCol?" sel":""}${pr?" prise":""}" style="background:${c}" title="${esc(lib)}" aria-label="${esc(lib)}" aria-pressed="${c===selCol}" onclick="pickCol('${c}',this)"></button>`;}).join("")}</div>${unePrise?`<span class="aide" style="margin-top:8px">Les couleurs pâles sont déjà prises par un autre prestataire.</span>`:""}</div>
       </section>
       <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button><button type="button" class="btn-primary" onclick="busyButton(this,savePrest)">${p?"Enregistrer":"Ajouter"}</button></div>
     </div>`;

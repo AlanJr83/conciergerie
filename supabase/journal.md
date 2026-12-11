@@ -367,3 +367,17 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 **Retour en arrière :** remettre en ligne `conciergerie.html` de b34ffb0 ; les trois images peuvent rester.
 
 **Mise en ligne :** demande de fusion n° 11, en fusion ordinaire (be10489), avec l'accord du propriétaire ; elle contient aussi la note du journal sur la mise en ligne du lot 5. La page servie est identique, octet pour octet, à la version essayée (empreinte e0410af1…), et les trois images aussi. Ouverte avec la session du gérant, sans rien enregistrer : logo et pastille chargés, lit sur l'onglet Linge, icônes déclarées, 7 prestataires, 34 logements et 45 missions, aucune erreur, pas de débordement à 390 pixels.
+
+## 11 décembre 2026 : 16 couleurs de prestataires
+
+**Demande du propriétaire :** plus de couleurs, pour que chaque prestataire ait la sienne. Il y en avait 6 pour 7 prestataires, et deux partageaient le bleu.
+
+**Fait (page seulement, rien dans la base) :**
+- 16 couleurs, chacune avec un nom : les 6 d'origine d'abord, dans le même ordre, donc personne ne change de couleur. Les 10 nouvelles : vert sapin, bleu marine, turquoise, jaune, marron, gris, vert pomme, bordeaux, violet et fuchsia. Elles ont été choisies pour se distinguer, même en petit point ; la paire la plus proche reste bleu et lavande, déjà là avant ;
+- nouveau prestataire : l'appli coche d'office la première couleur que personne n'a. Si les 16 sont prises, elle coche la moins utilisée ;
+- dans la fiche, les couleurs déjà prises par un autre prestataire sont pâles, avec une phrase qui l'explique. Elles restent choisissables, et la couleur cochée reste toujours vive ;
+- chaque pastille porte le nom de sa couleur, et le nom du ou des prestataires qui l'ont déjà (lecteur d'écran, et bulle au survol sur ordinateur).
+
+**Essais :** syntaxe vérifiée, aucun caractère invisible. Nouvelle série `essais-couleurs.js` : 33 sur 33 (palette, couleur libre cochée, couleurs prises, enregistrement, modification, couleur partagée, 16 prises, aucun prestataire, aucun code injecté par un nom). Les six autres séries repassent : 135, 60, 79, 66, 98 et 78. Total : 549 sur 549. Pas de débordement à 320 pixels.
+
+**Retour en arrière :** remettre en ligne `conciergerie.html` de be10489. Les couleurs déjà choisies restent valables, car la page accepte toute couleur.
