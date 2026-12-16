@@ -401,3 +401,43 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 **Limite :** les téléphones qui ont encore l'ancienne page en copie ne profitent de ce mécanisme qu'après l'avoir chargé une fois, donc au plus 10 minutes après cette mise en ligne.
 
 **Retour en arrière :** remettre en ligne `conciergerie.html` de 8239fe2.
+
+**Mise en ligne :** demande de fusion n° 13, en fusion ordinaire (04d467f), avec l'accord du propriétaire ; elle contient aussi la note du journal sur la mise en ligne des couleurs. La page servie est identique, octet pour octet, à la version essayée (empreinte 88a07c61…). Ouverte avec la session du gérant, sans rien enregistrer : la vérification tourne, la date de la page est la même qu'en ligne, donc ni rechargement ni bandeau ; 16 couleurs, données chargées, aucune erreur.
+
+## 16 décembre 2026 : plannings en PDF pour les prestataires
+
+**Demande du propriétaire :** un bouton pour créer, pour chaque prestataire, un PDF de ses ménages prévus, à lui envoyer en rappel de temps en temps, en plus de son agenda.
+
+**Fait (page seulement, rien dans la base) :**
+- menu « ⋯ » → « Plannings en PDF » (gérant seulement). La fenêtre propose trois périodes : 2 semaines, 4 semaines ou tout à venir. Elle liste chaque prestataire avec son nombre de ménages prévus, et un bouton « Créer le PDF » ;
+- ménages retenus : ceux du prestataire, à partir d'aujourd'hui (date locale), jusqu'à la fin de la période comprise. Les ménages marqués terminés sont exclus. Tri par date, puis heure, puis logement ;
+- le PDF (A4) reprend les informations des e-mails déjà envoyés aux prestataires : date, logement, heure de début, départ des voyageurs, arrivée des prochains voyageurs, coût et consignes. Il n'y a ni adresse, ni code d'accès, ni notes du logement. Il a le logo en tête, un bloc par ménage (jamais coupé entre deux pages), le jour rappelé en haut d'une nouvelle page, et la mention « Page x sur n » ;
+- sur iPhone (écran tactile), le PDF s'ouvre dans la fenêtre « Partager » (WhatsApp, Mail, Messages…). Sur ordinateur, il se télécharge. Rien n'est envoyé tout seul ;
+- l'outil PDF (jsPDF 4.2.1, licence MIT) n'est chargé qu'à l'ouverture de la fenêtre, depuis jsDelivr, avec son empreinte SRI. Si le chargement échoue, un message et un bouton « Réessayer » apparaissent ;
+- les polices standard du PDF n'ont que les caractères « Windows-1252 » : les émojis et les symboles rares des consignes sont retirés, et les accents, €, œ et guillemets sont gardés. Des consignes trop longues pour une page sont raccourcies, avec un avertissement.
+
+**Relecture indépendante (second assistant, sans le contexte) :** rien de grave. Ont été vérifiés : pas de fuite d'adresse ni de code, pas d'injection par un nom, empreinte SRI exacte, aucune écriture, PDF fabriqué avant l'ouverture du partage. Neuf remarques, toutes corrigées :
+- jour rappelé après un saut de page ;
+- chargement qui pouvait rester bloqué si le script arrivait vide ;
+- faux message d'échec à la réouverture ;
+- bloc plus haut qu'une page ;
+- message d'état lu par VoiceOver ;
+- partage refusé par le téléphone : « touchez à nouveau » au lieu d'un téléchargement douteux ;
+- accents décomposés ;
+- nom de fichier ;
+- formulations : « le 16 décembre » pour un seul jour, prix lisible avec €, heure en texte libre, « Tout à venir ».
+
+**Essais :**
+- Syntaxe vérifiée, aucun caractère invisible ajouté.
+- Le dossier temporaire de la page d'essai avait été vidé par le Mac. Il a été reconstruit à partir de l'historique de la conversation, et les huit séries existantes repassent sur la version en ligne (579 sur 579).
+- Nouvelle série `essais-planning.js` : 94 sur 94. Elle couvre :
+  - le menu, les périodes et les comptes ;
+  - le contenu du PDF, avec l'absence d'adresse, de code et de notes ;
+  - les sauts de page, la marge du bas, et le nettoyage des textes ;
+  - le téléchargement sur ordinateur et le partage sur téléphone (réussi, annulé, refusé) ;
+  - l'échec de chargement puis « Réessayer », et le focus ;
+  - l'absence d'écriture et d'e-mail.
+- Les huit autres séries repassent sur la nouvelle version : 79, 66, 98, 78, 135, 60, 33 et 30, soit 673 sur 673.
+- Pas de débordement à 320 et 390 pixels. PDF d'exemple relu en image.
+
+**Retour en arrière :** remettre en ligne `conciergerie.html` de 04d467f.
