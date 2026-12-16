@@ -441,3 +441,5 @@ Validé par le propriétaire sur maquette (« Oui, code-la »), puis codé sur l
 - Pas de débordement à 320 et 390 pixels. PDF d'exemple relu en image.
 
 **Retour en arrière :** remettre en ligne `conciergerie.html` de 04d467f.
+
+**Mise en ligne :** demande de fusion n° 14, en fusion ordinaire (fb3d151), avec l'accord du propriétaire ; elle contient aussi la note du journal sur la mise à jour automatique. La page servie est identique, octet pour octet, à la version essayée (empreinte 3fce75e6…). Vérifié sur la page en ligne, sans session et sans rien enregistrer : l'outil PDF se charge depuis jsDelivr avec son empreinte SRI, le logo est converti, un PDF d'essai aux noms fictifs se fabrique (« 75 € » bien écrit, nom de fichier correct), aucune erreur dans la console. La fenêtre réservée au gérant, avec les vraies données, reste à voir avec la session du propriétaire.
