@@ -296,6 +296,14 @@ button:disabled{opacity:.55;cursor:default;}
 .rc-bascule{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;background:var(--sable);border-radius:24px;}
 .rc-bascule button{min-height:40px;border-radius:20px;background:none;color:var(--encre);font-size:15px;font-weight:600;}
 .rc-bascule button[aria-pressed="true"]{background:var(--blanc);font-weight:700;box-shadow:0 1px 3px rgba(14,37,48,.12);}
+.pl-periode{grid-template-columns:repeat(3,1fr);margin-bottom:0;}
+.pl-periode button{font-size:14px;line-height:1.2;padding:4px 6px;}
+.pl-liste .pl-ligne{min-height:56px;}
+.pl-nom{display:flex;align-items:center;gap:10px;min-width:0;}
+.pl-nom strong{display:block;overflow-wrap:anywhere;}
+.pl-nb{display:block;font-size:12.5px;color:var(--ardoise);}
+.pl-etat{margin:0;font-size:13.5px;color:var(--ardoise);}
+.pl-etat.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .rc-cartes{display:flex;flex-direction:column;gap:8px;}
 .rc-carte{padding:14px;background:var(--blanc);border:1px solid var(--filet);border-radius:14px;display:flex;flex-direction:column;gap:4px;}
 .rc-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -521,11 +529,12 @@ article.lot .lot-sous{font-size:15px;color:var(--encre);}
       <div class="actions-entete">
         <button type="button" class="btn-primary" id="btn-nouveau" aria-label="Nouvelle mission" onclick="nouvelElement()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="btn-nouveau-txt">Mission</span></button>
         <div class="menu-wrap">
-          <button type="button" class="btn-icone" id="btn-menu" aria-label="Plus d'actions : prestataires, logements, agenda, sauvegardes, déconnexion" aria-haspopup="true" aria-expanded="false" aria-controls="menu-plus" onclick="basculerMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          <button type="button" class="btn-icone" id="btn-menu" aria-label="Plus d'actions : prestataires, logements, plannings en PDF, agenda, sauvegardes, déconnexion" aria-haspopup="true" aria-expanded="false" aria-controls="menu-plus" onclick="basculerMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
           <div class="menu" id="menu-plus" hidden>
             <div class="menu-info gerant-seul"><span id="b-missions"></span> · <span id="b-prests"></span></div>
             <button type="button" class="menu-item gerant-seul" data-menu-tab="prests" onclick="showTab('prests')">Prestataires<span class="menu-sous" id="menu-prests">Fiches, e-mails et agendas</span></button>
             <button type="button" class="menu-item gerant-seul" data-menu-tab="logs" onclick="showTab('logs')">Logements<span class="menu-sous" id="menu-logs">Adresses, codes et notes</span></button>
+            <button type="button" class="menu-item gerant-seul" onclick="fermerMenu();document.getElementById('btn-menu').focus();openModal('plannings')">Plannings en PDF<span class="menu-sous">À envoyer aux prestataires</span></button>
             <div class="menu-sep gerant-seul"></div>
             <button type="button" class="menu-item gerant-seul" id="btn-gcal" onclick="fermerMenu();connectGoogle()" title="Se connecter à Google Agenda">Google Agenda<span class="menu-sous" id="gcal-etat">Se connecter</span></button>
             <button type="button" class="menu-item gerant-seul" onclick="fermerMenu();exportData()">Exporter une sauvegarde<span class="menu-sous">Fichier à garder en lieu sûr</span></button>
@@ -897,7 +906,10 @@ document.addEventListener("click",e=>{
     "frais-vue":()=>{fraisVue=id==="tout"?"tout":"a_refacturer";renderFrais();garderFocus(b);},
     "mois-frais":()=>changerMois("frais",id,b),"refacturer":()=>busyButton(b,()=>marquerRefacture(id)),
     "frais-annuler-refact":()=>busyButton(b,()=>annulerRefacture(id)),"export-frais":()=>exporterFraisMois(),
-    "p-noter":()=>busyButton(b,()=>noterLot(id,b.dataset.etape,b.dataset.ou))}[b.dataset.act]||(()=>{}))();
+    "p-noter":()=>busyButton(b,()=>noterLot(id,b.dataset.etape,b.dataset.ou)),
+    "periode-pdf":()=>{if(!PERIODES_PDF.some(x=>x[0]===id))return;periodePDF=id;openModal("plannings");garderFocus(b);},
+    "planning-pdf":()=>busyButton(b,()=>partagerPlanning(id)),
+    "pdf-reessayer":()=>{chargerOutilsPDF().then(()=>majEtatPDF(true),()=>{});majEtatPDF(true);}}[b.dataset.act]||(()=>{}))();
 },true);
 // Après un nouveau dessin, le focus revient sur le bouton équivalent (navigation au clavier).
 function boutonEquivalent(b){
@@ -2206,6 +2218,22 @@ function openModal(type,id=null){
       <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Fermer</button>${gs.length?`<button class="btn-secondary" data-act="tout-taire-recap"${envoiEnCours?" disabled":""}>Ne rien envoyer</button><button class="btn-primary" data-act="envoyer-recap"${envoiEnCours?" disabled":""}>${envoiEnCours?"Envoi en cours…":"Envoyer "+(gs.length>1?"les "+gs.length+" récapitulatifs":"le récapitulatif")}</button>`:""}</div>
     </div>`;
   }
+  if(type==="plannings"){
+    title.textContent="Plannings en PDF";
+    if(etatPDF===""||etatPDF==="echec")chargerOutilsPDF().catch(()=>{});
+    const auj=jourLocal(),fin=finPeriodePDF();
+    const lignes=[...S.prests].sort((a,b)=>String(a.nom||"").localeCompare(String(b.nom||""),"fr")).map(p=>({p,n:menagesPrevus(p.id).length}));
+    body.innerHTML=`<div class="modal-form">
+      <p class="aide">Un PDF par prestataire, avec ses ménages prévus, à envoyer en rappel. Il reprend les informations des e-mails : ni adresse ni code d'accès. Sur iPhone, choisissez ensuite WhatsApp, Mail ou Messages.</p>
+      <div class="rc-bascule pl-periode" role="group" aria-label="Période du planning">${PERIODES_PDF.map(([k,l])=>`<button type="button" data-act="periode-pdf" data-id="${k}" aria-pressed="${k===periodePDF}">${l}</button>`).join("")}</div>
+      <p class="aide">${fin?`Du ${esc(dateCourtePDF(auj))} au ${esc(dateCourtePDF(fin))}`:`Tous les ménages à venir, à partir du ${esc(dateCourtePDF(auj))}`}</p>
+      ${lignes.length?`<div class="liste-agenda pl-liste">${lignes.map(({p,n})=>`<div class="pl-ligne"><span class="pl-nom"><span class="point" style="background:${safeColor(p.couleur)}"></span><span><strong>${esc(p.nom)}</strong><span class="pl-nb">${n?pluriel(n,"ménage prévu","ménages prévus"):"Aucun ménage prévu"}</span></span></span>${n?`<button type="button" class="btn-secondary btn-sm" data-act="planning-pdf" data-id="${esc(p.id)}" aria-label="Créer le PDF de ${esc(p.nom)}"${etatPDF!=="pret"?" disabled":""}>Créer le PDF</button>`:""}</div>`).join("")}</div>`
+        :`<p style="font-size:14px">Aucun prestataire pour l'instant.</p>`}
+      <p id="pl-etat" role="status" class="pl-etat${etatPDF==="pret"?" cache":""}">${texteEtatPDF()}</p>
+      <div id="pl-reessayer"${etatPDF==="echec"?"":" hidden"}><button type="button" class="btn-secondary btn-sm" data-act="pdf-reessayer">Réessayer</button></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Fermer</button></div>
+    </div>`;
+  }
   if(type==="agenda"){
     const ms=aMettreAJour();
     title.textContent="Agendas des prestataires";
@@ -3330,6 +3358,194 @@ function gisLoaded(){
     },
     error_callback:(err)=>{console.warn("Google :",err?.type||err);finGoogle(false);}
   });
+}
+
+// ─── PLANNINGS EN PDF ─────────────────────────────────────────────
+// Un PDF par prestataire, avec ses ménages prévus. Mêmes informations que les e-mails : ni adresse ni code.
+// Tout se fabrique sur l'appareil ; rien n'est écrit dans la base. jsPDF ne se charge qu'à l'ouverture de la fenêtre,
+// avec son empreinte (SRI) : un fichier modifié sur le serveur de jsDelivr serait refusé.
+// Le PDF est fabriqué d'un trait au toucher du bouton : l'iPhone n'ouvre la fenêtre « Partager » que dans la foulée d'un geste.
+const JSPDF_URL="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js",
+  JSPDF_SRI="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3";
+const PERIODES_PDF=[["14","2 semaines"],["28","4 semaines"],["tout","Tout à venir"]];
+let periodePDF="14",outilsPDF=null,etatPDF="",logoPDF=null;// etatPDF : "" pas chargé, "charge", "pret", "echec"
+function dateCourtePDF(d){return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});}
+function finPeriodePDF(){
+  if(periodePDF==="tout")return"";
+  const d=new Date(jourLocal()+"T12:00:00");d.setDate(d.getDate()+Number(periodePDF)-1);return jourLocal(d);
+}
+// Ménages prévus d'un prestataire : à partir d'aujourd'hui, dans la période, sauf ceux marqués terminés.
+function menagesPrevus(pid){
+  const auj=jourLocal(),fin=finPeriodePDF();
+  return S.missions.filter(m=>m.prestataireId===pid&&m.date&&m.date>=auj&&(!fin||m.date<=fin)&&m.statut!=="terminee")
+    .map(instantane)
+    .sort((a,b)=>a.date.localeCompare(b.date)||(a.heureMission||"99").localeCompare(b.heureMission||"99")||a.logementNom.localeCompare(b.logementNom,"fr"));
+}
+function texteEtatPDF(){
+  if(etatPDF==="echec")return"⚠ L'outil PDF n'a pas pu être chargé : vérifiez la connexion, puis touchez « Réessayer ».";
+  if(etatPDF!=="pret")return"Préparation de l'outil PDF…";
+  return"Outil PDF prêt.";
+}
+// Met à jour la fenêtre sans la redessiner : le focus reste où il est. Après « Réessayer » (focus demandé),
+// il passe au premier bouton PDF, sauf si la personne est allée ailleurs entre-temps.
+function majEtatPDF(focus){
+  if(mType!=="plannings"||!document.getElementById("modal-overlay").classList.contains("open"))return;
+  const z=document.getElementById("pl-etat"),r=document.getElementById("pl-reessayer");if(!z||!r)return;
+  const titre=document.getElementById("modal-title"),actif=document.activeElement;
+  const avant=r.contains(actif),libre=!actif||actif===document.body||actif===titre;
+  z.textContent=texteEtatPDF();z.classList.toggle("cache",etatPDF==="pret");
+  r.hidden=etatPDF!=="echec";
+  document.querySelectorAll('#modal-body [data-act="planning-pdf"]').forEach(b=>{b.disabled=etatPDF!=="pret";});
+  if(avant||focus&&libre)(document.querySelector('#modal-body [data-act="planning-pdf"]:not([disabled])')||titre).focus({preventScroll:true});
+}
+function chargerOutilsPDF(){
+  if(outilsPDF)return outilsPDF;
+  etatPDF="charge";
+  const script=window.jspdf?.jsPDF?Promise.resolve():new Promise((ok,ko)=>{
+    const s=document.createElement("script");
+    s.src=JSPDF_URL;s.integrity=JSPDF_SRI;s.crossOrigin="anonymous";
+    s.onload=ok;s.onerror=()=>{s.remove();ko(new Error("jsPDF non chargé"));};
+    document.head.appendChild(s);
+  });
+  outilsPDF=Promise.all([script,logoPourPDF()]).then(([,logo])=>{
+    if(!window.jspdf?.jsPDF)throw new Error("jsPDF absent");
+    logoPDF=logo;etatPDF="pret";
+  }).catch(e=>{outilsPDF=null;etatPDF="echec";throw e;}).finally(()=>majEtatPDF());
+  return outilsPDF;
+}
+// Le logo passe en JPEG sur fond blanc : le PDF reste léger. Sans logo, le PDF se fait quand même.
+async function logoPourPDF(){
+  try{
+    const img=new Image();img.src="logo-rivage.png";await img.decode();
+    const c=document.createElement("canvas");c.width=520;c.height=292;
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",.9);
+  }catch(e){return null;}
+}
+// Les polices standard du PDF n'ont que les caractères « Windows-1252 » (accents, €, œ, guillemets) : le reste
+// (émojis, flèches…) est retiré plutôt que de sortir en signes illisibles.
+const CARS_PDF=new Set([..."€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"]);
+function textePDF(v){
+  return String(v??"").normalize("NFC").replace(/\r\n?|[\u2028\u2029]/g,"\n").replace(/[\t\u00a0\u2007\u202f]/g," ").replace(/→/g,"->").replace(/[\u2212\u2010\u2011]/g,"-")
+    .split("").filter(c=>c==="\n"||(c>=" "&&c<="ÿ"&&!(c>="\u007f"&&c<="\u009f"))||CARS_PDF.has(c)).join("")
+    .replace(/ {2,}/g," ").replace(/ +([.,)])/g,"$1").replace(/ +\n/g,"\n").trim();
+}
+function nomFichierPDF(nom){
+  const n=String(nom||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").slice(0,40).replace(/^-+|-+$/g,"")||"prestataire";
+  return`Planning-menages-${n}-${jourLocal()}.pdf`;
+}
+// Fabrique le PDF (A4) : en-tête avec logo, un bloc par ménage, jamais coupé entre deux pages.
+// Renvoie le fichier, et « coupe » si des consignes trop longues pour une page ont dû être raccourcies.
+function fabriquerPlanningPDF(pr,missions,du,au){
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const W=210,H=297,M=18,LARG=W-2*M,XL=M+24,XV=M+24+57,LV=W-M-5-XV,LIGNE=4.8,LCONS=4.4,BAS=H-18,HAUT_SUITE=M+26;
+  const ENCRE=[20,49,61],ARDOISE=[84,104,114],FILET=[221,214,200],SABLE=[242,236,224];
+  const t=textePDF,nom=t(pr.nom)||"Prestataire";
+  const jourTitre=d=>{const x=frDateLongue(d);return x.charAt(0).toUpperCase()+x.slice(1);};
+  const court=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+  const periode=du===au?`Le ${dateCourtePDF(du)}`:`Du ${dateCourtePDF(du)} au ${dateCourtePDF(au)}`;
+  // Garde au plus n lignes ; la dernière finit par « … ».
+  const borne=(l,n)=>l.length>n?[...l.slice(0,n-1),l[n-1].replace(/\s*.{0,2}$/,"")+"…"]:l;
+  let coupe=false;
+  doc.setProperties({title:"Planning de ménages - "+nom});
+  let y=0,page=1;
+  const entete=suite=>{
+    y=M;
+    if(!suite&&logoPDF){try{doc.addImage(logoPDF,"JPEG",M-2,y-4,44,24.7);}catch(e){}}
+    doc.setTextColor(...ENCRE);doc.setFont("helvetica","bold");doc.setFontSize(suite?13:19);
+    doc.text(suite?"Planning de ménages (suite)":"Planning de ménages",W-M,y+(suite?2:5),{align:"right"});
+    doc.setFont("helvetica","normal");doc.setFontSize(suite?10:12.5);
+    doc.text(borne(doc.splitTextToSize(nom,110),1)[0],W-M,y+(suite?8:12.5),{align:"right"});
+    doc.setTextColor(...ARDOISE);doc.setFontSize(suite?9:10);
+    doc.text(t(periode),W-M,y+(suite?13:18.5),{align:"right"});
+    y+=suite?18:26;
+    doc.setDrawColor(...FILET);doc.setLineWidth(.4);doc.line(M,y,W-M,y);y+=8;
+  };
+  const pied=()=>{
+    doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...ARDOISE);
+    doc.text(pr.email?"La Conciergerie du Rivage · Ce planning peut évoluer : les changements vous sont envoyés par e-mail."
+      :"La Conciergerie du Rivage · Ce planning peut évoluer.",M,H-10);
+  };
+  entete(false);
+  const n=missions.length;
+  doc.setFont("helvetica","normal");doc.setFontSize(11);doc.setTextColor(...ENCRE);
+  const intro=doc.splitTextToSize(t(`Bonjour ${nom},\n\nVoici ${n>1?`vos ${n} ménages prévus`:"votre ménage prévu"} ${du===au?`le ${court(du)}`:`du ${court(du)} au ${court(au)}`}. Édité le ${court(jourLocal())}.`),LARG);
+  doc.text(intro,M,y);y+=intro.length*5+4;
+  let jourPrec="";
+  for(const m of missions){
+    doc.setFont("helvetica","bold");doc.setFontSize(11.5);
+    const titre=borne(doc.splitTextToSize(t(m.logementNom)||"Logement à préciser",W-M-5-XL),3);
+    // Une heure trop longue pour sa colonne (texte libre importé) passe dans les lignes du bloc.
+    const heure=t(m.heureMission),heureCol=heure&&doc.getTextWidth(heure)<=17?heure:"-";
+    doc.setFont("helvetica","normal");doc.setFontSize(10);
+    const lignes=[];
+    if(!heure)lignes.push(["Début du ménage","à préciser"]);
+    else if(heureCol==="-")lignes.push(["Début du ménage",heure]);
+    if(m.heureDepart)lignes.push(["Départ des voyageurs",m.heureDepart]);
+    if(m.dateArrivee||m.heureArrivee)lignes.push(["Arrivée des prochains voyageurs",[m.dateArrivee?frDate(m.dateArrivee):"",m.heureArrivee?"à "+m.heureArrivee:""].filter(Boolean).join(" ")]);
+    if(m.cout)lignes.push(["Coût de la prestation",prixAffiche(m.cout)]);
+    const vals=lignes.map(([k,v])=>[k,borne(doc.splitTextToSize(t(v)||"-",LV),3)]);
+    const fixe=11+(titre.length-1)*5+vals.reduce((s,[,v])=>s+v.length*LIGNE,0)+5;
+    // Un bloc tient toujours sur une page neuve, titre du jour compris : sinon, consignes raccourcies.
+    const maxCons=Math.max(3,Math.floor((BAS-HAUT_SUITE-8-fixe-.5)/LCONS));
+    let cons=t(m.consignes)?doc.splitTextToSize(t(m.consignes),LV):[];
+    if(cons.length>maxCons){cons=borne(cons,maxCons);coupe=true;}
+    const hBloc=fixe+(cons.length?cons.length*LCONS+.5:0);
+    let nouveauJour=m.date!==jourPrec,suiteJour=false;
+    if(y+hBloc+(nouveauJour?8:0)>BAS){
+      // Nouvelle page : le jour est toujours rappelé en haut, avec « (suite) » s'il avait commencé avant.
+      pied();doc.addPage();page++;entete(true);suiteJour=!nouveauJour;nouveauJour=true;
+    }
+    if(nouveauJour){
+      doc.setFont("helvetica","bold");doc.setFontSize(12.5);doc.setTextColor(...ENCRE);
+      doc.text(jourTitre(m.date)+(suiteJour?" (suite)":""),M,y+4);y+=8;jourPrec=m.date;
+    }
+    doc.setFillColor(...SABLE);doc.roundedRect(M,y,LARG,hBloc-3,2.5,2.5,"F");
+    let yy=y+6.5;
+    doc.setFont("helvetica","bold");doc.setFontSize(11.5);doc.setTextColor(...ENCRE);
+    doc.text(heureCol||"-",M+5,yy);
+    doc.text(titre,XL,yy);yy+=6+(titre.length-1)*5;
+    doc.setFont("helvetica","normal");doc.setFontSize(10);
+    for(const [k,v] of vals){
+      doc.setTextColor(...ARDOISE);doc.text(k,XL,yy);
+      doc.setTextColor(...ENCRE);doc.text(v,XV,yy,{lineHeightFactor:1.2});yy+=v.length*LIGNE;
+    }
+    if(cons.length){
+      doc.setTextColor(...ARDOISE);doc.text("Consignes",XL,yy);
+      doc.setTextColor(...ENCRE);doc.text(cons,XV,yy,{lineHeightFactor:1.25});
+    }
+    y+=hBloc;
+  }
+  pied();
+  if(page>1)for(let p=1;p<=page;p++){doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...ARDOISE);doc.text(`Page ${p} sur ${page}`,W-M,H-10,{align:"right"});}
+  return{blob:doc.output("blob"),coupe};
+}
+function telechargerPDF(blob,nom){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+// Sur téléphone ou tablette : fenêtre « Partager » (WhatsApp, Mail, Messages…). Sur ordinateur : téléchargement.
+async function partagerPlanning(pid){
+  const p=S.prests.find(x=>x.id===pid);if(!p)return;
+  if(etatPDF!=="pret"||!window.jspdf?.jsPDF){showToast("L'outil PDF n'est pas encore prêt : réessayez dans un instant.","#f7a94f",6000);return;}
+  const ms=menagesPrevus(pid);
+  if(!ms.length){showToast(`Plus aucun ménage prévu pour ${p.nom} sur cette période.`,"#f7a94f",6000);openModal("plannings");return;}
+  let r;
+  try{r=fabriquerPlanningPDF(p,ms,jourLocal(),finPeriodePDF()||ms[ms.length-1].date);}
+  catch(e){console.error(e);showToast("⚠ Le PDF n'a pas pu être créé.","#f75f5f",8000);return;}
+  const {blob,coupe}=r,nom=nomFichierPDF(p.nom),fichier=new File([blob],nom,{type:"application/pdf"});
+  const AVERT="⚠ Des consignes très longues ont été raccourcies dans le PDF.";
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[fichier]})){
+    try{await navigator.share({files:[fichier],title:"Planning de ménages - "+p.nom});if(coupe)showToast(AVERT,"#f7a94f",8000);return;}
+    catch(e){
+      if(e?.name==="AbortError")return;
+      if(e?.name==="NotAllowedError"){showToast("Le partage n'a pas pu s'ouvrir : touchez à nouveau « Créer le PDF ».","#f7a94f",8000);return;}
+    }
+  }
+  telechargerPDF(blob,nom);
+  if(coupe)showToast(`📄 Planning de ${p.nom} téléchargé ✓ · ${AVERT}`,"#f7a94f",8000);
+  else showToast(`📄 Planning de ${p.nom} téléchargé ✓`);
 }
 
 // ─── MISE À JOUR DE L'APPLI ───────────────────────────────────────
